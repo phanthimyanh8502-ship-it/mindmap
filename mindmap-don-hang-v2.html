@@ -1204,7 +1204,7 @@ const FE = [
   { a: 'order', b: 'cancel', l: 'Hủy ở HĐ NOT OK V3' },
   // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho bước Thanh toán trên đường Khoản thu → Xuất hóa đơn
   { a: 'contract', b: 'invoice', l: 'Thông tin KH · chi nhánh · hiệu lực', main: 1, lane: 937 },
-  { a: 'receipt', b: 'invoice', main: 1, d: 'M816,256 H948', pill: '💳 Thanh toán', pillTip: 'Khách phải thanh toán khoản thu thì hệ thống mới xuất hóa đơn dịch vụ' },
+  { a: 'receipt', b: 'invoice', main: 1, d: 'M816,256 H948', pill: 'Thanh toán', pillTip: 'Khách phải thanh toán khoản thu thì hệ thống mới xuất hóa đơn dịch vụ' },
   { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1, lane: 937 },
   { a: 'invoice', b: 'postproc', l: 'Phát hành xong', main: 1 },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
@@ -2867,7 +2867,7 @@ function buildFlow() {
     g.style.setProperty('--ec', stroke);
     g.append(sv('path', { d, [e.rev ? 'marker-start' : 'marker-end']: 'url(#arr)', style: 'stroke: var(--ec)' }));
     if (e.l) { const tx = sv('text', { x: e.lx ?? lx, y: e.ly ?? ly, 'text-anchor': e.anchor || anchor }, e.l); g.append(tx); labels.push([g, tx]); }
-    // Bước nằm trên đường nối (vd 💳 Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
+    // Bước nằm trên đường nối (vd Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
     if (e.pill) pills.push({ e, A, B, stroke });
     svg.append(g);
     edges.push({ g, a: e.a, b: e.b });
