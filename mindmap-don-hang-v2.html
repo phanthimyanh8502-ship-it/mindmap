@@ -1205,9 +1205,9 @@ const FE = [
   { a: 'order', b: 'deploy', main: 1 },
   { a: 'order', b: 'minutes', main: 1 },
   { a: 'order', b: 'cancel', l: 'Khách hủy đơn' },
-  // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho bước Thanh toán trên đường Khoản thu → Xuất hóa đơn
+  // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho chữ Thanh toán trên đường Khoản thu → Xuất hóa đơn
   { a: 'contract', b: 'invoice', l: 'Thông tin khách hàng', main: 1, lane: 937 },
-  { a: 'receipt', b: 'invoice', main: 1, d: 'M816,256 H948', pill: 'Thanh toán', pillTip: 'Khách phải thanh toán khoản thu thì hệ thống mới xuất hóa đơn dịch vụ' },
+  { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', main: 1, lane: 937 },
   { a: 'invoice', b: 'postproc', l: 'Phát hành', main: 1, lx: 1192, anchor: 'middle' },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
