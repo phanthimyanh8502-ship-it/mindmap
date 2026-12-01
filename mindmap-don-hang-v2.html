@@ -65,10 +65,6 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fn .fs { font-size: 12px; fill: var(--muted); }
 .fn.small .ft { font-size: 13px; }
 .fn.small .fs { font-size: 11px; }
-.fn .fact { font-size: 9.5px; font-weight: 600; fill: var(--b4); }
-.fn .fact.staff { fill: var(--b3); }
-.fn .fact-bg { fill: color-mix(in srgb, var(--b4) 14%, var(--surface)); }
-.fn .fact-bg.staff { fill: color-mix(in srgb, var(--b3) 14%, var(--surface)); }
 .fn.root .ft, .fn.root .fs { fill: var(--bg); }
 .fe path { fill: none; stroke: var(--line); stroke-width: 1.5; opacity: .75; stroke-dasharray: 1 4; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s, stroke-width .15s; }
 .fe.back path { stroke-dasharray: 7 4; stroke-linecap: butt; }
@@ -85,7 +81,6 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .flegend .lg-main { stroke: var(--b3); stroke-width: 2.8; }
 .flegend .lg-sub { stroke: var(--muted); stroke-width: 1.5; opacity: .9; stroke-dasharray: 1 4; stroke-linecap: round; }
 .flegend .lg-back { stroke: var(--b1); stroke-width: 1.4; opacity: .7; stroke-dasharray: 7 4; }
-.flegend .lg-actor { fill: color-mix(in srgb, var(--b4) 14%, var(--surface)); stroke: var(--b4); stroke-width: 1; }
 .flegend .lg-minor { fill: color-mix(in srgb, var(--b11) 12%, var(--surface)); stroke: var(--b11); opacity: .7; }
 .flegend .lg-tip { font-size: 11.5px; }
 .fn .fl { font-size: 12px; font-weight: 500; fill: var(--fg); }
@@ -622,28 +617,8 @@ const SPF_RETRY = ['Đăng nhập SPF Web admin', 'Menu Retry Order', 'Tìm đơ
 const svc = list => list.split(', ').map(t => ({ t }));
 const SVC19 = 'Internet, FPT Camera Only, FPT Camera Combo, FPT Play Stands Alone, Sản phẩm khác, FPT Play, Tổng đài Oncall, FPT Smart Home, Ultra Fast Stand Alone, FPro, FSafe Go, VioEdu Stand Alone, VIP 247, SIM data, Pay Wifi, Ultra Fast, FPT Camera B2B, HyperFast, FPT AI Wi-Fi';
 
-/* Ghi chú của mỗi kênh CHỈ gồm "Owner … · Nơi tạo đơn", dùng chung cho ô kênh trên sơ đồ liên kết và ghi chú trong cây Kênh bán.
-   ownerOf() đọc "Owner X" từ ghi chú này. Thông tin khác (loại đơn, khoản thu, phiếu) nằm ở mục Đầu ra của đơn. */
-const CH_OWNER = {
-  'grp-sop': 'KhiemBT',
-  'ch-desktop': 'KhiemBT',
-  'ch-mobile': 'KhiemBT',
-  'grp-dkol': 'TaiTT13',
-  'ch-hifpt': 'TaiTT13',
-  'ch-fptvn': 'TaiTT13',
-  'ch-am': 'TaiTT13',
-  'ch-cand': 'TaiTT13',
-  'ch-fcitizen': 'TaiTT13',
-  'grp-tmdt': 'HaiPV7',
-  'ch-shopee': 'HaiPV7',
-  'ch-tiktok': 'HaiPV7',
-  'ch-wsale': 'HoangVT11',
-  'ch-crm': 'HoangPHD',
-  'ch-crmapp': 'PhuongTT3',
-  'ch-momo': 'HaiPV7',
-  'ch-vntt': 'HaiPV7',
-  'ch-mbbank': 'HaiPV7'
-};
+/* Ghi chú của mỗi kênh CHỈ gồm "<Nhân viên|Khách hàng> thao tác · Nơi tạo đơn" (QC 01/12/2026: bỏ owner, thay bằng người thao tác),
+   dùng chung cho ô kênh trên sơ đồ liên kết và ghi chú trong cây Kênh bán. Thông tin khác (loại đơn, khoản thu, phiếu) nằm ở mục Đầu ra của đơn. */
 const CH_NOTE = {
   'grp-sop': 'Web/App SOP',
   'ch-desktop': 'Web SOP',
@@ -668,9 +643,7 @@ const CH_NOTE = {
 // Ai thao tác tạo đơn (QC cung cấp 01/12/2026): SOP và CRM do nhân viên tạo, các kênh còn lại khách hàng tự thao tác
 const CH_STAFF = new Set(['grp-sop', 'ch-desktop', 'ch-mobile', 'ch-crm']);
 const chActor = id => CH_STAFF.has(id) ? 'Nhân viên' : 'Khách hàng';
-const chOwnerNote = id => (CH_OWNER[id] ? 'Owner ' + CH_OWNER[id] : 'Chưa có owner') + ' · ' + CH_NOTE[id];
-// Ghi chú kênh trong cây: ai thao tác đứng đầu, rồi owner · nơi tạo đơn
-const chNote = id => chActor(id) + ' thao tác · ' + chOwnerNote(id);
+const chNote = id => chActor(id) + ' thao tác · ' + CH_NOTE[id];
 /* Khi nào tạo khoản thu, giao & lắp đặt, biên bản điện tử: các trường hợp, gắn vào từng kênh qua GEN_BY_CH */
 const GEN_CASES = [
   { key: 'pttt-tk', t: 'Thanh toán khi triển khai: tạo đơn xong gen ngay khoản thu, phiếu thi công, BBĐT', tag: 'PTTT = TT khi triển khai', n: 'Áp dụng mọi kênh có khoản thu (SOP bán thêm có rule riêng, xem case SOP bán thêm). Riêng phiếu tại quầy và Vendor vẫn chờ thanh toán (xem Phiếu tại quầy / Vendor)', steps: ['Tạo đơn', 'Gen ngay khoản thu (Chưa thanh toán), phiếu thi công, BBĐT, không chờ thanh toán', 'KH thanh toán khi triển khai'], see: ['receipt', 'ptc', 'minutes'] },
@@ -1161,21 +1134,21 @@ const W = 210, H = 82; // ô chủ thể cao hơn để mô tả công dụng (2
 // Sơ đồ rút gọn: kênh (SOP, TMĐT gom thành 1 ô nhóm) → Đơn hàng → các đầu ra → Xuất hóa đơn → Gạch nợ; ô phụ (chính sách, hủy, 3 tool vật tư)
 // Chữ trên đường nối chỉ hiện khi rê chuột vào ô. Mỗi ô kênh ghi rule chính của kênh
 const FCH = [
-  ['grp-sop',    'SOP · Desktop, Mobile', chOwnerNote('grp-sop')],
-  ['ch-hifpt',   'DKOL · HiFPT',       chOwnerNote('ch-hifpt')],
-  ['ch-fptvn',   'DKOL · FPT.vn',      chOwnerNote('ch-fptvn')],
-  ['ch-am',      'DKOL · AM',          chOwnerNote('ch-am')],
-  ['ch-cand',    'DKOL · Tri ân CAND', chOwnerNote('ch-cand')],
-  ['ch-fcitizen', 'DKOL · F-citizen',  chOwnerNote('ch-fcitizen')],
-  ['ch-fpl',     'FPL',     chOwnerNote('ch-fpl')],
-  ['grp-tmdt',   'TMĐT · Shopee, TikTok', chOwnerNote('grp-tmdt')],
-  ['ch-wsale',   'W-Sale',  chOwnerNote('ch-wsale')],
-  ['ch-crm',     'CRM',     chOwnerNote('ch-crm')],
-  ['ch-crmapp',  'CRM-APP', chOwnerNote('ch-crmapp')],
-  ['ch-momo',    'Momo',    chOwnerNote('ch-momo')],
-  ['ch-vntt',    'VNTT',    chOwnerNote('ch-vntt')],
-  ['ch-mbbank',  'MB Bank', chOwnerNote('ch-mbbank')]
-].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 39, w: 240, h: 35, col: 2, t, s, small: 1, actor: chActor(id) }));   // 16 kênh: ô thấp, sát nhau cho vừa cột
+  ['grp-sop',    'SOP · Desktop, Mobile', chNote('grp-sop')],
+  ['ch-hifpt',   'DKOL · HiFPT',       chNote('ch-hifpt')],
+  ['ch-fptvn',   'DKOL · FPT.vn',      chNote('ch-fptvn')],
+  ['ch-am',      'DKOL · AM',          chNote('ch-am')],
+  ['ch-cand',    'DKOL · Tri ân CAND', chNote('ch-cand')],
+  ['ch-fcitizen', 'DKOL · F-citizen',  chNote('ch-fcitizen')],
+  ['ch-fpl',     'FPL',     chNote('ch-fpl')],
+  ['grp-tmdt',   'TMĐT · Shopee, TikTok', chNote('grp-tmdt')],
+  ['ch-wsale',   'W-Sale',  chNote('ch-wsale')],
+  ['ch-crm',     'CRM',     chNote('ch-crm')],
+  ['ch-crmapp',  'CRM-APP', chNote('ch-crmapp')],
+  ['ch-momo',    'Momo',    chNote('ch-momo')],
+  ['ch-vntt',    'VNTT',    chNote('ch-vntt')],
+  ['ch-mbbank',  'MB Bank', chNote('ch-mbbank')]
+].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 39, w: 240, h: 35, col: 2, t, s, small: 1 }));   // 16 kênh: ô thấp, sát nhau cho vừa cột
 const FN = [
   ...FCH,
   { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Cung cấp thông tin sản phẩm, dịch vụ cho các kênh bán', minor: 1 },
@@ -2088,11 +2061,10 @@ const PAGE_V = '?v=' + Date.now().toString(36);
 const detailUrl = (pg, tab) => pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + ((tab || pg.tab) ? '#' + encodeURIComponent(tab || pg.tab) : '');
 function showDetailPage(node, pg, tab) {
   const frame = document.getElementById('fcmFrame'), url = detailUrl(pg, tab);
-  // Kênh bán có trang riêng (DKOL HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): tiêu đề luồng bán hàng + owner + dịch vụ đang bán, Cách tạo đơn
+  // Kênh bán có trang riêng (DKOL HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): tiêu đề luồng bán hàng + người thao tác + dịch vụ đang bán, Cách tạo đơn
   const isCh = /^(ch|grp)-/.test(node.id || ''), title = document.getElementById('fcmTitle');
   title.textContent = (isCh ? 'Sơ đồ luồng bán hàng · ' : 'Sơ đồ chi tiết · ') + node.t;
-  const own = isCh && ownerOf(node);
-  if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
+  if (isCh) title.append(el('span', 'fcm-owner', '👤 ' + chActor(node.id) + ' thao tác'));
   const note = document.getElementById('fcmNote'); note.replaceChildren();
   // Nội dung tài liệu: nút 📄 Tài liệu (popup sơ đồ chỉ hiện sơ đồ)
   const docId = Object.keys(DOC_OF).find(k => DOC_OF[k] === pg.folder), db = docId && docButton(docId);
@@ -2125,8 +2097,7 @@ function showPopup(id, tab) {
   svg.style.margin = FLOWCHART[id] ? '' : '0 auto';
   if (FLOWCHART[id]) {
     title.textContent = 'Sơ đồ luồng bán hàng · ' + node.t;
-    const own = ownerOf(node);
-    if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
+    title.append(el('span', 'fcm-owner', '👤 ' + chActor(node.id) + ' thao tác'));
     const tabs = FLOW_TABS[id] || [{ def: FLOWCHART[id] }], tabBar = document.getElementById('fcmTabs');
     const pick = i => {
       [...tabBar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
@@ -2801,14 +2772,6 @@ function buildStats() {
   });
 }
 
-/* Owner của kênh: lấy từ "Owner X" trong mô tả kênh; nhóm thì gộp owner các kênh con */
-function ownerOf(node) {
-  if (!node) return '';
-  const one = n => ((n.n || '').match(/Owner ([^\s·,]+)/) || [])[1] || '';
-  if (node.id && node.id.startsWith('ch-')) return one(node) || 'Chưa có thông tin';
-  const kids = (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
-  return [...new Set(kids.map(one).filter(Boolean))].join(', ');
-}
 function buildFlow() {
   const svg = document.getElementById('flow');
   const defs = sv('defs');
@@ -2825,7 +2788,6 @@ function buildFlow() {
     item(x0 => g.append(sv('line', { class: 'lg-sub', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Liên kết phụ (nét chấm)');
     item(x0 => g.append(sv('line', { class: 'lg-back', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Dữ liệu ngược chiều');
     item(x0 => g.append(sv('rect', { class: 'lg-minor', x: x0 + 3, y: y - 8, width: 20, height: 16, rx: 4 })), 'Ô nhạt: chủ thể phụ');
-    item(x0 => g.append(sv('rect', { class: 'lg-actor', x: x0, y: y - 7, width: 26, height: 14, rx: 7 })), 'Nhãn góc ô kênh: ai tạo đơn');
     g.append(sv('text', { class: 'lg-tip', x: 1428, y: y + 4, 'text-anchor': 'end' }, 'Rê chuột vào ô xem chữ trên đường · bấm ô mở chi tiết'));
     svg.append(g); }
   // Khung nhóm Kênh bán bao cả cột kênh (ô đích của mũi tên từ Quản lý chính sách)
@@ -2880,10 +2842,6 @@ function buildFlow() {
     g.append(sv('text', { class: 'ft', x: n.x + 14, y: n.y + (n.small ? 15 : 27) }, n.t));
     // Ô kênh: 1 dòng ghi chú · ô chủ thể: mô tả công dụng, tối đa 2 dòng
     if (n.small) g.append(sv('text', { class: 'fs', x: n.x + 14, y: n.y + 29 }, n.s));
-    // Ô kênh: nhãn ai thao tác tạo đơn ở góc phải dòng đầu (Nhân viên / Khách hàng)
-    if (n.actor) { const t = sv('text', { class: 'fact' + (n.actor === 'Nhân viên' ? ' staff' : ''), x: n.x + n.w - 10, y: n.y + 14, 'text-anchor': 'end' }, n.actor);
-      svg.append(g); g.append(t); const L = t.getComputedTextLength();
-      g.insertBefore(sv('rect', { class: 'fact-bg' + (n.actor === 'Nhân viên' ? ' staff' : ''), x: n.x + n.w - 15 - L, y: n.y + 4, width: L + 10, height: 14, rx: 7 }), t); }
     else if (svg.append(g), fitText(g, null, n.s, n.w - 24, 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 47 + i * 15 }))) g.append(sv('title', null, n.t + ': ' + n.s));
     (n.lines || []).forEach((t, i) => g.append(sv('text', { class: 'fl', x: n.x + 14, y: n.y + 67 + i * 17 }, t)));
     const on = v => edges.forEach(e => { if (e.a === n.id || e.b === n.id) { e.g.classList.toggle('on', v); if (e.g._label) e.g._label.classList.toggle('on', v); } });
@@ -3137,7 +3095,6 @@ try { savedView = localStorage.getItem('mindmap-view') || 'outline'; } catch (e)
     add(id, 'Sơ đồ', head + ' › Mô tả', def.desc, null);
     def.nodes.forEach(([nid, c, r, t, sub, sys]) => add(id, 'Sơ đồ', head + ' › Sơ đồ luồng', [t, sub, sys && '◉ ' + sys].filter(Boolean).join(' · '), nid));
   });
-  Object.values(NODES).forEach(n => { if (n.id.startsWith('ch-')) { const o = ownerOf(n); if (o && o !== 'Chưa có thông tin') add(n.id, 'Owner', n.t, 'Owner ' + o, null); } });
 
   // Tô từ khóa trên chuỗi gốc (so khớp theo chữ không dấu)
   const mark = (str, toks) => {
