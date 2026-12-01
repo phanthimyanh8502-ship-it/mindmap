@@ -1117,7 +1117,7 @@ const STATS = [
 ];
 
 /* ---------- Sơ đồ liên kết ---------- */
-const W = 210, H = 64;
+const W = 210, H = 82; // ô chủ thể cao hơn để mô tả công dụng (2 dòng)
 // Sơ đồ rút gọn: kênh (SOP, TMĐT gom thành 1 ô nhóm) → Đơn hàng → các đầu ra → Xuất hóa đơn → Gạch nợ; ô phụ (chính sách, hủy, 3 tool vật tư)
 // Chữ trên đường nối chỉ hiện khi rê chuột vào ô. Mỗi ô kênh ghi rule chính của kênh
 const FCH = [
@@ -1134,19 +1134,19 @@ const FCH = [
 ].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 50, w: 220, h: 42, col: 2, t, s, small: 1 }));
 const FN = [
   ...FCH,
-  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Giá, gói, PTTT, voucher, HT TK', minor: 1 },
-  { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Xem tại SPF Web admin' },
-  { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Hủy PTC, khoản thu · Đã hủy', minor: 1 },
-  { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Khách hàng · dịch vụ · trạng thái' },
-  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Theo PTTT · TMĐT/VNTT: không' },
-  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Thi công · tại quầy · NCC' },
-  { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Ký xong → kích hoạt FPT Play' },
-  { id: 'invoice',  x: 916,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Billing · DV, TB độc lập' },
-  { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Từ ngày active · chưa active treo' },
-  { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ & hậu kỳ',   s: 'HĐĐT · tiền trả trước' },
-  { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư cho TIN/PNC', minor: 1 },
-  { id: 'mat-counter', x: 916, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Vật tư quầy', minor: 1 },
-  { id: 'scm',      x: 1196, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho · tạm ứng vật tư', minor: 1 }
+  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo giá, gói, PTTT, hình thức triển khai dùng khi tạo đơn', minor: 1 },
+  { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Ghi nhận khách mua gì; từ đây sinh hợp đồng, khoản thu, phiếu' },
+  { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Hủy đơn của khách; xử lý theo đơn đã hay chưa thanh toán', minor: 1 },
+  { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Lưu thông tin khách, dịch vụ, trạng thái; căn cứ xuất hóa đơn' },
+  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Thu tiền khách; trả xong thì hệ thống xuất hóa đơn dịch vụ' },
+  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp dịch vụ, thiết bị; xong thì xuất hóa đơn thiết bị' },
+  { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Khách ký xác nhận dịch vụ; ký xong kích hoạt FPT Play' },
+  { id: 'invoice',  x: 916,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
+  { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu của hóa đơn vào các tháng khách dùng dịch vụ' },
+  { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ & hậu kỳ',   s: 'Gạch nợ hóa đơn, rồi đẩy hóa đơn điện tử và tiền trả trước' },
+  { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Cấp vật tư cho kỹ thuật TIN/PNC đi triển khai, bảo trì', minor: 1 },
+  { id: 'mat-counter', x: 916, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Cấp vật tư cho giao dịch thiết bị tại quầy', minor: 1 },
+  { id: 'scm',      x: 1196, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, nhận lại, đối soát vật tư cho kỹ thuật và quầy', minor: 1 }
 ];
 const FE = [
   ...FCH.map(c => ({ a: c.id, b: 'order', main: 1 })),
@@ -3012,7 +3012,9 @@ function buildFlow() {
     g.append(sv('rect', { class: 'bx', x: n.x, y: n.y, width: n.w, height: n.h, rx: n.small ? 8 : 10, style: n.root ? 'fill: var(--fg); stroke: var(--fg)' : '' }));
     if (!n.root) g.append(sv('rect', { class: 'acc', x: n.x, y: n.y + (n.small ? 8 : 10), width: 4, height: n.h - (n.small ? 16 : 20), rx: 2 }));
     g.append(sv('text', { class: 'ft', x: n.x + 14, y: n.y + (n.small ? 17 : 27) }, n.t));
-    g.append(sv('text', { class: 'fs', x: n.x + 14, y: n.y + (n.small ? 33 : 47) }, n.s));
+    // Ô kênh: 1 dòng ghi chú · ô chủ thể: mô tả công dụng, tối đa 2 dòng
+    if (n.small) g.append(sv('text', { class: 'fs', x: n.x + 14, y: n.y + 33 }, n.s));
+    else if (svg.append(g), fitText(g, null, n.s, n.w - 24, 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 47 + i * 15 }))) g.append(sv('title', null, n.t + ': ' + n.s));
     (n.lines || []).forEach((t, i) => g.append(sv('text', { class: 'fl', x: n.x + 14, y: n.y + 67 + i * 17 }, t)));
     const on = v => edges.forEach(e => { if (e.a === n.id || e.b === n.id) { e.g.classList.toggle('on', v); if (e.g._label) e.g._label.classList.toggle('on', v); } });
     g.addEventListener('mouseenter', () => on(true));
