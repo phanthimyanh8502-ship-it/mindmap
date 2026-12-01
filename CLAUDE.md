@@ -22,7 +22,6 @@ Chỉ đọc file cần cho task, không đọc cả 2 file mindmap HTML (rất 
 | `mindmap-don-hang-v2.html` | Mindmap duy nhất (v1 `mindmap-don-hang.html` đã bỏ 01/12/2026): sơ đồ tổng quan, popup kênh bán. **Không giữ sơ đồ chi tiết lẫn tài liệu**: popup chủ thể hiện trang `so-do-chi-tiet.html` của thư mục (chỉ sơ đồ), nút 📄 Tài liệu mở popup hiện `so-do-chi-tiet.html#tai-lieu` (iframe; mở từ máy / GitHub Pages: trang cùng chỗ; nơi khác như artifact: trang trên GitHub Pages). Script chỉ sinh `DETAIL_PAGES` (mã → thư mục, tab), `DOC_PAGES` (thư mục có tài liệu) giữa `FLOWS:BEGIN`/`FLOWS:END` và chép code vẽ (dùng cho sơ đồ kênh) giữa `FLOWLIB:BEGIN`/`FLOWLIB:END` |
 | `mindmap-don-hang-lite.html` | Bản rút gọn (owner, nơi thao tác) — **không** nhúng docs, sửa tay |
 | `scripts/embed-docs.py` | Sinh phần tự động: tài liệu của thư mục vào từng `so-do-chi-tiet.html` (giữa `DOCS:BEGIN`/`DOCS:END`); bảng `DETAIL_PAGES` / `DOC_PAGES` + thư viện vẽ vào v2. GitHub Actions `.github/workflows/embed-docs.yml` tự chạy sau mỗi lần push và commit kết quả |
-| `tools/*.zip` | Tool Node.js hỗ trợ **tạo data test nhanh** (vd `Don_SOP` lên đơn SOP, `Don_TMDT` đơn TMĐT, `Tao_DH`, `Thanh_toan`, `FPL`, `GH_quay`, `GH_Vendor`). Mindmap có link tải; chỉ thay khi user đưa bản mới |
 
 ## 3. Quy trình sửa nội dung
 

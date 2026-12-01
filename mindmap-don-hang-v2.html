@@ -694,7 +694,7 @@ const DATA = {
             { t: 'Tạo đơn bán mới', steps: SOP_NEW, see: ['contract'] },
             { t: 'Tạo đơn bán thêm', steps: SOP_ADD, see: ['contract'] },
             SOP_QUOTE,
-            { t: 'Tool Don_SOP', tag: 'Tool QC · đang khảo sát', n: 'Tạo nhanh đơn test SOP. Desktop: gọi thẳng API Sale Platform. Mobile: điều khiển app SOP trên điện thoại Android thật cắm USB (adb). Kết quả lưu ở output/orders.csv', zip: 'Don_SOP', steps: ['Bấm Tải file zip, giải nén', 'Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'Xin người phát triển tool file khoá .cache/sp-keys.json và tài khoản test', 'cp .env.example .env, điền APP_USERNAME / APP_PASSWORD', 'npm run ui', 'Mở http://localhost:3008'] }
+            { t: 'Tool Don_SOP', tag: 'Tool QC · đang khảo sát', n: 'Tạo nhanh đơn test SOP. Desktop: gọi thẳng API Sale Platform. Mobile: điều khiển app SOP trên điện thoại Android thật cắm USB (adb). Kết quả lưu ở output/orders.csv', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'Xin người phát triển tool file khoá .cache/sp-keys.json và tài khoản test', 'cp .env.example .env, điền APP_USERNAME / APP_PASSWORD', 'npm run ui', 'Mở http://localhost:3008'] }
           ]}
         ]},
         { id: 'ch-mobile', t: 'Mobile', tag: 'ID 1', n: chNote('ch-mobile'), see: ['ch-desktop'], c: [
@@ -715,7 +715,7 @@ const DATA = {
               { t: 'Nâng cấp', tag: '3 dịch vụ', c: svc('Cloud, Camera, FPT Play (billing)') }
             ]},
             { t: 'Lên đơn từ FPT.vn', n: 'Sale team: DKOL (KH vãng lai), AM (sale IBB), CTV_sale (208), ANCS (239), Đối tác (238)', c: [
-              { t: 'Tool Tao_DH', tag: 'Tool QC', n: 'Lên đơn từ staging.fpt.vn: nhập link gói → tạo đơn hàng → thanh toán (tại nhà / thẻ test / VietQR) → xem đơn', zip: 'Tao_DH', steps: ['Bấm Tải file zip, giải nén', 'Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định, thẻ test nếu cần', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3001'] },
+              { t: 'Tool Tao_DH', tag: 'Tool QC', n: 'Lên đơn từ staging.fpt.vn: nhập link gói → tạo đơn hàng → thanh toán (tại nhà / thẻ test / VietQR) → xem đơn', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định, thẻ test nếu cần', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3001'] },
               { t: 'Bán mới', c: [
                 { t: 'KH vãng lai', tag: '11 dịch vụ', n: 'Như bán mới HiFPT, thêm HyperFast SA, bỏ thiết bị y tế', c: svc('Net, combo Net–Camera, combo Net–PayTV, TripleF Net–PayTV–Cam, Ultra Fast SA, FPT Play SA, HyperFast SA, Smart Home, Smart TV, thiết bị modem, Camera combo (lẻ)') },
                 { t: 'Sale team còn lại', n: 'Chủ yếu Net và combo của Net. Prepaid là bán mới nhưng ghi nhận cho sale', c: svc('Net, combo của Net, Prepaid') }
@@ -728,7 +728,7 @@ const DATA = {
           { t: 'Dịch vụ đang bán', tag: '1 dịch vụ', c: svc('FPT Play Stands Alone') },
           { t: 'Cách tạo đơn', tag: 'Web FPL', c: [
             { t: 'Tạo đơn trên web FPL', steps: ['Mở link gói trên dev.fptplay.vn (vd /dich-vu/v-vip2)', 'Đăng nhập SĐT test bằng OTP mặc định môi trường dev', 'Chọn kỳ hạn, mã giảm giá (nếu có), PTTT', 'Nhấn Mua gói', 'Thanh toán bằng thẻ test', 'Kiểm tra trạng thái giao dịch và gói đã lên tài khoản'], url: 'https://dev.fptplay.vn' },
-            { t: 'Tool FPL', tag: 'Tool QC', n: 'FPT Play Order Tool: nhập link gói → tự đăng nhập OTP mặc định → tạo giao dịch → tự thanh toán thẻ test → xem trạng thái và gói trên tài khoản. Kết quả lưu ở output/orders.csv', zip: 'FPL', steps: ['Bấm Tải file zip, giải nén', 'Cần Node.js ≥ 20.12 (Ubuntu / Linux) và Google Chrome (để tự thanh toán)', 'cp .env.example .env, điền SĐT test (FPL_PHONE) và thẻ test CARD_*', 'bash install.sh (hoặc npm run ui), không cần npm install', 'Mở http://localhost:3002', 'Nhập link gói → chọn kỳ hạn, PTTT → Mua gói → tick Tự thanh toán bằng thẻ test'] }
+            { t: 'Tool FPL', tag: 'Tool QC', n: 'FPT Play Order Tool: nhập link gói → tự đăng nhập OTP mặc định → tạo giao dịch → tự thanh toán thẻ test → xem trạng thái và gói trên tài khoản. Kết quả lưu ở output/orders.csv', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux) và Google Chrome (để tự thanh toán)', 'cp .env.example .env, điền SĐT test (FPL_PHONE) và thẻ test CARD_*', 'bash install.sh (hoặc npm run ui), không cần npm install', 'Mở http://localhost:3002', 'Nhập link gói → chọn kỳ hạn, PTTT → Mua gói → tick Tự thanh toán bằng thẻ test'] }
           ]},
           { t: 'Khoản thu & cọc', tag: 'Đã TT khi đăng ký', steps: ['Khách thanh toán khi đăng ký trên web FPL', 'Đăng ký thành công: hệ thống tạo đơn và khoản thu Đã thanh toán', 'Hệ thống nhập cọc', 'Xuất hóa đơn (delay 2 giờ)', 'Đã có cọc: hệ thống gạch nợ hóa đơn theo cọc'], see: ['receipt', 'invoice'] },
           { t: 'Thông tin xuất hóa đơn', n: 'Khách chọn có lấy hóa đơn; tự nhập 7 trường trong tối đa 2 giờ. Không lấy / quá 2h → dùng thông tin hợp đồng, ẩn nút Xuất hóa đơn', steps: ['Cách 1: tạo đơn thành công → thông báo có nút Xuất hóa đơn → khách nhấn nút để nhập thông tin', 'Cách 2: vào Tài khoản & cài đặt → Quản lý thanh toán và gói → Xuất hóa đơn', 'Nhập 7 trường thông tin xuất hóa đơn khách muốn (trong tối đa 2 giờ)'], see: ['contract'] },
@@ -736,7 +736,7 @@ const DATA = {
         ]}
       ]},
       { id: 'grp-tmdt', t: 'Nhóm TMĐT', tag: '2 kênh', n: chNote('grp-tmdt'), c: [
-        { t: 'Tool Don_TMDT', tag: 'Tool QC · đang thử nghiệm', n: 'Đăng nhập Access Token SPF Web Admin → nhập RefCode TikTok / Shopee → tra đơn → thử lại đơn lỗi / ngắt đơn cũ / tạo đơn mới với SĐT + địa chỉ → xem PĐK, HĐ, tiến độ queue → Quyết toán', zip: 'Don_TMDT', steps: ['Bấm Tải file zip, giải nén', 'Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định nếu muốn', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3009'] },
+        { t: 'Tool Don_TMDT', tag: 'Tool QC · đang thử nghiệm', n: 'Đăng nhập Access Token SPF Web Admin → nhập RefCode TikTok / Shopee → tra đơn → thử lại đơn lỗi / ngắt đơn cũ / tạo đơn mới với SĐT + địa chỉ → xem PĐK, HĐ, tiến độ queue → Quyết toán', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định nếu muốn', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3009'] },
         { id: 'ch-shopee', t: 'Shopee', tag: 'ID 20', n: chNote('ch-shopee'), see: ['tmdt', 'ptc', 'counter'], c: [
           { t: 'Dịch vụ đang bán', tag: '5 dịch vụ', n: 'Chỉ bán mới', c: svc('Internet, FPT Camera Only, FPT Play Stands Alone, FPT Play, Sản phẩm khác') },
           { t: 'Cách tạo đơn', tag: 'SPF Retry Order', c: [
@@ -859,7 +859,7 @@ const DATA = {
         { t: 'App HiFPT', n: 'Menu Thanh toán › Trả hộ ngay' },
         { t: 'Web FPT.vn', url: 'https://staging.fpt.vn/pay' },
         { t: 'SPF Web admin', n: 'Chi tiết đơn hàng › Receipt › Thanh toán online', see: ['order-info'], url: 'http://saleplatform-stag.fpt.net/web-admin/Account/Login' },
-        { t: 'Tool Thanh toán', tag: 'Tool QC', n: 'FPT.vn Bill Pay Tool: thanh toán khoản thu của hợp đồng test trên staging.fpt.vn/pay. Nhập số hợp đồng → chọn khoản thu → Thẻ Quốc Tế / Thẻ Nội địa → tool tự nhập thẻ test, OTP và kiểm tra tới khi Thành công. Thanh toán là thật trên staging: khoản thu đã trả không test lại được. Lịch sử lưu ở output/payments.csv', zip: 'Thanh_toan', steps: ['Bấm Tải file zip, giải nén', 'Cần Node.js ≥ 20.12, Google Chrome, mạng công ty hoặc proxy công ty', 'cp .env.example .env (thẻ test tự lấy từ ../Tao_DH/.env, hoặc điền CARD_*)', 'bash install.sh (hoặc npm run ui)', 'Mở http://localhost:3006', 'Nhập số hợp đồng → Thanh toán → chọn khoản thu, PTTT → Thanh toán'] },
+        { t: 'Tool Thanh toán', tag: 'Tool QC', n: 'FPT.vn Bill Pay Tool: thanh toán khoản thu của hợp đồng test trên staging.fpt.vn/pay. Nhập số hợp đồng → chọn khoản thu → Thẻ Quốc Tế / Thẻ Nội địa → tool tự nhập thẻ test, OTP và kiểm tra tới khi Thành công. Thanh toán là thật trên staging: khoản thu đã trả không test lại được. Lịch sử lưu ở output/payments.csv', steps: ['Cần Node.js ≥ 20.12, Google Chrome, mạng công ty hoặc proxy công ty', 'cp .env.example .env (thẻ test tự lấy từ ../Tao_DH/.env, hoặc điền CARD_*)', 'bash install.sh (hoặc npm run ui)', 'Mở http://localhost:3006', 'Nhập số hợp đồng → Thanh toán → chọn khoản thu, PTTT → Thanh toán'] },
         { t: 'Thẻ test thanh toán (STG)', tag: '2 loại thẻ', c: [
           { t: 'Thẻ tín dụng', tag: 'VISA · Mastercard', steps: ['VISA: 4000000000001091', 'Mastercard: 5200000000001096', 'Tên chủ thẻ: NGUYEN VAN A', 'Hiệu lực thẻ: 12/26', 'CVV: 111', 'Pass: 1234'] },
           { t: 'Thẻ nội địa', steps: ['Số thẻ: 9704 0000 0000 0018', 'Tên chủ thẻ: NGUYEN VAN A', 'Ngày phát hành: 03/07', 'OTP: otp'] }
@@ -930,7 +930,7 @@ const DATA = {
             { t: 'Sale', n: 'Nhân viên bán hàng. Chỉ thiết bị lẻ quản lý MAC' }
           ]},
           { t: 'Có shipper giao hàng', steps: ['Quản lý chuỗi cung ứng › Giao dịch thiết bị → tìm HĐ', 'Nhận xử lý phiếu', 'Chọn kho xuất KTN test', 'Đề nghị xuất vật tư', 'SCM: Quản lý kho › Nhập kho › Tạo phiếu nhập hàng cần giao, kho KTN test MAC', 'SCM: Xác nhận tạm ứng từ Inside', 'Phiếu giao dịch thiết bị → Lưu và đóng hàng', 'GHTK: Thông tin tài khoản › Cấu hình API', 'Webhook → Test → nhập mã vận đơn', 'Cập nhật trạng thái 5'], c: [
-            { t: 'Tool GH Quầy', tag: 'Tool QC · đang thử nghiệm', n: 'Nhập số HĐ → nhận xử lý phiếu, tạm ứng vật tư (Fox ERP) → phiếu nhập MAC, xác nhận tạm ứng (SCM) → GHTK, đóng hàng → đẩy trạng thái vận đơn (GHTK lab)', zip: 'GH_quay', steps: ['Bấm Tải file zip, giải nén', 'Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT kho (STOCK_PHONE)', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3004'] }
+            { t: 'Tool GH Quầy', tag: 'Tool QC · đang thử nghiệm', n: 'Nhập số HĐ → nhận xử lý phiếu, tạm ứng vật tư (Fox ERP) → phiếu nhập MAC, xác nhận tạm ứng (SCM) → GHTK, đóng hàng → đẩy trạng thái vận đơn (GHTK lab)', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT kho (STOCK_PHONE)', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3004'] }
           ]},
           { t: 'Không có shipper', c: [
             { t: 'Đã có MAC', steps: ['Giao dịch thiết bị → tìm HĐ', 'Đối tác Bến Thành, Tổ 300', 'Chỉnh sửa → chọn danh sách MAC → Lưu', 'Kết quả xử lý Hoàn tất', 'Xác nhận'] },
@@ -942,7 +942,7 @@ const DATA = {
             { t: 'NCC', tag: 'Samsung / Sony / Casper', n: 'Chủ thể: nhà cung cấp. Chỉ thiết bị lẻ mua từ NCC bán lại (TV…)' }
           ]},
           { t: 'Hoàn tất đơn Vendor', tag: 'Fox ERP · Quản lý NCU', n: 'Cập nhật tình trạng phiếu giao hàng NCU: Chưa giao hàng → Đang giao hàng → Đã hoàn tất', steps: ['Fox ERP portal → mở ứng dụng Quản lý NCU', 'Giao hàng, triển khai NCU › tab Quản lý phiếu giao hàng → chờ danh sách tải (1–2 phút), tìm phiếu theo mã đơn hàng FTEL', 'Bấm dấu tích xanh cột Giao hàng: Chưa giao hàng → Đang giao hàng → Xác nhận', 'Popup Xác nhận giao hàng: nhập Hóa đơn NCU, ngày HĐ NCU, tệp hóa đơn điện tử, Hóa đơn FTEL → Xác nhận', 'Bấm dấu tích xanh lần nữa: Đang giao hàng → Đã hoàn tất → Xác nhận'], c: [
-            { t: 'Tool GH Vendor', tag: 'Tool QC', n: 'Chạy nhanh luồng cập nhật phiếu giao hàng NCU trên Fox ERP: nhập mã đơn hàng FTEL → tool tự chuyển Đang giao hàng (kèm hóa đơn) → Đã hoàn tất. Kết quả lưu ở output/runs.csv', zip: 'GH_Vendor', steps: ['Bấm Tải file zip, giải nén', 'Cần Node.js ≥ 20.12 và Google Chrome (hoặc Edge)', 'npm install rồi npm run ui (hoặc bash install.sh)', 'Mở http://localhost:3005, bấm Fox ERP để đăng nhập lần đầu', 'Nhập mã đơn hàng FTEL, chọn Chạy tới Đã hoàn tất → Chạy'] }
+            { t: 'Tool GH Vendor', tag: 'Tool QC', n: 'Chạy nhanh luồng cập nhật phiếu giao hàng NCU trên Fox ERP: nhập mã đơn hàng FTEL → tool tự chuyển Đang giao hàng (kèm hóa đơn) → Đã hoàn tất. Kết quả lưu ở output/runs.csv', steps: ['Cần Node.js ≥ 20.12 và Google Chrome (hoặc Edge)', 'npm install rồi npm run ui (hoặc bash install.sh)', 'Mở http://localhost:3005, bấm Fox ERP để đăng nhập lần đầu', 'Nhập mã đơn hàng FTEL, chọn Chạy tới Đã hoàn tất → Chạy'] }
           ]}
         ]}
       ]},
@@ -1290,16 +1290,6 @@ function docButton(id) {
   return w;
 }
 
-/* Nút Tải file zip: file nằm ở thư mục tools/ của repo GitHub mindmap, bấm là mở link tải (mở ra ngoài trang) */
-const ZIP_BASE = 'https://github.com/phanthimyanh8502-ship-it/mindmap/raw/main/tools/';
-function zipButton(name) {
-  const box = el('div', 'dl-box');
-  const a = el('a', 'dl', '⬇ Tải file zip');
-  a.href = ZIP_BASE + name + '.zip'; a.target = '_blank'; a.rel = 'noopener';
-  a.addEventListener('click', e => e.stopPropagation());
-  box.append(a);
-  return box;
-}
 
 /* primary = nhánh chính của chủ thể đang xem (được gắn id để nhảy tới); nhánh "Liên kết" là bản xem, không gắn id */
 function build(node, depth, col, primary) {
@@ -1332,7 +1322,6 @@ function build(node, depth, col, primary) {
     det.addEventListener('click', e => e.stopPropagation());
     card.append(det);
   }
-  if (node.zip) card.append(zipButton(node.zip));
   if (node.url) {
     const a = el('a', null, node.url);
     a.href = node.url; a.target = '_blank'; a.rel = 'noopener';
@@ -2356,7 +2345,7 @@ function fillServices(node, tab) {
     out.append((d.c || []).every(x => !x.c) ? (() => { const u = el('ul'); u.append(el('li', null, d.c.map(leafTxt).join(', '))); return u; })() : svList(d));
   });
   if (blocks.length) box.append(det);
-  // Nút: Cách tạo đơn (mở popup hướng dẫn) + Tải tool tạo đơn (file zip)
+  // Nút: Cách tạo đơn (mở popup hướng dẫn)
   const guide = tab && tab.noHow ? [] : howToData(node, realChans);
   const act = el('div', 'fcm-act');
   if (guide.length) {
@@ -2364,16 +2353,13 @@ function fillServices(node, tab) {
     b.addEventListener('click', () => openHow('Cách tạo đơn · ' + node.t, guide));
     act.append(b);
   }
-  const zips = [];
-  guide.forEach(g => (function w(n) { if (n.zip && !zips.includes(n.zip)) zips.push(n.zip); (n.c || []).forEach(w); })(g.node));
-  zips.forEach(z => { const a = el('a', 'how-btn', '⬇ Tải tool ' + z); a.href = ZIP_BASE + z + '.zip'; a.target = '_blank'; a.rel = 'noopener'; act.append(a); });
   if (act.childElementCount) box.append(act);
   box.hidden = !box.childElementCount;
 }
 /* Gom hướng dẫn tạo đơn của kênh: mục "Cách tạo đơn" + các tool tạo đơn (trong kênh và ở nhóm cha) */
 function howToData(node, chans) {
   const out = [], used = new Set();
-  const isTool = n => /^Tool /.test(n.t) && (n.steps || n.zip);
+  const isTool = n => /^Tool /.test(n.t) && n.steps;
   const tools = root => { const r = []; (function w(n) { (n.c || []).forEach(k => { if (isTool(k)) r.push(k); else w(k); }); })(root); return r; };
   const grp = node.id.startsWith('grp-') ? node : PARENT.get(node);
   if (grp && grp.id && grp.id.startsWith('grp-')) (grp.c || []).filter(isTool).forEach(t => { used.add(t); out.push({ head: grp.t, node: t }); });
@@ -2401,7 +2387,7 @@ function howChannels(guide) {
       if (n.t === 'Cách tạo đơn') {
         note = n.n || null; tag = n.tag || null;
         if (n.steps) tabs.push({ t: 'Các bước', steps: n.steps, url: n.url });
-        (n.c || []).forEach(k => (!k.steps && !k.zip) || /^(Bắt đầu|Chuẩn bị)/.test(k.t) ? calls.push(k) : tabs.push(k));
+        (n.c || []).forEach(k => !k.steps || /^(Bắt đầu|Chuẩn bị)/.test(k.t) ? calls.push(k) : tabs.push(k));
       } else tabs.push(n);
     });
     shared.forEach(n => { if (!tabs.includes(n)) tabs.push(n); });
@@ -2414,11 +2400,10 @@ function howPanel(n) {
   const h = el('h4'); h.append(el('span', null, HOW_ICON(n) + n.t)); if (n.tag) h.append(el('span', 'tag', n.tag)); p.append(h);
   if (n.n) p.append(el('p', 'n', n.n));
   if (n.steps) {
-    if (n.zip || /^Tool /.test(n.t)) p.append(el('div', 'how-req', 'Cài đặt & chạy'));
+    if (/^Tool /.test(n.t)) p.append(el('div', 'how-req', 'Cài đặt & chạy'));
     const ol = el('ol', 'st-list'); n.steps.forEach(x => ol.append(el('li', null, x))); p.append(ol);
   }
   const acts = el('div', 'how-acts');
-  if (n.zip) { const a = el('a', 'how-btn primary', '⬇ Tải tool ' + n.zip); a.href = ZIP_BASE + n.zip + '.zip'; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
   if (n.url) { const a = el('a', 'how-btn', /^Tạo đơn trên /.test(n.t) ? 'Mở ' + n.t.replace(/^Tạo đơn trên /, '') + ' ↗' : 'Mở trang ↗'); a.href = n.url; a.target = '_blank'; a.rel = 'noopener'; a.title = n.url; acts.append(a); }
   if (acts.childElementCount) p.append(acts);
   return p;
@@ -2456,7 +2441,7 @@ const HOW = {
   pay: () => {
     const m = (NODES.receipt.c || []).find(k => k.t === 'Cách thanh toán (STG)');
     if (!m) return null;
-    const tabs = (m.c || []).map(k => k.c ? { t: k.t, steps: k.c.map(x => x.t + (x.tag ? ' (' + x.tag + ')' : '') + ': ' + (x.steps || []).join(' · ')) } : (k.zip || k.steps) ? k : { t: k.t, n: k.n, url: k.url });
+    const tabs = (m.c || []).map(k => k.c ? { t: k.t, steps: k.c.map(x => x.t + (x.tag ? ' (' + x.tag + ')' : '') + ': ' + (x.steps || []).join(' · ')) } : k.steps ? k : { t: k.t, n: k.n, url: k.url });
     return { title: 'Cách thanh toán khoản thu (STG)', head: 'Thanh toán khoản thu', tabs };
   },
   'counter-done': () => {
