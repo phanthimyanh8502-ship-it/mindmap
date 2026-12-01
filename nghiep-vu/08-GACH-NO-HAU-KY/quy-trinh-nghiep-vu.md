@@ -1,4 +1,4 @@
-# RULE CHỦ THỂ — GẠCH NỢ & HẬU KỲ
+# RULE CHỦ THỂ — GẠCH NỢ HÓA ĐƠN & ADD TIỀN TRẢ TRƯỚC
 
 > Thanh toán → cọc → hóa đơn → gạch nợ; hậu kỳ đẩy hóa đơn điện tử và tiền trả trước.
 > Tách từ `../../RULE-XHD.md` và `../01-DON-HANG/kenh-ban/00-CHUNG.md`; số mục (§) giữ theo file gốc.

@@ -816,7 +816,7 @@ const DATA = {
           { t: 'Tài khoản FPT Play', n: 'Kích hoạt sau khi ký biên bản điện tử', see: ['minutes'] },
           { id: 'fptplay-sa', t: 'FPT Play SA (BBĐT auto ký)', tag: '2 hình thức', steps: ['Gửi code qua SMS → khách hàng nhập code để kích hoạt', 'Hoặc auto kích hoạt'], see: ['nophieu'] }
         ]},
-        { t: 'Nhận tiền trả trước', n: 'Hậu kỳ add tiền gói trả trước vào hợp đồng, mỗi đơn 1 lần, sau khi hóa đơn Đã gạch nợ. Kiểm tra ở Inside › Quản lý kế toán › Cước trả trước › Tra cứu new', see: ['postproc'] }
+        { t: 'Nhận tiền trả trước', n: 'Hậu kỳ add tiền gói trả trước vào hợp đồng, mỗi đơn 1 lần, sau khi hóa đơn Đã gạch nợ. Kiểm tra ở Inside › Quản lý kế toán › Cước trả trước › Tra cứu new', see: ['prepaid'] }
       ]},
       { id: 'contract-status', t: 'Trạng thái hợp đồng', tag: '4 trạng thái', n: 'Bình thường · Tạm ngưng · Đã chấm dứt · Ngưng vì thanh toán', see: ['invoice'], c: [
         { t: 'Hợp đồng phải còn hiệu lực', n: 'Tạm ngưng, đã chấm dứt, ngưng vì thanh toán → không xuất hóa đơn', see: ['invoice'] },
@@ -1053,9 +1053,9 @@ const DATA = {
       ]}
     ]},
 
-    { id: 'postproc', col: 8, t: 'Gạch nợ & hậu kỳ', tag: 'GN', c: [
+    { id: 'postproc', col: 8, t: 'Gạch nợ hóa đơn', tag: 'GN', c: [
       { t: 'Quy trình tổng quan', tag: 'URD XHD v2.2 · B.II, B.III', steps: ['Đồng bộ Paid từ kênh thanh toán (luôn ghi nhận)', '3 điểm chạm xét gạch nợ: đồng bộ Paid xong · sau khi xuất hóa đơn · worker 30 phút', 'Lấy nợ, chọn luồng Paid hoặc Cọc (1 đơn 1 luồng)', 'Paid: đơn sàn gạch nợ tạm, Paid hoàn tất thì gỡ tạm rồi gạch thật · Cọc: đủ cọc mới trừ', 'Hóa đơn Đã gạch nợ khi tổng Payment = tổng tiền', 'Hậu kỳ: hóa đơn phát hành xong → đẩy hóa đơn điện tử ngay · tiền trả trước chờ hóa đơn Đã gạch nợ mới add (mỗi đơn 1 lần)'], see: ['invoice', 'contract'] },
-      { t: 'Cách gạch nợ', tag: 'Theo loại đơn', steps: ['Đơn TMĐT (Shopee, TikTok): hệ thống gạch nợ theo Paid', 'Đơn khác TMĐT: hệ thống gạch nợ bằng cọc, cập nhật hóa đơn Đã thanh toán', 'Gạch nợ xong, hóa đơn có dịch vụ trả trước: hệ thống add tiền trả trước'], see: ['tmdt', 'receipt'] },
+      { t: 'Cách gạch nợ', tag: 'Theo loại đơn', steps: ['Đơn TMĐT (Shopee, TikTok): hệ thống gạch nợ theo Paid', 'Đơn khác TMĐT: hệ thống gạch nợ bằng cọc, cập nhật hóa đơn Đã thanh toán', 'Gạch nợ xong, hóa đơn có dịch vụ trả trước: hệ thống add tiền trả trước'], see: ['tmdt', 'receipt', 'prepaid'] },
       { t: 'Gạch nợ TMĐT', n: 'Lần 1: gạch nợ hóa đơn tạm khi đơn đã thanh toán cho sàn · Lần 2: gạch nợ hóa đơn thật sau quyết toán', see: ['tmdt'] },
       { t: 'Kiểm tra tiền đặt cọc', tag: 'Inside', n: 'Vào Inside › Quản lý kế toán › Tiền đặt cọc › Tra cứu để xem tồn cọc dùng gạch nợ (QC cung cấp 25/11/2026)', menus: ['Inside › Quản lý kế toán › Tiền đặt cọc › Tra cứu'], see: ['receipt'] },
       { t: 'Kiểm tra gạch nợ tạm', tag: 'Inside', n: 'Vào tool Inside › Quản lý kế toán › Bảng kê TT để xem hóa đơn đơn sàn TMĐT đã gạch nợ tạm (QC cung cấp 25/11/2026)', menus: ['Inside › Quản lý kế toán › Bảng kê TT'], see: ['tmdt'] },
@@ -1067,8 +1067,11 @@ const DATA = {
         { t: 'Nội dung', n: 'Tên dịch vụ + số tháng, không ghi từ ngày – đến ngày' },
         { t: 'Tổng tiền', n: 'Gom theo KCT, 0%, 5%, 8%, 10% + dòng tổng cộng' }
       ]},
+    ]},
+
+    { id: 'prepaid', col: 8, t: 'Add tiền trả trước', tag: 'Hậu kỳ', n: 'Gạch nợ xong, hóa đơn có dịch vụ trả trước thì hệ thống add tiền gói trả trước vào hợp đồng', see: ['postproc', 'contract'], c: [
       { t: 'Kiểm tra tiền trả trước', tag: 'Inside', n: 'Vào Inside › Quản lý kế toán › Cước trả trước › Tra cứu new để xem tiền trả trước đã add vào hợp đồng (QC cung cấp 25/11/2026)', menus: ['Inside › Quản lý kế toán › Cước trả trước › Tra cứu new'], see: ['contract'] },
-      { t: 'Tiền trả trước', n: 'Chỉ đẩy khi hóa đơn Đã gạch nợ. Add vào hợp đồng, mỗi đơn 1 lần. Hóa đơn chỉ thiết bị không add. Áp cả bán mới, bán thêm', see: ['contract'] }
+      { t: 'Quy tắc add tiền trả trước', n: 'Chỉ đẩy khi hóa đơn Đã gạch nợ. Add vào hợp đồng, mỗi đơn 1 lần. Hóa đơn chỉ thiết bị không add. Áp cả bán mới, bán thêm', see: ['contract'] }
     ]},
 
     { id: 'revenue', col: 14, t: 'Phân bổ doanh thu', tag: 'PRD v1.1 · Master doanh thu', n: 'Sau khi xuất hóa đơn, hệ thống chia doanh thu vào các tháng khách dùng dịch vụ. Hóa đơn chưa có kỳ hạn lúc xuất: chia từ ngày active, chưa active thì treo. Hóa đơn đã có kỳ hạn: chia như cũ', see: ['invoice'], c: [
@@ -1143,9 +1146,10 @@ const FN = [
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Khách ký xác nhận dịch vụ' },
   { id: 'invoice',  x: 916,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
   { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu của hóa đơn vào các tháng khách dùng dịch vụ' },
-  { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ & hậu kỳ',   s: 'Gạch nợ hóa đơn, rồi đẩy hóa đơn điện tử và tiền trả trước' },
-  { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Cấp vật tư cho kỹ thuật TIN/PNC đi triển khai, bảo trì', minor: 1 },
-  { id: 'mat-counter', x: 916, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Cấp vật tư cho giao dịch thiết bị tại quầy', minor: 1 },
+  { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu hoặc tiền cọc vào hóa đơn; đẩy hóa đơn điện tử' },
+  { id: 'prepaid',  x: 1196, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Gạch nợ xong thì cộng tiền gói trả trước vào hợp đồng' },
+  { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Quản lý vật tư kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
+  { id: 'mat-counter', x: 916, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Quản lý vật tư cho giao dịch tại quầy: tạm ứng, sử dụng, thu hồi', minor: 1 },
   { id: 'scm',      x: 1196, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, nhận lại, đối soát vật tư cho kỹ thuật và quầy', minor: 1 }
 ];
 const FE = [
@@ -1161,6 +1165,7 @@ const FE = [
   { a: 'receipt', b: 'invoice', l: 'Đã TT → xuất DV', main: 1 },
   { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1 },
   { a: 'invoice', b: 'postproc', l: 'Phát hành xong', main: 1 },
+  { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   { a: 'invoice', b: 'revenue', l: 'Phát hành xong → phân bổ', main: 1 },
   { a: 'deploy', b: 'mat-ptc', l: 'PTC load vật tư', fy: 18, lane: 846 },
   { a: 'deploy', b: 'mat-counter', l: 'Phiếu quầy load vật tư', fy: 18, lane: 846 },
@@ -1237,7 +1242,7 @@ const nearestId = n => { while (n && !n.id) n = PARENT.get(n); return n ? n.id :
 // Thực thể = đối tượng nghiệp vụ. Nhánh Liên kết chỉ hiện thực thể (không hiện kênh bán)
 // Bảng thời điểm sinh và ma trận kênh × đầu ra nằm trong thực thể Đơn hàng (order-entity)
 // Phiếu thi công / phiếu quầy / Vendor quy về Giao & lắp đặt; 3 tool vật tư (Quản lý vật tư, Quản lý vật tư quầy, SCM) là 3 thực thể riêng
-const ENTITY = new Set(['order-entity', 'policy', 'contract', 'receipt', 'deploy', 'minutes', 'mat-ptc', 'mat-counter', 'scm', 'cancel', 'invoice', 'postproc', 'revenue']);
+const ENTITY = new Set(['order-entity', 'policy', 'contract', 'receipt', 'deploy', 'minutes', 'mat-ptc', 'mat-counter', 'scm', 'cancel', 'invoice', 'postproc', 'prepaid', 'revenue']);
 const entityOf = n => { while (n && !(n.id && ENTITY.has(n.id))) n = PARENT.get(n); return n ? n.id : null; };
 const topCol = n => { if (n === DATA) return undefined; while (PARENT.get(n) !== DATA) n = PARENT.get(n); return n.col; };
 let focusId = 'order', VIEW = null, currentView = 'outline', MPATH = [];
@@ -1258,7 +1263,7 @@ function sv(tag, attrs, text) {
 }
 
 /* Tài liệu: mỗi chủ thể 1 thư mục nghiep-vu/<chủ thể>/ (input/ + quy-trinh-nghiep-vu.md), nội dung quy trình nhúng sẵn vào trang (scripts/embed-docs.py) */
-const DOC_OF = { 'order-entity': '01-DON-HANG', policy: '02-QUAN-LY-CHINH-SACH', contract: '03-HOP-DONG', receipt: '04-KHOAN-THU', deploy: '05-GIAO-LAP-DAT', ptc: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG', mobix: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX', counter: '05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY', vendor: '05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR', minutes: '06-BIEN-BAN-DIEN-TU', invoice: '07-XUAT-HOA-DON', postproc: '08-GACH-NO-HAU-KY', cancel: '09-HUY-DON-HANG', 'mat-ptc': '10-QUAN-LY-VAT-TU', 'mat-counter': '11-QUAN-LY-VAT-TU-QUAY', scm: '12-TOOL-SCM', revenue: '13-PHAN-BO-DOANH-THU', 'contract-sr': '14-SR', 'sr-ttkh': '14-SR/01-THAY-DOI-THONG-TIN-KH', 'sr-cdd': '14-SR/02-CHUYEN-DIA-DIEM', 'sr-cdv': '14-SR/03-CHUYEN-DICH-VU', 'sr-tltn': '14-SR/04-THANH-LY-TAM-NGUNG', 'sr-kpdv': '14-SR/05-KHOI-PHUC-DICH-VU', 'sr-tltsd': '14-SR/06-THANH-LY-TRUOC-SU-DUNG', 'sr-fplock': '14-SR/07-KHOA-UNG-DUNG-FPT-PLAY', 'sr-pay': '14-SR/08-THU-TUC-THANH-TOAN', 'sr-refund': '14-SR/09-HOAN-TIEN' };
+const DOC_OF = { 'order-entity': '01-DON-HANG', policy: '02-QUAN-LY-CHINH-SACH', contract: '03-HOP-DONG', receipt: '04-KHOAN-THU', deploy: '05-GIAO-LAP-DAT', ptc: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG', mobix: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX', counter: '05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY', vendor: '05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR', minutes: '06-BIEN-BAN-DIEN-TU', invoice: '07-XUAT-HOA-DON', postproc: '08-GACH-NO-HAU-KY', prepaid: '08-GACH-NO-HAU-KY', cancel: '09-HUY-DON-HANG', 'mat-ptc': '10-QUAN-LY-VAT-TU', 'mat-counter': '11-QUAN-LY-VAT-TU-QUAY', scm: '12-TOOL-SCM', revenue: '13-PHAN-BO-DOANH-THU', 'contract-sr': '14-SR', 'sr-ttkh': '14-SR/01-THAY-DOI-THONG-TIN-KH', 'sr-cdd': '14-SR/02-CHUYEN-DIA-DIEM', 'sr-cdv': '14-SR/03-CHUYEN-DICH-VU', 'sr-tltn': '14-SR/04-THANH-LY-TAM-NGUNG', 'sr-kpdv': '14-SR/05-KHOI-PHUC-DICH-VU', 'sr-tltsd': '14-SR/06-THANH-LY-TRUOC-SU-DUNG', 'sr-fplock': '14-SR/07-KHOA-UNG-DUNG-FPT-PLAY', 'sr-pay': '14-SR/08-THU-TUC-THANH-TOAN', 'sr-refund': '14-SR/09-HOAN-TIEN' };
 /* Nút 📄 Tài liệu: popup hiện trang nghiep-vu/<thư mục>/so-do-chi-tiet.html#tai-lieu (3 thẻ Tool · Thao tác · Tài liệu nhận được,
    lấy từ input/README.md của thư mục). v2 không giữ tài liệu; DOC_PAGES (thư mục → tiêu đề, có "Ý chính tài liệu" không) do scripts/embed-docs.py sinh.
    Chỉ hiện nút khi thư mục có tài liệu gốc (input/README.md nhắc file .docx/.xlsx/.pdf, URD/PRD hoặc có mục ## Tool). */
@@ -1713,7 +1718,7 @@ const END3 = (c, quayTool) => [
   ['h3', c, 7, 'Hoàn tất đơn Vendor', 'Phiếu giao hàng NCC', 'Fox ERP · M-Vendor', 'done', 'how:vendor-done'],
   ['it', c + 1, 6, 'Hóa đơn thiết bị', 'Khi hoàn tất phiếu (giao hàng xong)', 'INVOICE', 'inv', 'invoice'],
   ['gn', c + 2, 6, 'Gạch nợ theo cọc', 'Có cọc: gạch nợ, hóa đơn → Đã thanh toán', 'INVOICE', 'gn', 'postproc'],
-  ['pp', c + 3, 6, 'Add tiền trả trước', 'Hóa đơn dịch vụ trả trước', 'INVOICE', 'gn', 'postproc']
+  ['pp', c + 3, 6, 'Add tiền trả trước', 'Hóa đơn dịch vụ trả trước', 'INVOICE', 'gn', 'prepaid']
 ];
 const SOP_BASE = (tool) => ({
   desc: 'Tổng quan: Kênh SOP (Web SOP, App SOP) của sale, đơn tạo trên SPF.\nMục đích: Bán mới cho khách sau khi có hợp đồng; đi nhánh theo PTTT.\nLuồng chính: Thanh toán khi triển khai: tạo đơn → khoản thu Chưa TT, BBĐT, phiếu thi công cùng lúc. Online: Tạo hợp đồng → khoản thu, BBĐT → khách thanh toán → mới gen phiếu.',
@@ -1949,7 +1954,7 @@ const FLOWCHART = {
       ['bb', 2, 2, 'BBĐT', 'Có BBĐT · chưa rõ thời điểm gen', 'SPF', 'A', 'minutes'],
       ['h1', 3, 1, 'Hoàn tất PTC', 'Trên SPF Web admin hoặc app MobiX', 'SPF Web admin · MobiX', 'done', 'ptc'],
       ['inv', 4, 1, 'Xuất hóa đơn', 'Theo rule XHD', 'INVOICE', 'inv', 'invoice'],
-      ['gn', 5, 1, 'Gạch nợ & hậu kỳ', 'Gạch nợ hóa đơn', 'INVOICE', 'gn', 'postproc']
+      ['gn', 5, 1, 'Gạch nợ hóa đơn', 'Hệ thống gạch nợ', 'INVOICE', 'gn', 'postproc']
     ],
     edges: [['st', 'o', {}], ['o', 'kt', {}], ['o', 'p1', { c: 'dep' }], ['o', 'bb', {}], ['p1', 'h1', {}], ['h1', 'inv', {}], ['inv', 'gn', {}]]
   },
@@ -1994,8 +1999,8 @@ const FLOWCHART = {
 };
 /* Bảng mã chủ thể → trang sơ đồ chi tiết nghiep-vu/<thư mục>/so-do-chi-tiet.html (+ tab), scripts/embed-docs.py sinh từ các trang đó, không sửa tay */
 /* FLOWS:BEGIN */
-const DETAIL_PAGES = {"order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": null}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "order": {"folder": "01-DON-HANG", "tab": null}};
-const DOC_PAGES = {"01-DON-HANG": {"title": "ĐƠN HÀNG", "main": false}, "02-QUAN-LY-CHINH-SACH": {"title": "QUẢN LÝ CHÍNH SÁCH (TOOL BP)", "main": true}, "03-HOP-DONG": {"title": "HỢP ĐỒNG", "main": true}, "04-KHOAN-THU": {"title": "KHOẢN THU", "main": false}, "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX": {"title": "MOBIX — App xử lý phiếu thi công của kỹ thuật TIN/PNC", "main": true}, "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG": {"title": "PHIẾU THI CÔNG (TIN/PNC, FTI)", "main": true}, "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY": {"title": "PHIẾU GIAO DỊCH THIẾT BỊ TẠI QUẦY", "main": true}, "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR": {"title": "PHIẾU GIAO HÀNG NCC", "main": true}, "05-GIAO-LAP-DAT": {"title": "GIAO & LẮP ĐẶT", "main": true}, "06-BIEN-BAN-DIEN-TU": {"title": "BIÊN BẢN ĐIỆN TỬ (BBĐT)", "main": false}, "07-XUAT-HOA-DON": {"title": "XUẤT HÓA ĐƠN", "main": true}, "08-GACH-NO-HAU-KY": {"title": "GẠCH NỢ & HẬU KỲ", "main": true}, "09-HUY-DON-HANG": {"title": "HỦY ĐƠN HÀNG", "main": false}, "10-QUAN-LY-VAT-TU": {"title": "TOOL QUẢN LÝ VẬT TƯ", "main": true}, "11-QUAN-LY-VAT-TU-QUAY": {"title": "TOOL QUẢN LÝ VẬT TƯ QUẦY", "main": true}, "12-TOOL-SCM": {"title": "TOOL SCM (KHO)", "main": true}, "13-PHAN-BO-DOANH-THU": {"title": "PHÂN BỔ DOANH THU", "main": true}, "14-SR/01-THAY-DOI-THONG-TIN-KH": {"title": "SR THAY ĐỔI THÔNG TIN KHÁCH HÀNG", "main": true}, "14-SR/02-CHUYEN-DIA-DIEM": {"title": "SR CHUYỂN ĐỊA ĐIỂM CÙNG TỈNH (CDD)", "main": true}, "14-SR/03-CHUYEN-DICH-VU": {"title": "SR CHUYỂN DỊCH VỤ (CDV)", "main": true}, "14-SR/04-THANH-LY-TAM-NGUNG": {"title": "SR THANH LÝ / TẠM NGƯNG (TL/TN)", "main": true}, "14-SR/05-KHOI-PHUC-DICH-VU": {"title": "SR KHÔI PHỤC DỊCH VỤ (KPDV)", "main": true}, "14-SR/06-THANH-LY-TRUOC-SU-DUNG": {"title": "SR THANH LÝ TRƯỚC SỬ DỤNG (TL TSD) — CHỈ ĐƠN CHƯA THANH TOÁN", "main": true}, "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY": {"title": "SR KHÓA ỨNG DỤNG FPT PLAY", "main": true}, "14-SR/08-THU-TUC-THANH-TOAN": {"title": "SR THỦ TỤC THANH TOÁN", "main": true}, "14-SR/09-HOAN-TIEN": {"title": "SR HOÀN TIỀN", "main": true}, "14-SR": {"title": "SR (SERVICE REQUEST)", "main": true}};
+const DETAIL_PAGES = {"order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": "Gạch nợ hóa đơn"}, "prepaid": {"folder": "08-GACH-NO-HAU-KY", "tab": "Add tiền trả trước"}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "order": {"folder": "01-DON-HANG", "tab": null}};
+const DOC_PAGES = {"01-DON-HANG": {"title": "ĐƠN HÀNG", "main": false}, "02-QUAN-LY-CHINH-SACH": {"title": "QUẢN LÝ CHÍNH SÁCH (TOOL BP)", "main": true}, "03-HOP-DONG": {"title": "HỢP ĐỒNG", "main": true}, "04-KHOAN-THU": {"title": "KHOẢN THU", "main": false}, "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX": {"title": "MOBIX — App xử lý phiếu thi công của kỹ thuật TIN/PNC", "main": true}, "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG": {"title": "PHIẾU THI CÔNG (TIN/PNC, FTI)", "main": true}, "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY": {"title": "PHIẾU GIAO DỊCH THIẾT BỊ TẠI QUẦY", "main": true}, "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR": {"title": "PHIẾU GIAO HÀNG NCC", "main": true}, "05-GIAO-LAP-DAT": {"title": "GIAO & LẮP ĐẶT", "main": true}, "06-BIEN-BAN-DIEN-TU": {"title": "BIÊN BẢN ĐIỆN TỬ (BBĐT)", "main": false}, "07-XUAT-HOA-DON": {"title": "XUẤT HÓA ĐƠN", "main": true}, "08-GACH-NO-HAU-KY": {"title": "GẠCH NỢ HÓA ĐƠN & ADD TIỀN TRẢ TRƯỚC", "main": true}, "09-HUY-DON-HANG": {"title": "HỦY ĐƠN HÀNG", "main": false}, "10-QUAN-LY-VAT-TU": {"title": "TOOL QUẢN LÝ VẬT TƯ", "main": true}, "11-QUAN-LY-VAT-TU-QUAY": {"title": "TOOL QUẢN LÝ VẬT TƯ QUẦY", "main": true}, "12-TOOL-SCM": {"title": "TOOL SCM (KHO)", "main": true}, "13-PHAN-BO-DOANH-THU": {"title": "PHÂN BỔ DOANH THU", "main": true}, "14-SR/01-THAY-DOI-THONG-TIN-KH": {"title": "SR THAY ĐỔI THÔNG TIN KHÁCH HÀNG", "main": true}, "14-SR/02-CHUYEN-DIA-DIEM": {"title": "SR CHUYỂN ĐỊA ĐIỂM CÙNG TỈNH (CDD)", "main": true}, "14-SR/03-CHUYEN-DICH-VU": {"title": "SR CHUYỂN DỊCH VỤ (CDV)", "main": true}, "14-SR/04-THANH-LY-TAM-NGUNG": {"title": "SR THANH LÝ / TẠM NGƯNG (TL/TN)", "main": true}, "14-SR/05-KHOI-PHUC-DICH-VU": {"title": "SR KHÔI PHỤC DỊCH VỤ (KPDV)", "main": true}, "14-SR/06-THANH-LY-TRUOC-SU-DUNG": {"title": "SR THANH LÝ TRƯỚC SỬ DỤNG (TL TSD) — CHỈ ĐƠN CHƯA THANH TOÁN", "main": true}, "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY": {"title": "SR KHÓA ỨNG DỤNG FPT PLAY", "main": true}, "14-SR/08-THU-TUC-THANH-TOAN": {"title": "SR THỦ TỤC THANH TOÁN", "main": true}, "14-SR/09-HOAN-TIEN": {"title": "SR HOÀN TIỀN", "main": true}, "14-SR": {"title": "SR (SERVICE REQUEST)", "main": true}};
 /* FLOWS:END */
 
 FLOWCHART['grp-sop'] = FLOWCHART['ch-desktop'];
@@ -2025,7 +2030,7 @@ const WSALE_SWAP = {
     ['to', 9, 2, 'Hết phiên khi bấm', 'Giao dịch không hoàn tất · không tạo SR', 'Web W-Sale', 'x'],
     ['sr', 9, 0, 'Tự tạo SR HTKT', 'Chạy kèm khi Hoàn tất giao dịch · 1 PTC = 1 SR · Chưa xử lý · không chặn XHD', 'Hệ thống SR', 'o'],
     ['inv', 9, 1, 'Xuất hóa đơn', 'Sau khi hoàn tất · theo rule XHD', 'INVOICE', 'inv', 'invoice'],
-    ['gn', 10, 1, 'Gạch nợ & hậu kỳ', 'Gạch nợ hóa đơn', 'INVOICE', 'gn', 'postproc']
+    ['gn', 10, 1, 'Gạch nợ hóa đơn', 'Hệ thống gạch nợ', 'INVOICE', 'gn', 'postproc']
   ],
   edges: [
     ['st', 'tv', {}], ['tv', 'kq', {}], ['kq', 'kh', { l: 'Khác', c: 'na' }], ['kq', 'ck', { l: 'Đồng ý' }],
@@ -2663,7 +2668,8 @@ const DETAIL_HIDE = {
   'mat-counter': ['Quy trình tổng quan', 'Luồng vật tư', 'Tạm ứng vật tư', 'Vật tư thu hồi'],
   scm: ['Quy trình tổng quan', 'Web SCM', 'Nhập kho và xác nhận tạm ứng'],
   invoice: ['Thay thế / điều chỉnh giảm hóa đơn', 'Kiểm tra hóa đơn đã xuất'],
-  postproc: ['Quy trình tổng quan', 'Kiểm tra tiền đặt cọc', 'Kiểm tra gạch nợ tạm', 'Kiểm tra tiền trả trước'],
+  postproc: ['Quy trình tổng quan', 'Kiểm tra tiền đặt cọc', 'Kiểm tra gạch nợ tạm'],
+  prepaid: ['Kiểm tra tiền trả trước'],
   revenue: ['Flow phân bổ dương']
 };
 function fillPopupDetail(node) {
@@ -2809,7 +2815,7 @@ const REL = {};
   ['policy', 'receipt', 'Phương thức thanh toán khai báo trong chính sách quyết định khi nào có khoản thu'],
   ['policy', 'deploy', 'Hình thức triển khai khai báo trong chính sách quyết định đơn đi loại phiếu nào'],
   ['contract', 'invoice', 'Hóa đơn in tên khách, chi nhánh, mã tỉnh theo hợp đồng; hợp đồng tạm ngưng hoặc đã chấm dứt thì không xuất'],
-  ['contract', 'postproc', 'Sau khi gạch nợ, tiền gói trả trước được cộng vào hợp đồng, mỗi đơn 1 lần'],
+  ['contract', 'prepaid', 'Sau khi gạch nợ, tiền gói trả trước được cộng vào hợp đồng, mỗi đơn 1 lần'],
   ['contract', 'receipt', 'Mỗi khoản thu thuộc 1 hợp đồng; khách trả tiền xong thì dịch vụ trong hợp đồng được kích hoạt'],
   ['contract', 'minutes', 'Đơn có FPT Play: ký BBĐT xong thì tài khoản FPT Play trong hợp đồng mới được kích hoạt'],
   ['contract', 'deploy', 'Phiếu thi công hiện thông tin hợp đồng; ngoài đơn hàng, phiếu thi công còn sinh từ hợp đồng khi có SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ'],
@@ -2828,7 +2834,8 @@ const REL = {};
   ['mat-counter', 'scm', 'Vật tư quầy được tạm ứng từ kho SCM'],
   ['mat-ptc', 'invoice', 'Thông tin thiết bị trên hóa đơn bắt nguồn từ tool Quản lý vật tư (qua chính sách và SPF)'],
   ['cancel', 'invoice', 'Đơn đã hủy thì không được xuất hóa đơn'],
-  ['invoice', 'postproc', 'Phát hành hóa đơn xong thì chuyển sang gạch nợ và hậu kỳ'],
+  ['invoice', 'postproc', 'Phát hành hóa đơn xong thì chuyển sang gạch nợ hóa đơn'],
+  ['postproc', 'prepaid', 'Hóa đơn Đã gạch nợ, có dịch vụ trả trước thì hệ thống add tiền trả trước vào hợp đồng, mỗi đơn 1 lần'],
   ['invoice', 'revenue', 'Phát hành hóa đơn xong thì doanh thu được chia vào các tháng khách dùng dịch vụ']
 ].forEach(([a, b, t]) => { REL[a + '|' + b] = REL[b + '|' + a] = t; });
 function render(id) {
