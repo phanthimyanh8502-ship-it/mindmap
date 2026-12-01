@@ -662,12 +662,12 @@ const CH_NOTE = {
 };
 // Ai thao tác tạo đơn (QC cung cấp 01/12/2026): SOP và CRM do nhân viên tạo, các kênh còn lại khách hàng tự thao tác
 const CH_STAFF = new Set(['grp-sop', 'ch-desktop', 'ch-mobile', 'ch-crm']);
-const chActor = id => CH_STAFF.has(id) ? 'Nhân viên' : 'Khách hàng';
+const chActor = id => CH_STAFF.has(id) ? 'Nhân viên lên đơn' : 'Khách tự đặt';   // viết bằng động từ (QC chọn 01/12/2026)
 const chOwnerNote = id => (CH_OWNER[id] ? 'Owner ' + CH_OWNER[id] : 'Chưa có owner') + ' · ' + CH_NOTE[id];
 // Ghi chú kênh trong cây: ai thao tác đứng đầu, rồi owner · nơi tạo đơn
-const chNote = id => chActor(id) + ' thao tác · ' + chOwnerNote(id);
-// Ô kênh trên sơ đồ liên kết: bỏ owner (QC 01/12/2026), chỉ ghi người thao tác · nơi tạo đơn. Owner vẫn hiện trong cây và popup
-const chCardNote = id => chActor(id) + ' thao tác · ' + CH_NOTE[id];
+const chNote = id => chActor(id) + ' · ' + chOwnerNote(id);
+// Ô kênh trên sơ đồ liên kết: bỏ owner (QC 01/12/2026), chỉ ghi ai tạo đơn · nơi tạo đơn. Owner vẫn hiện trong cây và popup
+const chCardNote = id => chActor(id) + ' · ' + CH_NOTE[id];
 /* Khi nào tạo khoản thu, giao & lắp đặt, biên bản điện tử: các trường hợp, gắn vào từng kênh qua GEN_BY_CH */
 const GEN_CASES = [
   { key: 'pttt-tk', t: 'Thanh toán khi triển khai: tạo đơn xong gen ngay khoản thu, phiếu thi công, BBĐT', tag: 'PTTT = TT khi triển khai', n: 'Áp dụng mọi kênh có khoản thu (SOP bán thêm có rule riêng, xem case SOP bán thêm). Riêng phiếu tại quầy và Vendor vẫn chờ thanh toán (xem Phiếu tại quầy / Vendor)', steps: ['Tạo đơn', 'Gen ngay khoản thu (Chưa thanh toán), phiếu thi công, BBĐT, không chờ thanh toán', 'KH thanh toán khi triển khai'], see: ['receipt', 'ptc', 'minutes'] },
@@ -1179,7 +1179,7 @@ const FN = [
   { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Ghi nhận khách mua gì; từ đây sinh hợp đồng, khoản thu, phiếu' },
   { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Hủy đơn của khách; xử lý theo đơn đã hay chưa thanh toán', minor: 1 },
   { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Lưu thông tin khách, dịch vụ, trạng thái; căn cứ xuất hóa đơn' },
-  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Thu tiền khách; trả xong thì hệ thống xuất hóa đơn dịch vụ' },
+  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Khoản thu → Thanh toán → hệ thống xuất hóa đơn dịch vụ' },
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp dịch vụ, thiết bị; xong thì xuất hóa đơn thiết bị' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Khách ký xác nhận dịch vụ' },
   { id: 'invoice',  x: 916,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
@@ -1202,8 +1202,6 @@ const FE = [
   { a: 'order', b: 'cancel', l: 'Hủy ở HĐ NOT OK V3' },
   { a: 'contract', b: 'invoice', l: 'Thông tin KH · chi nhánh · hiệu lực', main: 1 },
   { a: 'receipt', b: 'invoice', l: 'Đã TT → xuất DV', main: 1 },
-  // Tiền khách thanh toán (khoản thu) dùng để gạch nợ hóa đơn: đi từ đỉnh ô Khoản thu, vượt qua trên ô Xuất hóa đơn, xuống đỉnh ô Gạch nợ
-  { a: 'receipt', b: 'postproc', l: 'Thanh toán', main: 1, d: 'M790,215 V199 H1240 V213', lx: 1010, ly: 195 },
   { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1 },
   { a: 'invoice', b: 'postproc', l: 'Phát hành xong', main: 1 },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
@@ -2090,7 +2088,7 @@ function showDetailPage(node, pg, tab) {
   title.textContent = (isCh ? 'Sơ đồ luồng bán hàng · ' : 'Sơ đồ chi tiết · ') + node.t;
   const own = isCh && ownerOf(node);
   if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
-  if (isCh) title.append(el('span', 'fcm-owner', chActor(node.id) + ' thao tác'));
+  if (isCh) title.append(el('span', 'fcm-owner', chActor(node.id)));
   const note = document.getElementById('fcmNote'); note.replaceChildren();
   // Nội dung tài liệu: nút 📄 Tài liệu (popup sơ đồ chỉ hiện sơ đồ)
   const docId = Object.keys(DOC_OF).find(k => DOC_OF[k] === pg.folder), db = docId && docButton(docId);
@@ -2125,7 +2123,7 @@ function showPopup(id, tab) {
     title.textContent = 'Sơ đồ luồng bán hàng · ' + node.t;
     const own = ownerOf(node);
     if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
-    title.append(el('span', 'fcm-owner', chActor(node.id) + ' thao tác'));
+    title.append(el('span', 'fcm-owner', chActor(node.id)));
     const tabs = FLOW_TABS[id] || [{ def: FLOWCHART[id] }], tabBar = document.getElementById('fcmTabs');
     const pick = i => {
       [...tabBar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
