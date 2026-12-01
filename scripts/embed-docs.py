@@ -79,6 +79,17 @@ for folder in folders:
            '<script type="application/json" id="flowIndex">' + safe(json.dumps(index, ensure_ascii=False)) + '</script>\n<!-- DOCS:END -->')
     page.write_text(sub_once(page.read_text(encoding='utf-8'), r'<!-- DOCS:BEGIN -->.*?<!-- DOCS:END -->', blk, page.name), encoding='utf-8')
 
+# 2a'. Gắn mã phiên bản (?v=<8 ký tự hash nội dung>) vào link CSS/JS chung trong từng trang: sửa giao diện là trình duyệt tải bản mới ngay,
+#      không dùng bản lưu tạm (GitHub Pages cho lưu 10 phút)
+import hashlib
+ver = {f: hashlib.sha256((ct / 'so-do-chung' / f).read_bytes()).hexdigest()[:8] for f in ('so-do.css', 've-so-do.js', 'trang-so-do.js')}
+for folder in folders:
+    page = ct / folder / 'so-do-chi-tiet.html'
+    s0 = page.read_text(encoding='utf-8')
+    s1 = re.sub(r'(so-do-chung/(so-do\.css|ve-so-do\.js|trang-so-do\.js))(\?v=\w+)?', lambda m: m.group(1) + '?v=' + ver[m.group(2)], s0)
+    if s1 != s0:
+        page.write_text(s1, encoding='utf-8')
+
 # 2b. Bảng tài liệu: thư mục có quy trình + tài liệu gốc (input/README.md nhắc .docx/.xlsx/.pdf, URD/PRD hoặc có ## Tool) và có trang sơ đồ
 doc_pages = {}
 for k, md in docs.items():

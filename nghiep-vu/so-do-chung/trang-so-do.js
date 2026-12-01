@@ -29,7 +29,6 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
   const pick = i => {
     [...bar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
     const t = tabs[i];
-    document.getElementById('sdNote').textContent = t.note || '';
     setDesc(document.getElementById('sdDesc'), t.desc);
     drawFlowChart({ id: t.id, t: F.title }, t, svg, { canGo: g => !!INDEX[g], go });
     svg.setAttribute('aria-label', 'Sơ đồ chi tiết ' + F.title + (tabs.length > 1 ? ' · ' + t.tab : ''));
