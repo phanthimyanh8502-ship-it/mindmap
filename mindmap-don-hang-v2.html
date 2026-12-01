@@ -1179,7 +1179,7 @@ const FCH = [
 ].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 39, w: 240, h: 35, col: 2, t, s, small: 1 }));   // 16 kênh: ô thấp, sát nhau cho vừa cột
 const FN = [
   ...FCH,
-  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo gói cước, giá để kênh bán chọn khi lên đơn', minor: 1 },
+  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo gói cước, dịch vụ, thiết bị, giá bán, cách thanh toán, hình thức triển khai; kênh bán chọn từ đây khi lên đơn', minor: 1, h: 106, ml: 4 },
   { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Khách chốt mua gì thì tạo đơn; từ đơn sinh các bước sau' },
   { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Khách không mua nữa thì hủy đơn; đã trả tiền phải duyệt', minor: 1 },
   { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Hồ sơ khách gắn với đơn; hóa đơn lấy thông tin từ đây' },
@@ -2884,7 +2884,7 @@ function buildFlow() {
     g.append(sv('text', { class: 'ft', x: n.x + 14, y: n.y + (n.small ? 15 : 27) }, n.t));
     // Ô kênh: 1 dòng ghi chú · ô chủ thể: mô tả công dụng, tối đa 2 dòng
     if (n.small) g.append(sv('text', { class: 'fs', x: n.x + 14, y: n.y + 29 }, n.s));
-    else if (svg.append(g), fitText(g, null, n.s, n.w - 24, 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 47 + i * 15 }))) g.append(sv('title', null, n.t + ': ' + n.s));
+    else if (svg.append(g), fitText(g, null, n.s, n.w - 24, n.ml || 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 47 + i * 15 }))) g.append(sv('title', null, n.t + ': ' + n.s));
     (n.lines || []).forEach((t, i) => g.append(sv('text', { class: 'fl', x: n.x + 14, y: n.y + 67 + i * 17 }, t)));
     const on = v => edges.forEach(e => { if (e.a === n.id || e.b === n.id) { e.g.classList.toggle('on', v); if (e.g._label) e.g._label.classList.toggle('on', v); } });
     g.addEventListener('mouseenter', () => on(true));
