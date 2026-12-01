@@ -2067,8 +2067,8 @@ const WSALE_SWAP = {
 };
 FLOW_TABS['ch-wsale'] = [
   { t: 'Lên đơn tích hợp SOP', def: FLOWCHART['ch-wsale'], svcTag: 'Theo SDK bán hàng SOP', svc: svc('Bán mới, Bán thêm') },
-  { t: 'Swap', def: WSALE_SWAP, svcTag: '3 dịch vụ · KH đang có hợp đồng', svc: svc('Swap Wifi 6, Swap Box Only, Swap Combo') }
-];
+  { t: 'Swap', def: WSALE_SWAP, svcTag: '3 dịch vụ · KH đang có hợp đồng', svc: svc('Swap Wifi 6, Swap Box Only, Swap Combo'), hidden: true }   // QC yêu cầu ẩn tab Swap (01/12/2026); bỏ hidden để hiện lại
+].filter(t => !t.hidden);
 /* Sơ đồ DKOL (HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): nằm ở nghiep-vu/01-DON-HANG/kenh-ban/DKOL/<kênh>/so-do-chi-tiet.html */
 FLOWCHART['grp-tmdt'] = FLOWCHART['ch-shopee'];
 
