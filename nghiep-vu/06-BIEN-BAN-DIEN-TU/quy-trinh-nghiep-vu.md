@@ -1,4 +1,4 @@
-# RULE CHỦ THỂ — BIÊN BẢN ĐIỆN TỬ (BBĐT)
+# RULE CHỦ THỂ — HỢP ĐỒNG / PHỤ LỤC (BIÊN BẢN ĐIỆN TỬ, BBĐT)
 
 > Loại BBĐT (auto ký / không auto ký), thời điểm sinh, cách ký, kích hoạt FPT Play.
 > Tách từ `../01-DON-HANG/kenh-ban/00-CHUNG.md`; số mục (§) giữ theo file gốc.
