@@ -6,6 +6,7 @@ Mỗi thư mục là 1 chủ thể của mindmap, gồm 2 thành phần:
 |---|---|
 | `input/` | Tài liệu đầu vào: file gốc (URD, PRD, Excel) nếu có, và `README.md` liệt kê mọi nguồn (gồm cả thông tin QC cung cấp theo ngày) |
 | `quy-trinh-nghiep-vu.md` | Quy trình nghiệp vụ / rule của chủ thể. Mindmap v2 hiện file này ở nút **📄 Tài liệu** trong popup chủ thể |
+| `so-do-chi-tiet.html` | Sơ đồ chi tiết luồng của chủ thể (khối `flowData`: tên, ghi chú sơ đồ thể hiện gì, mô tả, các ô, các đường) + tài liệu của thư mục (script sinh). Mở riêng được; mindmap v1 (`mindmap-don-hang.html`) chỉ giữ sơ đồ tổng quan, popup chi tiết lấy từ file này. Giao diện và code vẽ dùng chung ở `_so-do/` |
 
 Riêng **Đơn hàng** (`01-DON-HANG`): `input/README.md` chỉ chứa nội dung nút 📄 Tài liệu (tool, thao tác, nghiệp vụ chính), không chứa file gốc (nguồn chung ghi ngay trong `quy-trinh-nghiep-vu.md`), thay bằng thư mục `kenh-ban/`: rule chung mọi kênh (`00-CHUNG.md`) và 1 thư mục / kênh bán (`kenh-ban/<KÊNH>/` gồm `<KÊNH>.md` + `input/` riêng, không dùng chung; Desktop + Mobile chung thư mục `SOP/`), vì kênh bán là nơi tạo đơn. **Giao & lắp đặt** (`05`) tách 3 thư mục con theo loại triển khai, mỗi thư mục cũng có `input/` + `quy-trinh-nghiep-vu.md`.
 
@@ -30,4 +31,4 @@ Mỗi file gốc chỉ để ở 1 chủ thể; chủ thể khác dùng chung th
 
 > ⚠️ File gốc là tài liệu nội bộ, repo GitHub đang công khai: `.gitignore` chặn `*.docx`, `*.xlsx`, `*.pdf` trong `nghiep-vu/**/input/`.
 
-Sửa `quy-trinh-nghiep-vu.md` xong thì chạy `python3 scripts/embed-docs.py` để cập nhật mindmap, rồi đăng lại artifact.
+Sửa `quy-trinh-nghiep-vu.md`, `input/README.md` hoặc `so-do-chi-tiet.html` xong thì chạy `python3 scripts/embed-docs.py` để cập nhật mindmap, rồi đăng lại artifact.

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ chi tiết · Giao &amp; lắp đặt</title>
+<link rel="stylesheet" href="../_so-do/so-do.css">
+</head>
+<body>
+<!--
+  Sơ đồ chi tiết của thư mục nghiep-vu/05-GIAO-LAP-DAT/ — nguồn sự thật của sơ đồ này.
+  Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang.html cập nhật theo.
+  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả luồng ·
+    nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn)] · nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, na chưa có thông tin, d ô quyết định
+    edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 tín hiệu, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
+  Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
+-->
+<main class="page">
+  <nav class="crumb"><a id="sdHome" href="../../mindmap-don-hang.html">← Mindmap tổng quan</a> · nghiep-vu/05-GIAO-LAP-DAT</nav>
+  <h1 id="sdTitle"></h1>
+  <p class="sd-note" id="sdNote"></p>
+  <p class="sd-desc" id="sdDesc"></p>
+  <div class="fcm-leg" id="fcmLegend" hidden></div>
+  <div class="sd-chart"><svg id="fcmSvg" role="img"></svg></div>
+  <section class="sd-docs" id="sdDocs" hidden></section>
+</main>
+<script type="application/json" id="flowData">
+{
+  "id": "deploy",
+  "folder": "05-GIAO-LAP-DAT",
+  "title": "Giao & lắp đặt",
+  "note": "Sơ đồ chi tiết luồng nghiệp vụ Giao & lắp đặt: 13 bước, bắt đầu từ Đơn hàng → kết thúc ở Không có phiếu, Hóa đơn thiết bị. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là chưa có thông tin.",
+  "desc": "Giao & lắp đặt gen theo PTTT: Thanh toán khi triển khai thì gen ngay khi tạo đơn, cùng khoản thu; PTTT Online thì gen sau khi khoản thu Đã TT. Hình thức triển khai quyết định loại phiếu: phiếu thi công (TIN/PNC, FTI), phiếu giao tại quầy (Quầy, Sale), đơn đặt hàng Vendor (NCC), hoặc không có phiếu. Phiếu quầy, Vendor chỉ gen khi đơn đã thanh toán. Mỗi loại phiếu hoàn tất trên tool của nó; giao hàng hoàn tất thì INVOICE xuất hóa đơn thiết bị. Đơn có ≥1 SPDV TIN/PNC thì cả đơn đi luồng TIN/PNC. Bấm một ô để mở chủ thể đó.",
+  "nodes": [
+    ["od",0,1.5,"Đơn hàng","Tạo đơn trên kênh bán","SPF","st","order"],
+    ["pt",1,1.5,"PTTT?","","","d"],
+    ["g1",2.6,0.9,"Gen ngay khi tạo đơn","Cùng khoản thu Chưa TT","SPF","A"],
+    ["g2",2.6,2.1,"Gen sau khi Đã TT","Khoản thu Đã thanh toán","SPF","B"],
+    ["ht",3.6,1.5,"Hình thức triển khai?","","","d"],
+    ["p1",5.1,0,"Phiếu thi công","Triển khai · giao hàng","SPF","dep","ptc"],
+    ["p2",5.1,1,"Phiếu giao tại quầy","Chỉ gen khi đơn Đã TT","Tool quầy","dep","counter"],
+    ["p3",5.1,2,"Đơn đặt hàng Vendor","Chỉ gen khi đơn Đã TT","M-Vendor","dep","vendor"],
+    ["p4",5.1,3,"Không có phiếu","BBĐT auto ký","SPF","dep","nophieu"],
+    ["h1",6.1,0,"Hoàn tất PTC","Kỹ thuật xử lý trên MobiX","SPF Web admin · MobiX","done"],
+    ["h2",6.1,1,"Hoàn tất phiếu quầy","Có hoặc không shipper","Tool quầy","done"],
+    ["h3",6.1,2,"Hoàn tất đơn Vendor","Đơn đặt hàng + mã vận đơn","Fox ERP · M-Vendor","done","how:vendor-done"],
+    ["it",7.1,1,"Hóa đơn thiết bị","Tín hiệu giao hàng hoàn tất","INVOICE","inv","invoice"]
+  ],
+  "edges": [
+    ["od","pt",{}],
+    ["pt","g1",{"l":"TT khi TK","c":"A"}],
+    ["pt","g2",{"l":"Online","c":"B"}],
+    ["g1","ht",{"mx":"ht"}],
+    ["g2","ht",{"mx":"ht"}],
+    ["ht","p1",{"l":"TIN/PNC, FTI","c":"dep"}],
+    ["ht","p2",{"l":"Quầy, Sale","c":"dep"}],
+    ["ht","p3",{"l":"NCC","c":"dep"}],
+    ["ht","p4",{"l":"Không","c":"dep"}],
+    ["p1","h1",{}],
+    ["p2","h2",{}],
+    ["p3","h3",{}],
+    ["h1","it",{"mx":"it","dash":1,"c":"inv"}],
+    ["h2","it",{"dash":1,"l":"⚡","c":"inv"}],
+    ["h3","it",{"mx":"it","dash":1,"c":"inv"}]
+  ]
+}
+</script>
+<!-- DOCS:BEGIN -->
+<script type="application/json" id="docsData">{"flow": "# RULE CHỦ THỂ — GIAO & LẮP ĐẶT\n\n> Tổng quan giao & lắp đặt: các loại phiếu, quy tắc chung, tín hiệu sang xuất hóa đơn. Viết lại theo góc nhìn BA ngày 19/11/2026.\n> Nguồn: [`input/`](input/README.md) (List HT triển khai, URD Xuất hóa đơn REQ-XHD-043, thông tin QC cung cấp 04/11 và 17/11/2026).\n\n**Mỗi loại triển khai 1 thư mục** (mỗi thư mục có `input/` và `quy-trinh-nghiep-vu.md` riêng):\n\n| Thư mục | Loại phiếu | Hình thức triển khai | Tool |\n|---|---|---|---|\n| [`01-PHIEU-THI-CONG`](01-PHIEU-THI-CONG/quy-trinh-nghiep-vu.md) | Phiếu thi công | TIN/PNC, TIN/PNC giao hàng, FTI | SPF Web admin / app MobiX |\n| [`02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY`](02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY/quy-trinh-nghiep-vu.md) | Phiếu giao dịch thiết bị tại quầy (có / không shipper) | Quầy, Sale | QLVT Giao dịch thiết bị · SCM · Vendor vận chuyển |\n| [`03-DON-DAT-HANG-VENDOR`](03-DON-DAT-HANG-VENDOR/quy-trinh-nghiep-vu.md) | Phiếu giao hàng NCC | NCC Samsung / Sony / Casper | M-Vendor (Quản lý NCU) |\n\n---\n\n## 1. Phạm vi và các loại phiếu\n\nGiao & lắp đặt là đầu ra của đơn hàng cho phần **thiết bị**. Loại phiếu phụ thuộc **hình thức triển khai** khai báo trên chính sách bán hàng (Tool BP). Hoàn tất phiếu sinh **tín hiệu giao hàng hoàn tất** để INVOICE xuất hóa đơn thiết bị.\n\n| Hình thức triển khai | Áp dụng cho | Loại phiếu | Tool xử lý | Người xử lý | Gửi tín hiệu hoàn tất |\n|---|---|---|---|---|---|\n| TIN/PNC | Thiết bị cần triển khai, kích hoạt tại địa chỉ | Phiếu thi công, loại **Triển khai** | SPF Web admin / app MobiX | TIN/PNC | Phiếu thi công |\n| TIN/PNC giao hàng | Chỉ Camera Offnet, thiết bị lẻ | Phiếu thi công, loại **Giao hàng** | SPF Web admin / app MobiX | TIN/PNC | Phiếu thi công |\n| FTI | SPDV đặc thù, dự án (OnCall, Camera B2B, ListLine…) | Phiếu thi công, loại Triển khai | SPF Web admin / app MobiX | Đối tác FTI | Phiếu thi công |\n| Quầy (có shipper) | Chỉ Camera Offnet, thiết bị lẻ | **Phiếu giao dịch thiết bị — Giao hàng qua ĐVVC** (= phiếu bán thiết bị) ([thư mục 02](02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY/quy-trinh-nghiep-vu.md)) | QLVT (Giao dịch thiết bị) + SCM + Vendor vận chuyển | Thủ kho | Phiếu giao tại quầy |\n| Quầy (không shipper), Sale | Camera Offnet, thiết bị lẻ (Sale: thiết bị lẻ quản lý MAC) | Phiếu giao dịch thiết bị tại quầy ([thư mục 02](02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY/quy-trinh-nghiep-vu.md)) | Tool quầy (Giao dịch thiết bị) | DVKH CN / nhân viên bán hàng | Phiếu giao tại quầy |\n| NCC Samsung / Sony / Casper | Thiết bị lẻ mua từ NCC bán lại (TV…) | Phiếu giao hàng NCC ([thư mục 03](03-DON-DAT-HANG-VENDOR/quy-trinh-nghiep-vu.md)) | M-Vendor | Nhà cung cấp | Vendor |\n| Không / None | Dịch vụ không cần triển khai (vd Code SA) | Không có phiếu | — | — | Qua phiếu quầy; quầy không gửi thì không xuất hóa đơn |\n\n## 2. Quy tắc chung\n\n| Mã | Quy tắc | Nguồn |\n|---|---|---|\n| BR-PTK-01 | Đơn có ≥1 SPDV hình thức TIN/PNC trộn với Quầy/Sale ⇒ **cả đơn** đi luồng TIN/PNC (thiết bị giao tại quầy cũng chờ phiếu thi công). Trộn \"Không\" + TIN/PNC ⇒ theo phiếu thi công | List HT triển khai, REQ-XHD-043 |\n| BR-PTK-02 | **Phiếu thi công** sinh ngay sau khi tạo đơn khi PTTT = Thanh toán khi triển khai (không chờ thanh toán); PTTT Online ⇒ sau khi khách thanh toán (Desktop/Mobile) hoặc ngay khi tạo đơn đã thanh toán (DKOL) | Thông tin QC cung cấp |\n| BR-PTK-03 | **Phiếu giao dịch thiết bị (quầy) và phiếu giao hàng NCC chỉ sinh sau khi đơn đã thanh toán**, với mọi PTTT. Ngoại lệ: **đơn sàn TMĐT** tạo phiếu giao **ngay sau khi tạo đơn hàng** (QC xác nhận 19/11/2026) | Thông tin QC cung cấp · [URD B1] trigger \"Đơn hàng thanh toán thành công\" |\n| BR-PTK-04 | Mỗi loại phiếu hoàn tất trên **tool của phiếu đó**: phiếu thi công trên SPF Web admin / MobiX; phiếu giao tại quầy trên Tool quầy / QLVT; phiếu giao hàng NCC trên M-Vendor | Thông tin QC cung cấp 17/11/2026 |\n| BR-PTK-05 | Hoàn tất PTC **không** còn điều kiện \"đã ký BBĐT + khoản thu đã thanh toán\" (bỏ rule cũ) | Thông tin QC cung cấp 17/11/2026 |\n| BR-PTK-06 | Tín hiệu giao hàng hoàn tất đi thẳng về INVOICE, map theo khóa **mã đơn + ServiceCode + SubserviceType + phương thức triển khai**; chỉ xuất hóa đơn thiết bị có trong tín hiệu | URD XHD BR-DB-02, BR-DB-07 |\n| BR-PTK-07 | Luồng **không bán Smart TV** ⇒ **không có nhánh Vendor** (vd DKOL F-citizen, AM, Tri ân CAND) | Thông tin QC cung cấp 23/11/2026 |\n| BR-PTK-08 | Bán **combo Internet–truyền hình, Triple Internet–truyền hình–Camera** ⇒ **chỉ có phiếu thi công (TIN/PNC)**: không có Vendor, phiếu giao tại quầy, không phiếu (vd DKOL Tri ân CAND) | Thông tin QC cung cấp 23/11/2026 |\n\n---\n\n## 7. Hoàn tất phiếu → xuất hóa đơn thiết bị\n\n| Hình thức triển khai | Nguồn tín hiệu giao hàng hoàn tất (REQ-XHD-043) |\n|---|---|\n| TIN/PNC, TIN/PNC giao hàng, FTI | Phiếu thi công (\"Đã xử lý hoàn tất\") |\n| NCC Samsung / Sony / Casper | Vendor |\n| Quầy, Sale (kể cả giao qua ĐVVC) | Phiếu giao tại quầy |\n| Không / None | Qua phiếu quầy; quầy không gửi thì không xuất hóa đơn |\n", "input": "# Input — GIAO & LẮP ĐẶT (tổng quan)\n\nTài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-vu.md). Input riêng của từng loại triển khai nằm trong `input/` của thư mục con.\n\n## Tool\n\n### Tool thao tác, cập nhật\n- **SPF Web admin / app MobiX** — Chi tiết đơn hàng › PTC — hoàn tất phiếu thi công (TIN/PNC, TIN/PNC giao hàng, FTI). http://saleplatform-stag.fpt.net/web-admin/Account/Login\n- **Tool quầy (QLVT)** — Quản lý chuỗi cung ứng › Giao dịch thiết bị — hoàn tất phiếu giao dịch thiết bị tại quầy (Quầy, Sale).\n- **M-Vendor trên Fox ERP** — Quản lý NCU › Giao hàng, triển khai NCU — hoàn tất phiếu giao hàng NCC. https://fox-erp-stag.fpt.net/\n- **Không / None** — không có phiếu, không dùng tool.\n\n## Thao tác\n\n### Hoàn tất giao & lắp đặt theo loại triển khai\n1. TIN/PNC, TIN/PNC giao hàng, FTI: hoàn tất phiếu thi công trên SPF Web admin hoặc app MobiX (xem `01-PHIEU-THI-CONG`).\n2. Quầy, Sale: hoàn tất phiếu giao dịch thiết bị trên Tool quầy / QLVT (xem `02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY`).\n3. NCC Samsung / Sony / Casper: cập nhật phiếu giao hàng NCC tới Đã hoàn tất trên M-Vendor (xem `03-DON-DAT-HANG-VENDOR`).\n4. Không / None: không có phiếu; thiết bị chỉ xuất hóa đơn khi quầy gửi tín hiệu.\n\n## Ý chính tài liệu\n\n### `AnhNQ75-List HT Triển khai.xlsx`\n- Liệt kê từng hình thức triển khai (DeployType) trên đơn SPF: chủ thể, trigger, đầu ra.\n- TIN/PNC ⇒ phiếu thi công loại Triển khai. TIN/PNC giao hàng ⇒ phiếu thi công loại Giao hàng, chỉ Camera Offnet, thiết bị lẻ. FTI ⇒ phiếu thi công phân công đối tác FTI cho dự án, SPDV đặc thù.\n- Quầy (DVKH CN), Sale (nhân viên bán hàng) ⇒ phiếu giao dịch thiết bị loại Bán thiết bị. Sale chỉ áp dụng thiết bị lẻ quản lý MAC.\n- NCC Samsung / Sony / Casper ⇒ phiếu giao hàng NCC + mã vận đơn NCC gửi lại; 1 NCC = 1 Vendor Order = 1 Delivery Order.\n- Đơn trộn TIN/PNC với Quầy/Sale ⇒ tự đi luồng TIN/PNC. Trộn \"Không\" + TIN/PNC ⇒ phiếu thi công. Chỉ có \"Không\" ⇒ không đẩy triển khai.\n\n### URD Xuất hóa đơn REQ-XHD-043\n- Hoàn tất phiếu sinh tín hiệu giao hàng hoàn tất, đi thẳng về INVOICE để xuất hóa đơn thiết bị.\n- Nguồn tín hiệu: phiếu thi công (TIN/PNC, FTI) · Vendor (NCC) · phiếu giao tại quầy (Quầy, Sale).\n- Map theo mã đơn + ServiceCode + SubserviceType + phương thức triển khai; chỉ xuất hóa đơn thiết bị có trong tín hiệu (BR-DB-02, BR-DB-07).\n\n### Thông tin QC cung cấp (04/11/2026, 17/11/2026)\n- BR-PTK-02: phiếu thi công sinh ngay khi tạo đơn nếu PTTT = Thanh toán khi triển khai; PTTT Online thì sau khi khách thanh toán.\n- BR-PTK-03: phiếu giao tại quầy và phiếu giao hàng NCC chỉ sinh sau khi đơn đã thanh toán.\n- BR-PTK-04: mỗi loại phiếu hoàn tất trên tool của phiếu đó.\n- BR-PTK-05: hoàn tất PTC không còn điều kiện \"đã ký BBĐT + khoản thu đã thanh toán\".\n\n## File trong thư mục này\n\n- `AnhNQ75-List HT Triển khai.xlsx`\n\n## Nguồn\n\n- `AnhNQ75-List HT Triển khai.xlsx` (sheet \"1. HT Triển khai\"), bản gốc ở `qc-iia/00_input/v2.0/Doc/`\n- URD Xuất hóa đơn REQ-XHD-043: xem input của [Xuất hóa đơn](../../07-XUAT-HOA-DON/input/)\n- Thông tin QC cung cấp: 04/11/2026, 17/11/2026 (quy tắc sinh và hoàn tất phiếu)\n"}</script>
+<script type="application/json" id="flowIndex">{"order-entity": "01-DON-HANG", "policy": "02-QUAN-LY-CHINH-SACH", "contract": "03-HOP-DONG", "receipt": "04-KHOAN-THU", "ptc": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "counter": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "vendor": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "deploy": "05-GIAO-LAP-DAT", "minutes": "06-BIEN-BAN-DIEN-TU", "invoice": "07-XUAT-HOA-DON", "postproc": "08-GACH-NO-HAU-KY", "cancel": "09-HUY-DON-HANG", "mat-ptc": "10-QUAN-LY-VAT-TU", "mat-counter": "11-QUAN-LY-VAT-TU-QUAY", "scm": "12-TOOL-SCM", "revenue": "13-PHAN-BO-DOANH-THU"}</script>
+<!-- DOCS:END -->
+<script src="../_so-do/ve-so-do.js"></script>
+<script src="../_so-do/trang-so-do.js"></script>
+</body>
+</html>

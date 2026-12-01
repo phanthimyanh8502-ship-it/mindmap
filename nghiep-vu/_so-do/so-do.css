@@ -1,0 +1,91 @@
+/* Giao diện dùng chung cho mọi so-do-chi-tiet.html (màu, ô, đường, tài liệu: cùng bộ với mindmap-don-hang.html) */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --fg: #1b2330; --muted: #5a6577; --line: #c2c9d3; --focus: #1f5fbf;
+  --on-br: #ffffff;
+  --b1: #3a64c8; --b2: #c2410c; --b3: #0f7f58; --b4: #7c3aed; --b5: #0e7490;
+  --b6: #b42318; --b7: #9a6408; --b8: #b0185a; --b9: #4d7c0f; --b10: #475569; --b11: #8a4b16; --b12: #a21caf; --b13: #0369a1; --b14: #4338ca;
+  --hit: #ffe27a;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141a; --surface: #19202a; --fg: #e5e9ef; --muted: #9ba6b5; --line: #3b4553; --focus: #7aa7ff;
+    --on-br: #0f131a;
+    --b1: #7ea2ff; --b2: #fb8f55; --b3: #3fcf97; --b4: #b197fc; --b5: #3cc4de;
+    --b6: #f47b70; --b7: #e5b748; --b8: #f47bb4; --b9: #a3d65a; --b10: #a5b2c4; --b11: #e0a46b; --b12: #e879f9; --b13: #7cc4f5; --b14: #a5b4fc;
+    --hit: #6b5a12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141a; --surface: #19202a; --fg: #e5e9ef; --muted: #9ba6b5; --line: #3b4553; --focus: #7aa7ff;
+  --on-br: #0f131a;
+  --b1: #7ea2ff; --b2: #fb8f55; --b3: #3fcf97; --b4: #b197fc; --b5: #3cc4de;
+  --b6: #f47b70; --b7: #e5b748; --b8: #f47bb4; --b9: #a3d65a; --b10: #a5b2c4; --b11: #e0a46b; --b12: #e879f9; --b13: #7cc4f5; --b14: #a5b4fc;
+  --hit: #6b5a12;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
+.btn { font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.doc-md { line-height: 1.55; }
+.doc-md .doc-src { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin: 0 0 8px; }
+.doc-md h1 { font-size: 17px; margin: 6px 0 10px; } .doc-md h2 { font-size: 15px; margin: 18px 0 8px; } .doc-md h3 { font-size: 14px; margin: 14px 0 6px; } .doc-md h4 { font-size: 13.5px; margin: 12px 0 6px; }
+.doc-md p, .doc-md ul, .doc-md ol { margin: 6px 0; } .doc-md ul, .doc-md ol { padding-left: 22px; }
+.doc-md blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.doc-md blockquote p { margin: 2px 0; }
+.doc-md hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+.doc-md code { font-family: var(--font-mono); font-size: 12px; background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 1px 4px; border-radius: 4px; }
+.doc-md .tbl { overflow-x: auto; margin: 8px 0; }
+.doc-md table { border-collapse: collapse; font-size: 12.5px; min-width: 60%; }
+.doc-md th, .doc-md td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.doc-md th { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.doc-md a { color: var(--focus); }
+.fcm-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 18px 6px; font-size: 11.5px; color: var(--muted); align-items: center; }
+.fcm-leg[hidden] { display: none; }
+.lg-it { display: inline-flex; align-items: center; gap: 5px; }
+.lg-box { fill: color-mix(in srgb, var(--b10) 10%, var(--surface)); stroke: var(--b10); stroke-width: 1.2; }
+.lg-start { fill: color-mix(in srgb, var(--b1) 18%, var(--surface)); stroke: var(--b1); stroke-width: 1.2; }
+.lg-end { fill: color-mix(in srgb, var(--b10) 10%, var(--surface)); stroke: var(--b10); stroke-width: 2.4; }
+.lg-dia { fill: color-mix(in srgb, var(--b5) 12%, var(--surface)); stroke: var(--b5); stroke-width: 1.2; }
+.lg-na { stroke-dasharray: 3 2; }
+.lg-step, .fc-step { fill: var(--fg); stroke: var(--surface); stroke-width: 1.5; }
+.lg-stept, .fc-stept { fill: var(--surface); font-size: 9.5px; font-weight: 700; font-family: var(--font-body); }
+.lg-line { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.lg-dash { stroke: var(--b7); stroke-dasharray: 4 3; }
+.lg-arr { fill: var(--muted); } .lg-sig { fill: var(--b7); }
+.lg-band { fill: color-mix(in srgb, var(--b2) 6%, transparent); stroke: color-mix(in srgb, var(--b2) 30%, transparent); }
+.lg-sys { color: var(--b10); font-size: 12px; }
+.fcb rect.fc-end { stroke-width: 2.6; }
+.fc-endflag { font-size: 10px; }
+.fc-tool { font-size: 11px; }
+.fcb.hit rect, .fcb.hit polygon { stroke: var(--focus) !important; stroke-width: 3.4 !important; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--focus) 55%, transparent)); }
+.fce path { fill: none; stroke-width: 1.5; opacity: .75; }
+.fce.dash path { stroke-dasharray: 5 4; }
+.fce text { font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.fce.on path { stroke-width: 2.6; opacity: 1; }
+.fcb { outline: none; }
+.fcb.go { cursor: pointer; }
+.fcb rect, .fcb polygon { stroke-width: 1.4; }
+.fcb:hover rect, .fcb:focus-visible rect, .fcb:hover polygon, .fcb:focus-visible polygon { stroke-width: 2.6; }
+.fcb.na rect { stroke-dasharray: 4 3; }
+.fct { font-size: 12px; font-weight: 600; fill: var(--fg); }
+.fcs { font-size: 10px; fill: var(--muted); }
+.fcy { font-size: 9.5px; font-weight: 600; font-family: var(--font-mono); }
+.fcn { font-size: 11px; font-weight: 600; }
+/* Bố cục trang sơ đồ chi tiết mở riêng */
+body { margin: 0; }
+.page { max-width: 1760px; margin: 0 auto; padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 10px; }
+.crumb { font-size: 12.5px; color: var(--muted); }
+.crumb a { color: var(--focus); }
+.page h1 { font-size: 20px; margin: 0; }
+.sd-note { margin: 0; padding: 8px 12px; border-left: 4px solid var(--focus); background: color-mix(in srgb, var(--focus) 7%, var(--surface)); border-radius: 6px; font-size: 13.5px; }
+.sd-desc { margin: 0; color: var(--muted); }
+.page .fcm-leg { margin: 0; }
+.sd-chart { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: auto; padding: 8px 6px; }
+.sd-chart svg { display: block; font-family: var(--font-body); }
+.sd-docs { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 20px 16px; font-size: 13.5px; }
+.sd-docs > h2 { font-size: 16px; margin: 14px 0 4px; }
+.sd-docs > h2 + .doc-src { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin: 0 0 6px; }
