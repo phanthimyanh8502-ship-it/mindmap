@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/01-DON-HANG/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -34,7 +34,6 @@
   "folder": "01-DON-HANG",
   "title": "Đơn hàng",
   "aliases": ["order"],
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ Đơn hàng: 11 bước, bắt đầu từ Kênh bán, Chính sách bán hàng → kết thúc ở Biên bản điện tử, Hủy đơn hàng, Gạch nợ & hậu kỳ, Phân bổ doanh thu. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: Đơn hàng trên SPF, tạo từ kênh bán, xem ở SPF Web admin.\nMục đích: Ghi nhận khách mua gì theo chính sách bán hàng; là gốc của hợp đồng, khoản thu, phiếu, BBĐT, hóa đơn.\nLuồng chính: Tạo đơn → hợp đồng → khoản thu, giao & lắp đặt, BBĐT (theo PTTT) → xuất hóa đơn → gạch nợ, hậu kỳ.",
   "nodes": [
     ["ch",0,1.2,"Kênh bán","11 kênh đang tạo được đơn","Web SOP, HiFPT, sàn…","st","channel"],

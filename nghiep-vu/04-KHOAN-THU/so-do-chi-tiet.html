@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/04-KHOAN-THU/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -33,7 +33,6 @@
   "id": "receipt",
   "folder": "04-KHOAN-THU",
   "title": "Khoản thu",
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ Khoản thu: 15 bước, bắt đầu từ Đơn hàng → kết thúc ở Hủy khoản thu, Active dịch vụ, Gen phiếu, Đối soát khoản thu, Add tiền trả trước. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: Khoản thu của đơn trên SPF, số tiền = tiền đơn, sinh theo PTTT.\nMục đích: Thu tiền khách; thanh toán xong là tín hiệu xuất hóa đơn dịch vụ.\nLuồng chính: Tạo đơn → khoản thu Chưa / Đã thanh toán → khách trả → Đã TT, active dịch vụ, nhập cọc → tín hiệu hóa đơn dịch vụ → gạch nợ bằng cọc.",
   "nodes": [
     ["st",0,2,"Đơn hàng","Tạo đơn trên kênh bán","SPF","st","order"],

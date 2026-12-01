@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/14-SR/01-THAY-DOI-THONG-TIN-KH/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -33,7 +33,6 @@
   "id": "sr-ttkh",
   "folder": "14-SR/01-THAY-DOI-THONG-TIN-KH",
   "title": "SR thay đổi thông tin khách hàng",
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ SR thay đổi thông tin khách hàng: 9 bước, bắt đầu từ Tạo SR đổi thông tin KH → kết thúc ở Hóa đơn lần sau. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: SR thay đổi thông tin khách hàng trên tool SR.\nMục đích: Đổi thông tin khách trên hợp đồng, gồm chuyển chủ sở hữu.\nLuồng chính: Tạo SR → nhập thông tin mới → biên bản điện tử (khách ký trên HiFPT) → cập nhật hợp đồng.\nĐiều kiện tạo: Hợp đồng khác Đã chấm dứt · không có SR đổi thông tin khách hàng đang mở · đổi PTTT: không còn hóa đơn chưa thanh toán",
   "nodes": [
     ["tao",0,1,"Tạo SR đổi thông tin KH","HĐ chưa chấm dứt · không có SR đổi TT đang mở","Hệ thống SR","A"],

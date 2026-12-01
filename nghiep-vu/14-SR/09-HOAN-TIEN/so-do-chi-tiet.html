@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/14-SR/09-HOAN-TIEN/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -33,7 +33,6 @@
   "id": "sr-refund",
   "folder": "14-SR/09-HOAN-TIEN",
   "title": "SR hoàn tiền",
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ SR hoàn tiền: 9 bước, bắt đầu từ Tạo SR hoàn tiền → kết thúc ở Cập nhật HĐ: tiền cọc. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: SR hoàn tiền trên tool SR, tạo từ SR cha.\nMục đích: Hoàn tiền cho khách (thanh lý, khiếu nại).\nLuồng chính: Chọn giao dịch cần hoàn, trừ cọc → chuyển khoản qua ePayment hoặc hoàn online qua HO.\nĐiều kiện tạo: SR cha thanh lý trước / sau sử dụng, khiếu nại, đang Đang xử lý / Đã xử lý / Đã hoàn tất · hợp đồng chưa có SR hoàn tiền đang mở",
   "nodes": [
     ["tao",0,1,"Tạo SR hoàn tiền","SR cha TL TSD / SSD, khiếu nại · chưa có SR hoàn tiền mở","Hệ thống SR","A","sr-tltsd"],

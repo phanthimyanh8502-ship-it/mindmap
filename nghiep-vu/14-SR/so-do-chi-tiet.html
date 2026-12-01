@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/14-SR/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -33,7 +33,6 @@
   "id": "contract-sr",
   "folder": "14-SR",
   "title": "Tool SR",
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ Tool SR: 8 bước, bắt đầu từ Tạo SR, phân công → kết thúc ở Đã hoàn tất. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: Tool SR (Fox ERP › Service Request); mỗi SR gắn 1 hợp đồng.\nMục đích: Ghi nhận yêu cầu của khách sau bán và điều phối ticket để cập nhật hợp đồng.\nLuồng chính: Tạo SR → phân công → liên hệ, tư vấn → khách đồng ý → xử lý giao dịch, ticket → cập nhật hợp đồng → khách đánh giá.",
   "nodes": [
     ["tao",0,1,"Tạo SR, phân công","Chọn hợp đồng → loại yêu cầu → dịch vụ","Hệ thống SR","A"],

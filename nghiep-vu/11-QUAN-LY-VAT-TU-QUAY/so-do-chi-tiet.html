@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/11-QUAN-LY-VAT-TU-QUAY/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -33,7 +33,6 @@
   "id": "mat-counter",
   "folder": "11-QUAN-LY-VAT-TU-QUAY",
   "title": "Tool Quản lý vật tư quầy",
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ Tool Quản lý vật tư quầy: 12 bước, bắt đầu từ Khai báo, phân quyền, Đơn hàng → kết thúc ở Hoàn ứng điều chỉnh · nhập · bồi thường, Đối soát kho tạm, báo cáo. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: Tool Quản lý vật tư quầy trên Fox ERP (Inside – Vật tư quầy); xác nhận tạm ứng trên FTELSCM.\nMục đích: Cấp vật tư cho giao dịch thiết bị tại quầy.\nLuồng chính: Khai báo, phân quyền, định mức → giao dịch viên đề nghị tạm ứng → FMD tạo phiếu nhập, xác nhận tạm ứng trên SCM → vật tư về tool vật tư quầy → trưởng đơn vị bàn giao → phiếu giao dịch thiết bị load vật tư → hóa đơn, hoàn tất phiếu → hoàn ứng (FAF xác nhận) → ORC ERP, đối soát.",
   "nodes": [
     ["kb",0,0,"Khai báo, phân quyền","Vật tư · đối tác – kho (giao dịch viên, kế toán, thủ kho) · định mức","Inside · FTQ, FAF","st"],

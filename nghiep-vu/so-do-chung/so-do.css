@@ -127,3 +127,4 @@ body:not(.docs-only) .sd-sum { display: none; }
 /* Trong popup: chỉ sơ đồ — nội dung tài liệu xem bằng nút 📄 Tài liệu của mindmap */
 body.in-frame:not(.docs-only) .sd-docs { display: none !important; }
 body.in-frame .sd-sum > .doc-src { display: none; }
+.sd-note:empty { display: none; }

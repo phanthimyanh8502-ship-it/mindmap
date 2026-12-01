@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -34,7 +34,6 @@
   "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX",
   "title": "App MobiX",
   "tab": "Hoàn tất PTC",
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX: 14 bước, bắt đầu từ Ticket triển khai → kết thúc ở Nhả tuyến, Thanh toán, Vật tư, Chờ xác minh, Hóa đơn thiết bị. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: Hoàn tất phiếu thi công trên MobiX; trạng thái ticket đồng bộ với Inside new v5.\nMục đích: KTV nhận và xử lý phiếu thi công, thu tiền, dùng vật tư, hoàn tất PTC ngay tại nhà khách.\nLuồng chính: Phân công → PTC hiện ở Ca tồn trên MobiX của nhân sự được phân công → nhận ca → di chuyển → check-in, thu tiền, ký BBĐT, triển khai → qua gông → Đã xử lý hoàn tất → tín hiệu giao hàng về INVOICE.",
   "nodes": [
     ["tk",0,1.3,"Ticket triển khai","Đơn bán mới, bán thêm, SR","SPF · SR","st","ptc"],
@@ -71,7 +70,6 @@
     {
       "id": "mobix-bt",
       "tab": "Hoàn tất bảo trì",
-      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Hoàn tất bảo trì: 9 bước, bắt đầu từ Ticket bảo trì → kết thúc ở Hoàn tất bảo trì, Chờ xác minh, Nhả tuyến. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
       "desc": "Tổng quan: Hoàn tất bảo trì trên MobiX (ticket bảo trì tạo theo quy trình SR hỗ trợ kỹ thuật).\nMục đích: KTV xử lý sự cố, đổi thiết bị cho khách đang dùng dịch vụ.\nLuồng chính: Ticket bảo trì → phân công → Ca tồn tab Bảo trì → nhận ca → check-in (trừ ca xử lý từ xa) → xử lý checklist → hoàn tất hoặc Chờ xác minh.",
       "nodes": [
         ["tk",0,1.2,"Ticket bảo trì","Theo quy trình SR hỗ trợ kỹ thuật","Hệ thống SR","st","contract-sr"],
@@ -98,7 +96,6 @@
     {
       "id": "mobix-sr",
       "tab": "Tạo SR",
-      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Tạo SR: 6 bước, bắt đầu từ Ca vụ triển khai / bảo trì → kết thúc ở Hoàn tất phiếu, Chưa hoàn tất được phiếu, Xem SR đã tạo. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
       "desc": "Tổng quan: Quản lý SR ngay trên MobiX (tạo SR, xem SR đã tạo), không phải chuyển sang SR mobile.\nMục đích: Gông việc tạo SR: ca có hướng xử lý cần SR phải tạo SR thành công mới hoàn tất được phiếu.\nLuồng chính: Ca vụ cần SR → tạo SR trên MobiX → SR tạo thành công → hoàn tất phiếu.",
       "nodes": [
         ["cv",0,1,"Ca vụ triển khai / bảo trì","Hướng xử lý cần tạo SR","MobiX","st"],
@@ -119,7 +116,6 @@
     {
       "id": "mobix-tt",
       "tab": "Thanh toán hóa đơn, khoản thu",
-      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Thanh toán hóa đơn, khoản thu: 16 bước, bắt đầu từ Hợp đồng có hóa đơn, khoản thu → kết thúc ở Chặn thanh toán, Gạch nợ bổ sung, Gạch nợ hóa đơn, Gạch nợ theo cọc. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
       "desc": "Tổng quan: Thanh toán hóa đơn, khoản thu của hợp đồng trên MobiX (SDK thanh toán dùng chung cho Sale, TIN/PNC, thu cước).\nMục đích: KTV thu tiền tại nhà khách; tài khoản TIN/PNC bắt buộc thanh toán khoản thu của PTC.\nLuồng chính: Chọn hóa đơn / khoản thu → kiểm tra điều kiện → chọn hình thức → thanh toán thành công → hóa đơn: gạch nợ hóa đơn · khoản thu: Đã thanh toán, tiền vào cọc → xuất hóa đơn → gạch nợ theo cọc.\nTiền mặt tạm: gạch nợ tạm, đẩy thông tin lên Inside › Quản lý thu cước › Gạch nợ bổ sung → KTV nộp tiền → gạch nợ bổ sung.",
       "nodes": [
         ["hd",0,1.2,"Hợp đồng có hóa đơn, khoản thu","Chưa thanh toán","Billing","st"],
@@ -162,7 +158,6 @@
     {
       "id": "mobix-vt",
       "tab": "Vật tư",
-      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Vật tư: 8 bước, bắt đầu từ Đề nghị tạm ứng → kết thúc ở Hoàn ứng tự động, Chuyển / nhận vật tư, Nhập trả về kho. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
       "desc": "Tổng quan: Vật tư của KTV trên MobiX, nối với Tool Quản lý vật tư (Fox ERP) và kho FTELSCM.\nMục đích: KTV có vật tư trong kho tạm để bàn giao cho khách khi triển khai, bảo trì.\nLuồng chính: Đề nghị tạm ứng → FMD xác nhận → kho tạm KTV → dùng trên PTC / bảo trì → hoàn ứng tự động khi hoàn tất.",
       "nodes": [
         ["tu",0,1.2,"Đề nghị tạm ứng","Kho chi nhánh đang trực thuộc · theo quota","MobiX","st","mat-ptc"],
@@ -187,7 +182,6 @@
     {
       "id": "mobix-th",
       "tab": "Thu hồi",
-      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Thu hồi: 10 bước, bắt đầu từ Phiếu thu hồi từ Inside, Phiếu triển khai / bảo trì có vật tư thu hồi, Tra cứu thiết bị → kết thúc ở Thu hồi không thành công, Đã thu hồi – đã nhập kho. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
       "desc": "Tổng quan: Thu hồi thiết bị trên MobiX (Ca tồn › loại ca vụ Thu hồi), nối với kho để nhập trả thiết bị thu hồi.\nMục đích: KTV thu hồi thiết bị của khách khi bùng cước, thanh lý hợp đồng, hoặc khi phiếu triển khai / bảo trì có khai báo vật tư thu hồi.\nLuồng chính: Phiếu thu hồi → tab Cần thu hồi → cập nhật tình trạng từng thiết bị → Đã thu hồi – chưa nhập kho → kho xác nhận nhập trả → Đã thu hồi – đã nhập kho.",
       "nodes": [
         ["s1",0,1.6,"Phiếu thu hồi từ Inside","Bùng cước · thanh lý HĐ tại nhà / tại quầy","Inside","st"],
@@ -216,7 +210,6 @@
     {
       "id": "mobix-ccdc",
       "tab": "CCDC",
-      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · CCDC: 8 bước, bắt đầu từ Danh sách CCDC → kết thúc ở Hoàn thành, Từ chối, Thông báo về app. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
       "desc": "Tổng quan: Công cụ dụng cụ (CCDC) của nhân viên kỹ thuật trên app (tài liệu gốc ghi My PT); dữ liệu CCDC lấy từ SCM.\nMục đích: Nhân viên tự xem CCDC được cấp, hạn dùng, và gửi yêu cầu cấp mới / cấp đổi qua tool chính thống thay cho chat, mail.\nLuồng chính: Xem danh sách CCDC → tạo yêu cầu cấp mới / cấp đổi → Mới → đội trưởng xử lý trên HO My PT → Hoàn thành hoặc Từ chối → thông báo về app.",
       "nodes": [
         ["ds",0,1.2,"Danh sách CCDC","Tổng · sắp hết hạn · hết hạn","MobiX · SCM","st","scm"],

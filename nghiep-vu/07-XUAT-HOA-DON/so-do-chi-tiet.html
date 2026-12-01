@@ -10,11 +10,11 @@
 <!--
   Sơ đồ chi tiết của thư mục nghiep-vu/07-XUAT-HOA-DON/ — nguồn sự thật của sơ đồ này.
   Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
-  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
     nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
       nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
     edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
-    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
     aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
   Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
 -->
@@ -33,7 +33,6 @@
   "id": "invoice",
   "folder": "07-XUAT-HOA-DON",
   "title": "Xuất hóa đơn",
-  "note": "Sơ đồ chi tiết luồng nghiệp vụ Xuất hóa đơn: 14 bước, bắt đầu từ Khoản thu Đã TT, Giao hàng hoàn tất, Hợp đồng, Thông tin DV, TB, Tạo đề nghị → kết thúc ở Gạch nợ & hậu kỳ, Phân bổ doanh thu. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
   "desc": "Tổng quan: INVOICE + Billing System, hệ thống tự chạy.\nMục đích: Tự xuất hóa đơn: dịch vụ khi Đã thanh toán, thiết bị khi giao xong.\nLuồng chính: Nhận tín hiệu → kiểm tra đơn hợp lệ → worker theo đợt (gộp) hoặc realtime → Billing phát hành → sang gạch nợ, hậu kỳ.\nThay thế / điều chỉnh giảm: tạo đề nghị rồi duyệt đề nghị trên Fox ERP › Quản lý hóa đơn.",
   "nodes": [
     ["kt",0,0,"Khoản thu Đã TT","Tín hiệu đã thanh toán → DV","SPF","B","receipt"],

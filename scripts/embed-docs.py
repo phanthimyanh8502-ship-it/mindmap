@@ -54,7 +54,7 @@ for page in sorted(ct.rglob('so-do-chi-tiet.html')):
     main = {k: v for k, v in f.items() if k != 'tabs'}
     parts = [main] + [dict(t, folder=folder, title=f['title']) for t in f.get('tabs', [])]
     for d in parts:
-        for key in ('id', 'note', 'desc', 'nodes', 'edges'):
+        for key in ('id', 'desc', 'nodes', 'edges'):
             if key not in d:
                 raise SystemExit(f'{page.relative_to(root)}: sơ đồ {d.get("id", "?")} thiếu "{key}"')
         ids = {n[0] for n in d['nodes']}
