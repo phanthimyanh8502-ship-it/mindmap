@@ -1145,16 +1145,17 @@ const FN = [
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp dịch vụ, thiết bị; xong thì xuất hóa đơn thiết bị' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Khách ký xác nhận dịch vụ' },
   { id: 'invoice',  x: 916,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
-  { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu của hóa đơn vào các tháng khách dùng dịch vụ' },
-  { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu hoặc tiền cọc vào hóa đơn; đẩy hóa đơn điện tử' },
+  { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu hóa đơn vào từng tháng khách dùng dịch vụ' },
+  { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu hoặc cọc vào hóa đơn; đẩy HĐ điện tử' },
   { id: 'prepaid',  x: 1196, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Gạch nợ xong thì cộng tiền gói trả trước vào hợp đồng' },
-  { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Quản lý vật tư kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
+  { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư của kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
   { id: 'mat-counter', x: 916, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Quản lý vật tư cho giao dịch tại quầy: tạm ứng, sử dụng, thu hồi', minor: 1 },
-  { id: 'scm',      x: 1196, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, nhận lại, đối soát vật tư cho kỹ thuật và quầy', minor: 1 }
+  { id: 'scm',      x: 1196, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, thu hồi, đối soát cho kỹ thuật và quầy', minor: 1 }
 ];
 const FE = [
   ...FCH.map(c => ({ a: c.id, b: 'order', main: 1 })),
-  { a: 'policy', b: 'order', l: 'Cung cấp SPDV' },
+  // Chính sách cung cấp gói SPDV cho các kênh bán: từ đỉnh ô chính sách đi lên, sang trái, xuống đỉnh cột kênh
+  { a: 'policy', b: 'grp-sop', l: 'Cung cấp gói SPDV cho kênh bán', d: 'M320,108 V82 H134 V94', lx: 227, ly: 77 },
   { a: 'mat-ptc', b: 'policy', l: 'QLCS lấy dữ liệu từ Quản lý vật tư', back: 1, fy: -12 },
   { a: 'order', b: 'contract', main: 1 },
   { a: 'order', b: 'receipt', main: 1 },
@@ -2985,10 +2986,12 @@ function buildFlow() {
     let d, lx, ly, anchor = 'middle';
     // Màu đường: theo chủ thể nguồn; đi ra từ Đơn hàng thì theo chủ thể đích; từ ô kênh thì màu trung tính
     const colOf = n => n.root ? null : n.col;
-    const cc = e.back ? A.col === 11 ? 1 : A.col : A.small ? null : (colOf(A) || colOf(B));
+    const cc = e.back ? A.col === 11 ? 1 : A.col : A.small ? null : e.d ? A.col : (colOf(A) || colOf(B));
     const stroke = cc ? 'var(--b' + cc + ')' : 'var(--muted)';
     const inN = FE.filter(x => x.b === e.b && !x.back && pos[x.a].x + pos[x.a].w < B.x).length;
-    if (e.back) {
+    if (e.d) {
+      d = e.d; lx = e.lx; ly = e.ly;   // đường vẽ sẵn
+    } else if (e.back) {
       // Nét đứt: ra bên phải ô nguồn, lên trên cùng, sang ngang rồi xuống đỉnh ô đích
       const sx = A.x + A.w, sy = A.y + A.h / 2 + (e.fy || 0), tx = B.x + B.w / 2;
       d = `M${sx},${sy} H${sx + 20} V74 H${tx} V${B.y - 2}`;
@@ -3044,6 +3047,8 @@ function liftLabels(svg, labels) {
 
 buildStats();
 buildFlow();
+// Font Be Vietnam Pro tải xong sau lần vẽ đầu thì chữ rộng hơn lúc đo → vẽ lại để ngắt dòng theo font thật, không tràn khỏi ô
+if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { document.getElementById('flow').replaceChildren(); buildFlow(); });
 
 document.getElementById('expand').onclick = () => applyDepth(99);
 document.getElementById('collapse').onclick = () => applyDepth(0);
