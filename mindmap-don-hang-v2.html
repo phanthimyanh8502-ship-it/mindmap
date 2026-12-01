@@ -73,6 +73,11 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fe.on text { fill: var(--ec, var(--fg)); font-weight: 600; opacity: 1; }
 .fe.main path { stroke-width: 2.8; opacity: .95; stroke-dasharray: none; }
 .flegend text { fill: var(--muted); font-size: 12px; }
+/* Khung nhóm Kênh bán: chính sách cung cấp gói SPDV cho cả nhóm, không cho riêng 1 kênh */
+.fgrp rect.gb { fill: color-mix(in srgb, var(--b1) 5%, transparent); stroke: var(--b1); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .8; }
+.fgrp rect.gt { fill: var(--surface); }
+.fgrp text { fill: var(--b1); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.fe.always text { opacity: 1; }
 .flegend .lg-main { stroke: var(--b3); stroke-width: 2.8; }
 .flegend .lg-sub { stroke: var(--muted); stroke-width: 1.5; opacity: .9; stroke-dasharray: 1 4; stroke-linecap: round; }
 .flegend .lg-back { stroke: var(--b1); stroke-width: 1.4; opacity: .7; stroke-dasharray: 7 4; }
@@ -521,7 +526,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
     </label>
     <div class="gs-res" id="gqRes" hidden></div>
   </div>
-  <div class="panel flow"><svg id="flow" viewBox="0 60 1440 556" role="img" aria-label="Sơ đồ liên kết: 12 kênh bán (Desktop, Mobile, DKOL, FPL, Shopee, TikTok, W-Sale, CRM, CRM-APP, Momo, VNTT, MB Bank) tạo Đơn hàng; Đơn hàng sinh Hợp đồng, Khoản thu, Giao & lắp đặt; khoản thu và giao & lắp đặt gửi tín hiệu về INVOICE; INVOICE xuất hóa đơn; hóa đơn sang gạch nợ và hậu kỳ; Hủy đơn hàng hủy phiếu thi công và khoản thu"></svg></div>
+  <div class="panel flow"><svg id="flow" viewBox="0 40 1440 584" role="img" aria-label="Sơ đồ liên kết: 12 kênh bán (Desktop, Mobile, DKOL, FPL, Shopee, TikTok, W-Sale, CRM, CRM-APP, Momo, VNTT, MB Bank) tạo Đơn hàng; Đơn hàng sinh Hợp đồng, Khoản thu, Giao & lắp đặt; khoản thu và giao & lắp đặt gửi tín hiệu về INVOICE; INVOICE xuất hóa đơn; hóa đơn sang gạch nợ và hậu kỳ; Hủy đơn hàng hủy phiếu thi công và khoản thu"></svg></div>
 
   <section id="treeSec" hidden>
   <h2 id="treeTitle">Cây chi tiết</h2>
@@ -1155,7 +1160,7 @@ const FN = [
 const FE = [
   ...FCH.map(c => ({ a: c.id, b: 'order', main: 1 })),
   // Chính sách cung cấp gói SPDV cho các kênh bán: từ đỉnh ô chính sách đi lên, sang trái, xuống đỉnh cột kênh
-  { a: 'policy', b: 'grp-sop', l: 'Cung cấp gói SPDV cho kênh bán', d: 'M320,108 V82 H134 V94', lx: 227, ly: 77 },
+  { a: 'policy', b: 'channels', l: 'Cung cấp gói SPDV cho tất cả kênh bán', d: 'M340,108 V60 H200 V76', lx: 270, ly: 53, always: 1 },
   { a: 'mat-ptc', b: 'policy', l: 'QLCS lấy dữ liệu từ Quản lý vật tư', back: 1, fy: -12 },
   { a: 'order', b: 'contract', main: 1 },
   { a: 'order', b: 'receipt', main: 1 },
@@ -2970,7 +2975,7 @@ function buildFlow() {
   FN.forEach(n => { n.w = n.w || W; n.h = n.h || H; });
   const pos = Object.fromEntries(FN.map(n => [n.id, n]));
   // Chú thích các loại mũi tên
-  { const g = sv('g', { class: 'flegend' }), y = 600; let x = 12;
+  { const g = sv('g', { class: 'flegend' }), y = 612; let x = 12;
     const item = (draw, label) => { draw(x); g.append(sv('text', { x: x + 34, y: y + 4 }, label)); x += 34 + label.length * 6.6 + 26; };
     item(x0 => g.append(sv('line', { class: 'lg-main', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Luồng chính của đơn (nét liền, đậm)');
     item(x0 => g.append(sv('line', { class: 'lg-sub', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Liên kết phụ (nét chấm)');
@@ -2978,17 +2983,23 @@ function buildFlow() {
     item(x0 => g.append(sv('rect', { class: 'lg-minor', x: x0 + 3, y: y - 8, width: 20, height: 16, rx: 4 })), 'Ô nhạt: chủ thể phụ');
     g.append(sv('text', { class: 'lg-tip', x: 1428, y: y + 4, 'text-anchor': 'end' }, 'Rê chuột vào ô để xem chữ trên đường nối · bấm ô để mở chi tiết'));
     svg.append(g); }
+  // Khung nhóm Kênh bán bao cả cột kênh (ô đích của mũi tên từ Quản lý chính sách)
+  { const ch = FN.filter(n => n.small), x = Math.min(...ch.map(n => n.x)) - 12, y = Math.min(...ch.map(n => n.y)) - 18,
+      w = Math.max(...ch.map(n => n.x + n.w)) + 12 - x, h = Math.max(...ch.map(n => n.y + n.h)) + 10 - y, t = 'KÊNH BÁN · ' + ch.reduce((k, n) => k + (n.t.split(',').length), 0) + ' kênh';
+    const g = sv('g', { class: 'fgrp' }); g.append(sv('rect', { class: 'gb', x, y, width: w, height: h, rx: 12 }));
+    g.append(sv('rect', { class: 'gt', x: x + 10, y: y - 8, width: t.length * 7.6 + 12, height: 16, rx: 4 })); g.append(sv('text', { x: x + 16, y: y + 4 }, t));
+    svg.append(g); pos.channels = { x, y, w, h }; }
   const edges = [], labels = [];
 
   FE.forEach(e => {
     const A = pos[e.a], B = pos[e.b];
-    const g = sv('g', { class: 'fe' + (e.back ? ' back' : '') + (e.main ? ' main' : '') });
+    const g = sv('g', { class: 'fe' + (e.back ? ' back' : '') + (e.main ? ' main' : '') + (e.always ? ' always' : '') });
     let d, lx, ly, anchor = 'middle';
     // Màu đường: theo chủ thể nguồn; đi ra từ Đơn hàng thì theo chủ thể đích; từ ô kênh thì màu trung tính
     const colOf = n => n.root ? null : n.col;
     const cc = e.back ? A.col === 11 ? 1 : A.col : A.small ? null : e.d ? A.col : (colOf(A) || colOf(B));
     const stroke = cc ? 'var(--b' + cc + ')' : 'var(--muted)';
-    const inN = FE.filter(x => x.b === e.b && !x.back && pos[x.a].x + pos[x.a].w < B.x).length;
+    const inN = e.d ? 0 : FE.filter(x => x.b === e.b && !x.back && pos[x.a].x + pos[x.a].w < B.x).length;
     if (e.d) {
       d = e.d; lx = e.lx; ly = e.ly;   // đường vẽ sẵn
     } else if (e.back) {
