@@ -37,3 +37,4 @@
 - **Cách ký biên bản điện tử (BBĐT) ký tay** (2 cách):
   1. SPF Web admin › **chi tiết đơn hàng › Thông tin khác › Ký BBĐT**.
   2. Khách vào **app HiFPT › Tài khoản › Hợp đồng/Phụ lục** để ký (QC cung cấp 25/11/2026).
+- Khách ký **cần xác thực VNeID** (QC cung cấp 01/12/2026).
