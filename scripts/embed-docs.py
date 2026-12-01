@@ -4,8 +4,9 @@
 
 1. Mọi nghiep-vu/**/quy-trinh-nghiep-vu.md (+ input/README.md cùng thư mục) → mindmap-don-hang-v2.html, giữa 2 dấu DOCS:BEGIN / DOCS:END.
 2. Sơ đồ chi tiết: mỗi thư mục chủ thể có nghiep-vu/<thư mục>/so-do-chi-tiet.html (khối flowData = nguồn sự thật của sơ đồ).
-   - Gom mọi flowData (kể cả các tab trong "tabs") thành SUBJECT_FLOW trong mindmap-don-hang-v2.html (giữa FLOWS:BEGIN / FLOWS:END).
-   - Chép thư viện vẽ nghiep-vu/so-do-chung/ve-so-do.js vào mindmap-don-hang-v2.html (giữa FLOWLIB:BEGIN / FLOWLIB:END).
+   - Kiểm flowData của từng trang, sinh bảng DETAIL_PAGES (mã chủ thể / tab → thư mục) trong mindmap-don-hang-v2.html (giữa FLOWS:BEGIN / FLOWS:END):
+     v2 không giữ dữ liệu sơ đồ chi tiết, bấm xem chi tiết là popup hiện nguyên trang so-do-chi-tiet.html.
+   - Chép thư viện vẽ nghiep-vu/so-do-chung/ve-so-do.js vào mindmap-don-hang-v2.html (giữa FLOWLIB:BEGIN / FLOWLIB:END) — v2 còn dùng để vẽ sơ đồ kênh bán.
    - Ghi tài liệu của thư mục + bảng mã chủ thể → thư mục vào chính file so-do-chi-tiet.html (giữa DOCS:BEGIN / DOCS:END).
 """
 import json, pathlib, re
@@ -82,7 +83,7 @@ for folder in folders:
            '<script type="application/json" id="flowIndex">' + safe(json.dumps(index, ensure_ascii=False)) + '</script>\n<!-- DOCS:END -->')
     page.write_text(sub_once(page.read_text(encoding='utf-8'), r'<!-- DOCS:BEGIN -->.*?<!-- DOCS:END -->', blk, page.name), encoding='utf-8')
 
-# 2b. v2: thư viện vẽ + SUBJECT_FLOW (mã phụ như 'order' khai báo ngay sau khối FLOWS trong v2)
+# 2b. v2: thư viện vẽ + bảng mã → trang sơ đồ chi tiết
 lib = (ct / 'so-do-chung' / 've-so-do.js').read_text(encoding='utf-8')
 if '</' in lib:
     raise SystemExit('ve-so-do.js có chuỗi "</": không nhúng được vào <script>')
@@ -90,6 +91,6 @@ s = v2.read_text(encoding='utf-8')
 s = sub_once(s, r'/\* FLOWLIB:BEGIN.*?/\* FLOWLIB:END \*/',
              '/* FLOWLIB:BEGIN — chép từ nghiep-vu/so-do-chung/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */\n' + lib.rstrip() + '\n/* FLOWLIB:END */', v2.name)
 s = sub_once(s, r'/\* FLOWS:BEGIN \*/.*?/\* FLOWS:END \*/',
-             '/* FLOWS:BEGIN */\nconst SUBJECT_FLOW = ' + safe(json.dumps(flows, ensure_ascii=False)) + ';\n/* FLOWS:END */', v2.name)
+             '/* FLOWS:BEGIN */\nconst DETAIL_PAGES = ' + safe(json.dumps(index, ensure_ascii=False)) + ';\n/* FLOWS:END */', v2.name)
 v2.write_text(s, encoding='utf-8')
-print(v2.name + ':', f'đã nhúng {len(flows)} sơ đồ chi tiết + thư viện vẽ; đã ghi tài liệu vào {len(folders)} file so-do-chi-tiet.html')
+print(v2.name + ':', f'bảng {len(index)} mã → trang sơ đồ chi tiết ({len(flows)} sơ đồ) + thư viện vẽ; đã ghi tài liệu vào {len(folders)} file so-do-chi-tiet.html')

@@ -7,6 +7,9 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
 (function () {
   const F = readJson('flowData'), DOCS = readJson('docsData'), INDEX = readJson('flowIndex'); // INDEX: mã sơ đồ → { folder, tab }
   const folder = F.folder || '';
+  // Nằm trong popup của mindmap: ẩn dòng điều hướng + tiêu đề (popup đã có), bấm ô sang chủ thể khác thì báo mindmap mở popup đó
+  const inFrame = window.parent !== window;
+  if (inFrame) document.body.classList.add('in-frame');
   const up = '../'.repeat(folder.split('/').length + 1); // từ thư mục này về gốc repo
   const pageOf = (key, tab) => up + 'nghiep-vu/' + key + '/so-do-chi-tiet.html' + (tab ? '#' + encodeURIComponent(tab) : '');
   document.getElementById('sdTitle').textContent = 'Sơ đồ chi tiết · ' + F.title;
@@ -17,6 +20,7 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
   // Ô trỏ sang sơ đồ khác: cùng trang thì đổi tab, khác trang thì mở trang đó (đúng tab nếu có)
   const go = (g, tab) => {
     const t = INDEX[g]; if (!t) return;
+    if (inFrame) { window.parent.postMessage({ type: 'so-do-go', id: g, tab: tab || undefined }, '*'); return; }
     const name = tab || t.tab;
     if (t.folder === folder) { const i = tabs.findIndex(x => x.tab === name || x.id === g); if (i >= 0) { pick(i); return; } }
     location.href = pageOf(t.folder, name);
