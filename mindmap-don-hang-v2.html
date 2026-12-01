@@ -1486,7 +1486,7 @@ const crumbText = n => ancestors(n).filter(a => a !== DATA).map(a => a.t).join('
    Nguồn: nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>.md, 00-CHUNG.md §4.0. Node: [id, cột, hàng, tiêu đề, mô tả, hệ thống, loại, đích bấm]
    Loại: st kênh · d quyết định (hình thoi) · A nhánh TT khi triển khai · B nhánh Online · dep triển khai · done hoàn tất · inv hóa đơn · gn gạch nợ · na chưa có thông tin
    Cạnh: [từ, tới, {l nhãn, c màu, dash, f cạnh ra r|b|t, t cạnh vào l|t|b, mx đường gấp}] */
-/* FLOWLIB:BEGIN — chép từ nghiep-vu/_so-do/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */
+/* FLOWLIB:BEGIN — chép từ nghiep-vu/so-do-chung/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */
 /* Thư viện dùng chung: vẽ sơ đồ chi tiết + hiển thị mô tả và tài liệu Markdown.
    Dùng ở: mọi file so-do-chi-tiet.html trong nghiep-vu (mở riêng) và mindmap-don-hang-v2.html (scripts/embed-docs.py chép nguyên file vào giữa FLOWLIB:BEGIN / FLOWLIB:END).
    Cần sẵn 2 hàm el(tag, cls, text) và sv(tag, attrs, text). */
@@ -2329,16 +2329,18 @@ FLOWCHART['grp-tmdt'] = FLOWCHART['ch-shopee'];
 /* Popup: ô kênh → sơ đồ luồng bán hàng; ô khác → sơ đồ liên kết của chủ thể. Có nút Quay lại theo lịch sử trong popup */
 let FCM_ID = null, FCM_BACK = null, FCM_HIST = [];
 /* Tham số cho drawFlowChart (ve-so-do.js): sơ đồ kênh không bấm được ô; Không có phiếu không có chi tiết riêng */
+const PAGES_BASE = 'https://phanthimyanh8502-ship-it.github.io/mindmap/';
 const flowHooks = node => ({ noLinks: !!FLOWCHART[node.id], canGo: g => !!NODES[g] && g !== 'nophieu', go: openPopup, howKey: k => (HOW[k] ? k : null), how: openHowKey });
 /* Ghi chú sơ đồ thể hiện gì + file nguồn + nút mở trang riêng (sơ đồ chi tiết lấy từ nghiep-vu/<thư mục>/so-do-chi-tiet.html) */
 function setFlowNote(def) {
   const box = document.getElementById('fcmNote'); box.replaceChildren();
   if (!def || !def.folder) return;
   const src = el('span', 'doc-src', 'Nguồn: nghiep-vu/' + def.folder + '/so-do-chi-tiet.html ');
-  const a = el('a', null, '↗ Mở trang sơ đồ + tài liệu'); a.href = 'nghiep-vu/' + def.folder + '/so-do-chi-tiet.html' + (def.tab ? '#' + encodeURIComponent(def.tab) : ''); a.target = '_blank'; a.rel = 'noopener';
-  // Trang riêng chỉ mở được khi mindmap nằm cạnh thư mục nghiep-vu/ (mở từ repo hoặc GitHub Pages); bản artifact 1 file thì chỉ ghi nguồn
-  if (/^(file:|https?:\/\/[^/]*github\.io\/)/.test(location.href)) src.append(a);
-  box.append(def.note || '', src);
+  // Mở từ repo (file local) hoặc GitHub Pages: link tương đối; nơi khác (vd artifact 1 file): link tới bản trên GitHub Pages
+  const rel = 'nghiep-vu/' + def.folder + '/so-do-chi-tiet.html' + (def.tab ? '#' + encodeURIComponent(def.tab) : '');
+  const near = /^(file:|https?:\/\/[^/]*github\.io\/)/.test(location.href);
+  const a = el('a', null, '↗ Mở trang sơ đồ + tài liệu'); a.href = (near ? '' : PAGES_BASE) + rel; a.target = '_blank'; a.rel = 'noopener';
+  src.append(a); box.append(def.note || '', src);
 }
 function showPopup(id, tab) {
   const node = NODES[id]; if (!node) return false;

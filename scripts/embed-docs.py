@@ -5,7 +5,7 @@
 1. Mọi nghiep-vu/**/quy-trinh-nghiep-vu.md (+ input/README.md cùng thư mục) → mindmap-don-hang-v2.html, giữa 2 dấu DOCS:BEGIN / DOCS:END.
 2. Sơ đồ chi tiết: mỗi thư mục chủ thể có nghiep-vu/<thư mục>/so-do-chi-tiet.html (khối flowData = nguồn sự thật của sơ đồ).
    - Gom mọi flowData (kể cả các tab trong "tabs") thành SUBJECT_FLOW trong mindmap-don-hang-v2.html (giữa FLOWS:BEGIN / FLOWS:END).
-   - Chép thư viện vẽ nghiep-vu/_so-do/ve-so-do.js vào mindmap-don-hang-v2.html (giữa FLOWLIB:BEGIN / FLOWLIB:END).
+   - Chép thư viện vẽ nghiep-vu/so-do-chung/ve-so-do.js vào mindmap-don-hang-v2.html (giữa FLOWLIB:BEGIN / FLOWLIB:END).
    - Ghi tài liệu của thư mục + bảng mã chủ thể → thư mục vào chính file so-do-chi-tiet.html (giữa DOCS:BEGIN / DOCS:END).
 """
 import json, pathlib, re
@@ -83,12 +83,12 @@ for folder in folders:
     page.write_text(sub_once(page.read_text(encoding='utf-8'), r'<!-- DOCS:BEGIN -->.*?<!-- DOCS:END -->', blk, page.name), encoding='utf-8')
 
 # 2b. v2: thư viện vẽ + SUBJECT_FLOW (mã phụ như 'order' khai báo ngay sau khối FLOWS trong v2)
-lib = (ct / '_so-do' / 've-so-do.js').read_text(encoding='utf-8')
+lib = (ct / 'so-do-chung' / 've-so-do.js').read_text(encoding='utf-8')
 if '</' in lib:
     raise SystemExit('ve-so-do.js có chuỗi "</": không nhúng được vào <script>')
 s = v2.read_text(encoding='utf-8')
 s = sub_once(s, r'/\* FLOWLIB:BEGIN.*?/\* FLOWLIB:END \*/',
-             '/* FLOWLIB:BEGIN — chép từ nghiep-vu/_so-do/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */\n' + lib.rstrip() + '\n/* FLOWLIB:END */', v2.name)
+             '/* FLOWLIB:BEGIN — chép từ nghiep-vu/so-do-chung/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */\n' + lib.rstrip() + '\n/* FLOWLIB:END */', v2.name)
 s = sub_once(s, r'/\* FLOWS:BEGIN \*/.*?/\* FLOWS:END \*/',
              '/* FLOWS:BEGIN */\nconst SUBJECT_FLOW = ' + safe(json.dumps(flows, ensure_ascii=False)) + ';\n/* FLOWS:END */', v2.name)
 v2.write_text(s, encoding='utf-8')

@@ -17,7 +17,7 @@ Chỉ đọc file cần cho task, không đọc cả 2 file mindmap HTML (rất 
 |---|---|
 | `nghiep-vu/<NN-CHU-THE>/` | 1 chủ thể = `input/` (nguồn + `README.md` liệt kê nguồn) + `quy-trinh-nghiep-vu.md` |
 | `nghiep-vu/01-DON-HANG/kenh-ban/` | `01-DON-HANG/input/README.md` chỉ chứa nội dung nút 📄 Tài liệu của chủ thể Đơn hàng; nguồn rule kênh nằm ở `00-CHUNG.md` + 1 thư mục/kênh `<KÊNH>/<KÊNH>.md` + `input/` riêng. Desktop + Mobile chung `SOP/` |
-| `nghiep-vu/<NN-CHU-THE>/so-do-chi-tiet.html` | Sơ đồ chi tiết của chủ thể (khối `flowData` = nguồn sự thật) + tài liệu của thư mục (script sinh). 27 file: 17 chủ thể (gồm MobiX, có 7 tab) + Tool SR và 9 loại SR. Code vẽ + CSS dùng chung ở `nghiep-vu/_so-do/` |
+| `nghiep-vu/<NN-CHU-THE>/so-do-chi-tiet.html` | Sơ đồ chi tiết của chủ thể (khối `flowData` = nguồn sự thật) + tài liệu của thư mục (script sinh). 27 file: 17 chủ thể (gồm MobiX, có 7 tab) + Tool SR và 9 loại SR. Code vẽ + CSS dùng chung ở `nghiep-vu/so-do-chung/` |
 | `nghiep-vu/05-GIAO-LAP-DAT/` | 3 thư mục con theo loại triển khai (thi công / giao tại quầy / vendor), mỗi con có `input/` + `quy-trinh-nghiep-vu.md` |
 | `mindmap-don-hang-v2.html` | Mindmap duy nhất (v1 `mindmap-don-hang.html` đã bỏ 01/12/2026): sơ đồ tổng quan, popup kênh bán, nút 📄 Tài liệu. Popup chi tiết chủ thể lấy sơ đồ từ các `so-do-chi-tiet.html` (script gom vào giữa `FLOWS:BEGIN`/`FLOWS:END`, code vẽ giữa `FLOWLIB:BEGIN`/`FLOWLIB:END`) |
 | `mindmap-don-hang-lite.html` | Bản rút gọn (owner, nơi thao tác) — **không** nhúng docs, sửa tay |
