@@ -2250,12 +2250,11 @@ function showDetailPage(node, pg, tab) {
   const frame = document.getElementById('fcmFrame'), url = detailUrl(pg, tab);
   document.getElementById('fcmTitle').textContent = 'Sơ đồ chi tiết · ' + node.t;
   const note = document.getElementById('fcmNote'); note.replaceChildren();
-  const src = el('span', 'doc-src', 'Nguồn: nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html ');
-  const a = el('a', null, '↗ Mở trong tab mới'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; src.append(a); note.append(src);
   // Nội dung tài liệu: nút 📄 Tài liệu (popup sơ đồ chỉ hiện sơ đồ)
   const docId = Object.keys(DOC_OF).find(k => DOC_OF[k] === pg.folder), db = docId && docButton(docId);
-  if (db) { db.classList.add('fcm-docbtn'); note.prepend(db); }
-  ['fcmDesc', 'fcmTabs', 'fcmSvc', 'fcmLegend', 'fcmSvg', 'fcmDetail'].forEach(k => { document.getElementById(k).hidden = true; });
+  if (db) { db.classList.add('fcm-docbtn'); note.append(db); }
+  // setAttribute: phần tử <svg> không nhận thuộc tính .hidden
+  ['fcmDesc', 'fcmTabs', 'fcmSvc', 'fcmLegend', 'fcmSvg', 'fcmDetail'].forEach(k => document.getElementById(k).setAttribute('hidden', ''));
   document.getElementById('fcmDetail').replaceChildren();
   frame.hidden = false;
   if (frame.dataset.url !== url) { frame.dataset.url = url; frame.src = url; }
@@ -2275,7 +2274,7 @@ function showPopup(id, tab) {
   const pg = FLOWCHART[id] ? null : detailPageOf(node);
   if (pg) { showDetailPage(node, pg, tab); FCM_ID = id; document.getElementById('fcmBack').hidden = !FCM_HIST.length; return true; }
   frame.hidden = true; document.getElementById('fcmNote').replaceChildren();
-  ['fcmDesc', 'fcmSvg', 'fcmDetail'].forEach(k => { document.getElementById(k).hidden = false; });
+  ['fcmDesc', 'fcmSvg', 'fcmDetail'].forEach(k => document.getElementById(k).removeAttribute('hidden'));
   svg.style.minWidth = ''; svg.style.width = ''; svg.style.height = '';
   svg.style.maxWidth = FLOWCHART[id] ? '' : '1000px';
   svg.style.margin = FLOWCHART[id] ? '' : '0 auto';
