@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ chi tiết · SR hoàn tiền</title>
+<link rel="stylesheet" href="../../_so-do/so-do.css">
+</head>
+<body>
+<!--
+  Sơ đồ chi tiết của thư mục nghiep-vu/14-SR/09-HOAN-TIEN/ — nguồn sự thật của sơ đồ này.
+  Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
+  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+    nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
+      nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
+    edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
+  Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
+-->
+<main class="page">
+  <nav class="crumb"><a id="sdHome" href="../../../mindmap-don-hang-v2.html">← Mindmap tổng quan</a> · nghiep-vu/14-SR/09-HOAN-TIEN</nav>
+  <h1 id="sdTitle"></h1>
+  <div class="sd-tabs" id="sdTabs" role="tablist" hidden></div>
+  <p class="sd-note" id="sdNote"></p>
+  <div class="sd-desc" id="sdDesc"></div>
+  <div class="fcm-leg" id="fcmLegend" hidden></div>
+  <div class="sd-chart"><svg id="fcmSvg" role="img"></svg></div>
+  <section class="sd-docs" id="sdDocs" hidden></section>
+</main>
+<script type="application/json" id="flowData">
+{
+  "id": "sr-refund",
+  "folder": "14-SR/09-HOAN-TIEN",
+  "title": "SR hoàn tiền",
+  "note": "Sơ đồ chi tiết luồng nghiệp vụ SR hoàn tiền: 9 bước, bắt đầu từ Tạo SR hoàn tiền → kết thúc ở Cập nhật HĐ: tiền cọc. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+  "desc": "Tổng quan: SR hoàn tiền trên tool SR, tạo từ SR cha.\nMục đích: Hoàn tiền cho khách (thanh lý, khiếu nại).\nLuồng chính: Chọn giao dịch cần hoàn, trừ cọc → chuyển khoản qua ePayment hoặc hoàn online qua HO.\nĐiều kiện tạo: SR cha thanh lý trước / sau sử dụng, khiếu nại, đang Đang xử lý / Đã xử lý / Đã hoàn tất · hợp đồng chưa có SR hoàn tiền đang mở",
+  "nodes": [
+    ["tao",0,1,"Tạo SR hoàn tiền","SR cha TL TSD / SSD, khiếu nại · chưa có SR hoàn tiền mở","Hệ thống SR","A","sr-tltsd"],
+    ["gd",1.2,1,"Xử lý giao dịch","Chọn giao dịch cần hoàn · âm cọc","Hệ thống SR","B","receipt"],
+    ["pt",2.3,1,"Phương thức hoàn?","","","d"],
+    ["gc",3.4,0,"GĐCN duyệt","Chỉ khi chủ TK khác chủ HĐ","Hệ thống SR","A"],
+    ["ck",4.6,0,"Đề nghị chuyển khoản","Tạo lệnh, nhận kết quả duyệt","ePayment · cần host","A"],
+    ["ho",3.4,2,"HO duyệt hoàn online","Duyệt đề nghị, chọn kênh hoàn","DVKH HO","A"],
+    ["dt",4.6,2,"Kết quả từ đối tác","Import trạng thái hoàn tiền","Hệ thống SR","A"],
+    ["ok",5.8,0.4,"Cập nhật HĐ: tiền cọc","Cọc trừ theo số tiền đã hoàn · SMS cho KH","Hệ thống SR","done","receipt"],
+    ["ko",5.8,1.6,"Hoàn tất không thành công","ePayment NOT OK quá 3 lần → hoàn cọc","Hệ thống SR","na"]
+  ],
+  "edges": [
+    ["tao","gd",{}],
+    ["gd","pt",{}],
+    ["pt","gc",{"l":"Chuyển khoản","c":"A"}],
+    ["pt","ho",{"l":"Online","c":"A"}],
+    ["gc","ck",{"l":"Duyệt OK","c":"A"}],
+    ["ck","ok",{"l":"OK","c":"done"}],
+    ["ck","ko",{"l":"NOT OK","dash":1,"c":"na"}],
+    ["ho","dt",{}],
+    ["dt","ok",{"l":"OK","c":"done"}],
+    ["dt","ko",{"l":"NOT OK","dash":1,"c":"na"}]
+  ]
+}
+</script>
+<!-- DOCS:BEGIN -->
+<script type="application/json" id="docsData">{"flow": "# RULE — SR HOÀN TIỀN\n\n> Một loại SR của [SR](../quy-trinh-nghiep-vu.md); luồng chung (tạo, phân công, liên hệ, đánh giá) xem ở đó.\n\nNguồn: URD SR Hoàn tiền v1.0, §B.II.\n\n- **Điều kiện tạo SR:**\n  - Nhập **mã SR cha** thuộc loại **thanh lý trước sử dụng**, **thanh lý sau sử dụng** hoặc **khiếu nại**; SR cha đang **Đang xử lý / Đã xử lý / Đã hoàn tất**.\n  - Hợp đồng không có SR hoàn tiền khác đang Chưa phân công / Chưa xử lý / Đang xử lý (1 hợp đồng chỉ 1 SR hoàn tiền đang xử lý).\n  - Không thỏa ⇒ báo \"Không thể tạo SR…\".\n  - Khi tạo giao dịch: tổng tiền cần hoàn khác 0, tồn cọc lớn hơn hoặc bằng tiền cần hoàn.\n\n| # | Bước | Hệ thống |\n|---|---|---|\n| 1 | Tạo SR hoàn tiền theo mã SR cha, phân công | Hệ thống SR |\n| 2 | Xử lý giao dịch: chọn nguyên nhân, giao dịch đã thanh toán cần hoàn (3 năm gần nhất), số tiền **âm cọc** | Hệ thống SR |\n| 3a | **Chuyển khoản**: chủ tài khoản khác chủ hợp đồng thì GĐCN duyệt → đề nghị hoàn tiền chuyển sang **ePayment** → ePayment duyệt OK thì gửi SMS hoàn tiền; NOT OK cho gửi lại, quá 3 lần thì hoàn cọc, SR không thành công | ePayment |\n| 3b | **Online**: HO duyệt đề nghị → cập nhật kết quả hoàn tiền từ đối tác (import) → OK thành công, NOT OK không thành công | DVKH HO |\n| 4 | Khách đánh giá, xử lý CSAT 1,2 | Hệ thống SR |\n", "input": "# Input — SR HOÀN TIỀN\n\nTài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-vu.md).\n\n## Tool\n\n### Tool thao tác, cập nhật\n- **Tool SR** — Fox ERP › Service Request — tạo và xử lý SR.\n- **ePayment** — https://uat-epay.fpt.com — **Cần host** — nhận đề nghị hoàn tiền chuyển khoản từ SR, trả kết quả các bước duyệt (QC cung cấp 25/11/2026).\n- **DVKH HO** — duyệt đề nghị hoàn tiền online, cập nhật kết quả hoàn từ đối tác.\n\n### Tool kiểm tra\n- **Inside – Tiền đặt cọc** — Quản lý kế toán › Tiền đặt cọc › Tra cứu — kiểm tra tồn cọc trước và sau khi trừ cọc (QC cung cấp 25/11/2026).\n\n## Thao tác\n\n### Hoàn tiền cho khách (SR)\n1. Tạo SR hoàn tiền theo mã SR cha (thanh lý trước / sau sử dụng, khiếu nại).\n2. Xử lý giao dịch: chọn giao dịch cần hoàn, số tiền trừ cọc, phương thức hoàn.\n3. Chuyển khoản: GĐCN duyệt (khi chủ tài khoản khác chủ hợp đồng) → đề nghị qua ePayment.\n4. Online: HO duyệt → cập nhật kết quả hoàn từ đối tác.\n\n## Ý chính tài liệu\n\n### `ISC_SR_HoanTien_URD_v1.0.docx`\n- Tạo từ SR cha (thanh lý trước / sau sử dụng, khiếu nại); tồn cọc phải đủ, trừ cọc theo số tiền hoàn.\n- Chuyển khoản: chủ tài khoản khác chủ hợp đồng thì GĐCN duyệt; đề nghị qua ePayment, NOT OK quá 3 lần thì hoàn cọc.\n- Online: HO duyệt, đối tác hoàn, cập nhật kết quả bằng import.\n\n## Nguồn\n\n- `ISC_SR_HoanTien_URD_v1.0.docx` (file nằm ở [input của SR](../../input/))\n- Thông tin QC cung cấp 25/11/2026: ePayment UAT là uat-epay.fpt.com, cần host.\n- Thông tin QC cung cấp 25/11/2026: kiểm tra tiền đặt cọc ở Inside › Quản lý kế toán › Tiền đặt cọc › Tra cứu.\n"}</script>
+<script type="application/json" id="flowIndex">{"order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": null}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "order": {"folder": "01-DON-HANG", "tab": null}}</script>
+<!-- DOCS:END -->
+<script src="../../_so-do/ve-so-do.js"></script>
+<script src="../../_so-do/trang-so-do.js"></script>
+</body>
+</html>

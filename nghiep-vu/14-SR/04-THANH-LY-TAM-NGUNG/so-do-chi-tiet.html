@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ chi tiết · SR thanh lý / tạm ngưng</title>
+<link rel="stylesheet" href="../../_so-do/so-do.css">
+</head>
+<body>
+<!--
+  Sơ đồ chi tiết của thư mục nghiep-vu/14-SR/04-THANH-LY-TAM-NGUNG/ — nguồn sự thật của sơ đồ này.
+  Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
+  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+    nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
+      nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
+    edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
+  Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
+-->
+<main class="page">
+  <nav class="crumb"><a id="sdHome" href="../../../mindmap-don-hang-v2.html">← Mindmap tổng quan</a> · nghiep-vu/14-SR/04-THANH-LY-TAM-NGUNG</nav>
+  <h1 id="sdTitle"></h1>
+  <div class="sd-tabs" id="sdTabs" role="tablist" hidden></div>
+  <p class="sd-note" id="sdNote"></p>
+  <div class="sd-desc" id="sdDesc"></div>
+  <div class="fcm-leg" id="fcmLegend" hidden></div>
+  <div class="sd-chart"><svg id="fcmSvg" role="img"></svg></div>
+  <section class="sd-docs" id="sdDocs" hidden></section>
+</main>
+<script type="application/json" id="flowData">
+{
+  "id": "sr-tltn",
+  "folder": "14-SR/04-THANH-LY-TAM-NGUNG",
+  "title": "SR thanh lý / tạm ngưng",
+  "note": "Sơ đồ chi tiết luồng nghiệp vụ SR thanh lý / tạm ngưng: 8 bước, bắt đầu từ Tạo SR thanh lý / tạm ngưng → kết thúc ở Cập nhật HĐ: trạng thái. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+  "desc": "Tổng quan: SR thanh lý / tạm ngưng (TL/TN) trên tool SR.\nMục đích: Thanh lý hoặc tạm ngưng hợp đồng (tạm ngưng 1–6 tháng).\nLuồng chính: Tư vấn giữ khách → không dùng tiếp: miễn giảm, thu tiền, thu hồi thiết bị, ký kết → cập nhật trạng thái hợp đồng.\nĐiều kiện tạo: Hợp đồng Bình thường / Ngưng vì lý do thanh toán / Chủ thuê bao đi vắng · chỉ chọn dịch vụ Bình thường · tạm ngưng 1–6 tháng",
+  "nodes": [
+    ["tao",0,1,"Tạo SR thanh lý / tạm ngưng","HĐ Bình thường / Ngưng TT / CTBĐV · TN 1–6 tháng","Hệ thống SR","A"],
+    ["lh",1.2,1,"Liên hệ, tư vấn giữ khách","SR Đang xử lý","SR → Inside","A","contract-sr"],
+    ["kq",2.4,1,"KH dùng tiếp?","","","d"],
+    ["ko",2.4,2.3,"Xử lý không thành công","Không cần liên hệ · KH không hợp tác","Hệ thống SR","na"],
+    ["ht",3.6,0,"Hỗ trợ giữ khách","Kỹ thuật, bồi hoàn, hóa đơn, sub SR CDD/CDV","Hệ thống SR","A","sr-cdv"],
+    ["tt",3.6,1.4,"Miễn giảm, thu tiền","Khoản thu lớn hơn 0 mới thu · thu hồi thiết bị","SR · Inside","B","receipt"],
+    ["kk",4.8,1.4,"Ký kết","Đã thanh toán → KH ký trên app HiFPT","App HiFPT","A","minutes"],
+    ["xl",6,1,"Cập nhật HĐ: trạng thái","Thanh lý: Đã chấm dứt · tạm ngưng: Tạm ngưng","Owner dịch vụ","done","contract-status"]
+  ],
+  "edges": [
+    ["tao","lh",{}],
+    ["lh","kq",{}],
+    ["kq","ht",{"l":"Dùng tiếp","c":"A"}],
+    ["kq","tt",{"l":"Không dùng","c":"B"}],
+    ["kq","ko",{"f":"b","t":"t","dash":1,"c":"na"}],
+    ["tt","kk",{}],
+    ["kk","xl",{"mx":"xl","c":"done"}],
+    ["ht","xl",{"mx":"xl","l":"Phương án OK","c":"done"}]
+  ]
+}
+</script>
+<!-- DOCS:BEGIN -->
+<script type="application/json" id="docsData">{"flow": "# RULE — SR THANH LÝ / TẠM NGƯNG (TL/TN)\n\n> Một loại SR của [SR](../quy-trinh-nghiep-vu.md); luồng chung (tạo, phân công, liên hệ, đánh giá) xem ở đó.\n\nNguồn: URD SR TL/TN v1.1, §C.II.\n\n- **Điều kiện tạo SR:**\n  - Hợp đồng trạng thái **Bình thường**, **Ngưng vì lý do thanh toán** hoặc **Chủ thuê bao đi vắng**.\n  - Chỉ chọn được dịch vụ đang Bình thường. Thanh lý: Internet, F-safe, IP tĩnh, Ultra Fast, FPT Play chọn dịch vụ cha (chọn Internet thì tự chọn IP tĩnh, Ultra Fast, F-safe); Camera combo, FPT Play chọn được từng gói con. Tạm ngưng: Internet chọn dịch vụ cha.\n  - Tạm ngưng: chọn số tháng **1–6**.\n\n| # | Bước | Hệ thống |\n|---|---|---|\n| 1 | Tạo SR, liên hệ tư vấn giữ khách | SR → Inside |\n| 2a | Khách dùng tiếp: hỗ trợ kỹ thuật, bồi hoàn, hủy / điều chỉnh giảm hóa đơn, hoặc sub SR chuyển địa điểm / chuyển dịch vụ | Hệ thống SR |\n| 2b | Khách không dùng tiếp: miễn giảm → **thu tiền** (khoản thu > 0) → thu hồi thiết bị nếu có → **ký kết** | SR, Inside |\n| 3 | Gửi thông tin thanh lý / tạm ngưng sang owner dịch vụ → SR Đã xử lý | Hệ thống SR |\n\nKhông cần liên hệ, hoặc khách không hợp tác mà không khóa hợp đồng ⇒ Xử lý không thành công.\n\n**Ký kết:** Inside tạo biên bản; khách vào **app HiFPT › Tài khoản › Hợp đồng/Phụ lục** để ký (QC cung cấp 25/11/2026).\n", "input": "# Input — SR THANH LÝ / TẠM NGƯNG (TL/TN)\n\nTài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-vu.md).\n\n## Tool\n\n### Tool thao tác, cập nhật\n- **Tool SR** — Fox ERP › Service Request — tạo và xử lý SR.\n- **Inside – Xử lý giao dịch** — người xử lý nhập thông tin thanh lý / tạm ngưng trên màn xử lý giao dịch.\n- **Inside – Khoản thu** — khoản thu lớn hơn 0 thì tạo ticket thu tiền; trả xong thì Đã thanh toán.\n- **Inside – Thu hồi thiết bị** — tạo ticket thu hồi nếu có chọn thu hồi.\n- **Quản lý chuỗi cung ứng – Vật tư thu hồi** — Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi — kiểm tra, xử lý thiết bị thu hồi (QC cung cấp 25/11/2026).\n- **App HiFPT – Ký kết** — Tài khoản › Hợp đồng/Phụ lục — Inside tạo biên bản, **khách vào app HiFPT ký** (QC cung cấp 25/11/2026).\n- **Owner dịch vụ** — SR gửi thông tin thanh lý / tạm ngưng khi xử lý xong.\n\n## Thao tác\n\n### Thanh lý hoặc tạm ngưng hợp đồng (SR)\n1. Tạo SR: chọn hợp đồng, loại thanh lý hoặc tạm ngưng (tạm ngưng chọn 1–6 tháng).\n2. Liên hệ, tư vấn giữ khách.\n3. Khách không dùng tiếp: miễn giảm → thu tiền → thu hồi thiết bị nếu có → ký kết.\n4. Hệ thống gửi thông tin sang owner dịch vụ → SR Đã xử lý.\n\n### Giữ khách khi khách đồng ý dùng tiếp\n1. Chọn phương án hỗ trợ: kỹ thuật, bồi hoàn, hủy / điều chỉnh giảm hóa đơn, hoặc sub SR chuyển địa điểm / chuyển dịch vụ.\n\n## Ý chính tài liệu\n\n### `ISC-FTEL SR_V1.0_TL_TN_URD V1.0.docx`\n- SR **thanh lý / tạm ngưng**; hợp đồng Bình thường, Ngưng vì lý do thanh toán hoặc Chủ thuê bao đi vắng; tạm ngưng 1–6 tháng.\n- Tư vấn giữ khách trước: dùng tiếp thì hỗ trợ kỹ thuật, bồi hoàn, hủy / điều chỉnh giảm hóa đơn hoặc sub SR CDD/CDV.\n- Không dùng tiếp: miễn giảm → thu tiền (khoản thu lớn hơn 0) → thu hồi thiết bị nếu có → ký kết → gửi sang owner dịch vụ.\n\n## Nguồn\n\n- `ISC-FTEL SR_V1.0_TL_TN_URD V1.0.docx` (file nằm ở [input của SR](../../input/))\n- Thông tin QC cung cấp 25/11/2026: khách ký trên app HiFPT › Tài khoản › Hợp đồng/Phụ lục.\n- Thông tin QC cung cấp 25/11/2026: thu hồi thiết bị xử lý / kiểm tra ở tool Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi.\n"}</script>
+<script type="application/json" id="flowIndex">{"order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": null}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "order": {"folder": "01-DON-HANG", "tab": null}}</script>
+<!-- DOCS:END -->
+<script src="../../_so-do/ve-so-do.js"></script>
+<script src="../../_so-do/trang-so-do.js"></script>
+</body>
+</html>

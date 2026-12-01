@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ chi tiết · SR chuyển dịch vụ</title>
+<link rel="stylesheet" href="../../_so-do/so-do.css">
+</head>
+<body>
+<!--
+  Sơ đồ chi tiết của thư mục nghiep-vu/14-SR/03-CHUYEN-DICH-VU/ — nguồn sự thật của sơ đồ này.
+  Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
+  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+    nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
+      nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
+    edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
+  Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
+-->
+<main class="page">
+  <nav class="crumb"><a id="sdHome" href="../../../mindmap-don-hang-v2.html">← Mindmap tổng quan</a> · nghiep-vu/14-SR/03-CHUYEN-DICH-VU</nav>
+  <h1 id="sdTitle"></h1>
+  <div class="sd-tabs" id="sdTabs" role="tablist" hidden></div>
+  <p class="sd-note" id="sdNote"></p>
+  <div class="sd-desc" id="sdDesc"></div>
+  <div class="fcm-leg" id="fcmLegend" hidden></div>
+  <div class="sd-chart"><svg id="fcmSvg" role="img"></svg></div>
+  <section class="sd-docs" id="sdDocs" hidden></section>
+</main>
+<script type="application/json" id="flowData">
+{
+  "id": "sr-cdv",
+  "folder": "14-SR/03-CHUYEN-DICH-VU",
+  "title": "SR chuyển dịch vụ",
+  "note": "Sơ đồ chi tiết luồng nghiệp vụ SR chuyển dịch vụ: 9 bước, bắt đầu từ Tạo SR chuyển dịch vụ → kết thúc ở Cập nhật HĐ: dịch vụ. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+  "desc": "Tổng quan: SR chuyển dịch vụ (CDV) trên tool SR.\nMục đích: Đổi gói, gói tính cước, câu lệnh giá của dịch vụ đang dùng.\nLuồng chính: Tạo SR → (câu lệnh giá mới rẻ hơn thì duyệt 2 cấp) → thu tiền → hóa đơn, ký kết → cập nhật dịch vụ.\nĐiều kiện tạo: Hợp đồng Bình thường · chỉ chọn dịch vụ đang Bình thường",
+  "nodes": [
+    ["tao",0,1,"Tạo SR chuyển dịch vụ","HĐ Bình thường · dịch vụ Bình thường","Hệ thống SR","A"],
+    ["lh",1.2,1,"Liên hệ, tư vấn KH","Đồng ý → xử lý giao dịch","SR → Inside","A","contract-sr"],
+    ["ss",2.4,1,"CLG mới rẻ hơn?","","","d"],
+    ["dy",2.4,2.3,"Duyệt thay đổi CLG","2 cấp · NOT OK: dừng","Hệ thống SR","A"],
+    ["tt",3.6,1,"Thu tiền","Tạo khoản thu · có thể kèm miễn giảm","Inside","B","receipt"],
+    ["ph",4.8,0.1,"Phát hành hóa đơn","Khoản thu Đã thanh toán → Inside tự phát hành","Inside","inv","invoice"],
+    ["kk",4.8,1.2,"Ký kết","KH ký trên app HiFPT · COD: cùng lúc thu tiền","App HiFPT","A","minutes"],
+    ["tk",4.8,2.3,"Triển khai","Chỉ khi đổi thiết bị · phiếu thi công","Inside","dep","ptc"],
+    ["xl",6.1,1.2,"Cập nhật HĐ: dịch vụ","Gói, gói tính cước, câu lệnh giá mới","Hệ thống quản trị DV","done","contract-service"]
+  ],
+  "edges": [
+    ["tao","lh",{}],
+    ["lh","ss",{}],
+    ["ss","tt",{"l":"Không","c":"B"}],
+    ["ss","dy",{"f":"b","t":"t","l":"Có","c":"A"}],
+    ["dy","tt",{"f":"r","t":"b","l":"Duyệt OK","c":"B"}],
+    ["tt","ph",{"c":"inv"}],
+    ["tt","kk",{}],
+    ["kk","tk",{"f":"b","t":"t","dash":1,"c":"dep"}],
+    ["ph","xl",{"mx":"xl"}],
+    ["kk","xl",{"mx":"xl"}],
+    ["tk","xl",{"f":"r","t":"b","c":"done"}]
+  ]
+}
+</script>
+<!-- DOCS:BEGIN -->
+<script type="application/json" id="docsData">{"flow": "# RULE — SR CHUYỂN DỊCH VỤ (CDV)\n\n> Một loại SR của [SR](../quy-trinh-nghiep-vu.md); luồng chung (tạo, phân công, liên hệ, đánh giá) xem ở đó.\n\nNguồn: URD SR CDD/CDV v1.1, §C.VIII.2; rule chọn hợp đồng ở URD SR TL/TN §Tạo SR.\n\n- **Điều kiện tạo SR:**\n  - Hợp đồng trạng thái **Bình thường**.\n  - Chỉ chọn được dịch vụ đang **Bình thường**: Internet, IP tĩnh, FPT Play chọn dịch vụ cha; Camera combo chọn từng thiết bị con.\n\n| # | Bước | Hệ thống |\n|---|---|---|\n| 1 | Tạo SR: dịch vụ cũ → gói mới, gói tính cước, câu lệnh giá (CLG) | Hệ thống SR |\n| 2 | Liên hệ, tư vấn → Xử lý giao dịch | SR → Inside |\n| 3 | CLG mới rẻ hơn CLG cũ ⇒ ticket **Duyệt thay đổi CLG** 2 cấp (NOT OK ⇒ không thành công) | Hệ thống SR |\n| 4 | **Thu tiền** (có thể kèm miễn giảm) → **phát hành hóa đơn** | Inside |\n| 5 | **Ký kết**; có đổi thiết bị mới có **Triển khai** (phiếu thi công) | Inside |\n| 6 | Gửi thông tin sang hệ thống quản trị dịch vụ → SR Đã xử lý | Hệ thống SR |\n\n**Ký kết:** Inside tạo biên bản; khách vào **app HiFPT › Tài khoản › Hợp đồng/Phụ lục** để ký (QC cung cấp 25/11/2026).\n", "input": "# Input — SR CHUYỂN DỊCH VỤ (CDV)\n\nTài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-vu.md).\n\n## Tool\n\n### Tool thao tác, cập nhật\n- **Tool SR** — Fox ERP › Service Request — tạo và xử lý SR.\n- **Inside – Khoản thu** — SR đẩy thông tin sang để tạo khoản thu; khách trả tiền xong thì khoản thu Đã thanh toán.\n- **Inside – Hóa đơn** — khoản thu Đã thanh toán thì Inside tự phát hành hóa đơn.\n- **App HiFPT – Ký kết** — Tài khoản › Hợp đồng/Phụ lục — Inside tạo biên bản, **khách vào app HiFPT ký** (QC cung cấp 25/11/2026).\n- **Inside – Phiếu thi công** — chỉ khi đổi thiết bị: ticket Triển khai chuyển sang Inside xử lý phiếu thi công.\n\n## Thao tác\n\n### Đổi gói, câu lệnh giá của dịch vụ đang dùng (SR)\n1. Tạo SR: chọn dịch vụ cũ, gói mới, gói tính cước, câu lệnh giá.\n2. Liên hệ, tư vấn → Xử lý giao dịch trên Inside.\n3. Câu lệnh giá mới rẻ hơn: duyệt 2 cấp.\n4. Thu tiền (có thể kèm miễn giảm) → Inside tự phát hành hóa đơn.\n5. Ký kết; đổi thiết bị thì triển khai (phiếu thi công).\n6. Hệ thống cập nhật dịch vụ trên hợp đồng → SR Đã xử lý.\n\n## Ý chính tài liệu\n\n### `ISC-FTEL SR_V1.0_URD CDD_CDV_Confirmed.docx`\n- 2 loại: **chuyển địa điểm cùng tỉnh (CDD)** cho cả hợp đồng, **chuyển dịch vụ (CDV)** đổi gói, gói tính cước, câu lệnh giá.\n- CDD: hợp đồng chuyển chủ sở hữu dưới 6 tháng thì TP DVKH chi nhánh phải duyệt.\n- CDV: câu lệnh giá mới rẻ hơn thì duyệt 2 cấp; chỉ đổi thiết bị mới có triển khai.\n- Ticket chung: miễn giảm → thu tiền (Inside tạo khoản thu) → Đã thanh toán thì Inside tự phát hành hóa đơn → ký kết → triển khai (phiếu thi công). COD: ký kết, triển khai cùng lúc thu tiền.\n\n## Nguồn\n\n- `ISC-FTEL SR_V1.0_URD CDD_CDV_Confirmed.docx` (file nằm ở [input của SR](../../input/))\n- Thông tin QC cung cấp 25/11/2026: khách ký trên app HiFPT › Tài khoản › Hợp đồng/Phụ lục.\n"}</script>
+<script type="application/json" id="flowIndex">{"order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": null}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "order": {"folder": "01-DON-HANG", "tab": null}}</script>
+<!-- DOCS:END -->
+<script src="../../_so-do/ve-so-do.js"></script>
+<script src="../../_so-do/trang-so-do.js"></script>
+</body>
+</html>

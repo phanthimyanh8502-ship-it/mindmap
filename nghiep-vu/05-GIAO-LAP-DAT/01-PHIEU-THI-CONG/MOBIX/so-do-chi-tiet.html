@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ chi tiết · App MobiX</title>
+<link rel="stylesheet" href="../../../_so-do/so-do.css">
+</head>
+<body>
+<!--
+  Sơ đồ chi tiết của thư mục nghiep-vu/05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX/ — nguồn sự thật của sơ đồ này.
+  Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
+  flowData: title = tên chủ thể · note = sơ đồ thể hiện gì · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+    nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
+      nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
+    edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, note, desc, nodes, edges }
+    aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
+  Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
+-->
+<main class="page">
+  <nav class="crumb"><a id="sdHome" href="../../../../mindmap-don-hang-v2.html">← Mindmap tổng quan</a> · nghiep-vu/05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX</nav>
+  <h1 id="sdTitle"></h1>
+  <div class="sd-tabs" id="sdTabs" role="tablist" hidden></div>
+  <p class="sd-note" id="sdNote"></p>
+  <div class="sd-desc" id="sdDesc"></div>
+  <div class="fcm-leg" id="fcmLegend" hidden></div>
+  <div class="sd-chart"><svg id="fcmSvg" role="img"></svg></div>
+  <section class="sd-docs" id="sdDocs" hidden></section>
+</main>
+<script type="application/json" id="flowData">
+{
+  "id": "mobix",
+  "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX",
+  "title": "App MobiX",
+  "tab": "Hoàn tất PTC",
+  "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX: 14 bước, bắt đầu từ Ticket triển khai → kết thúc ở Nhả tuyến, Thanh toán, Vật tư, Chờ xác minh, Hóa đơn thiết bị. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+  "desc": "Tổng quan: Hoàn tất phiếu thi công trên MobiX; trạng thái ticket đồng bộ với Inside new v5.\nMục đích: KTV nhận và xử lý phiếu thi công, thu tiền, dùng vật tư, hoàn tất PTC ngay tại nhà khách.\nLuồng chính: Phân công → PTC hiện ở Ca tồn trên MobiX của nhân sự được phân công → nhận ca → di chuyển → check-in, thu tiền, ký BBĐT, triển khai → qua gông → Đã xử lý hoàn tất → tín hiệu giao hàng về INVOICE.",
+  "nodes": [
+    ["tk",0,1.3,"Ticket triển khai","Đơn bán mới, bán thêm, SR","SPF · SR","st","ptc"],
+    ["pc",1.1,1.3,"Phân công","Phân tuyến → nhân sự TIN/PNC","Inside new v5","dep"],
+    ["ct",2.2,1.3,"PTC hiện ở Ca tồn","Trên MobiX của nhân sự được phân công","MobiX","o"],
+    ["nc",3.3,1.3,"Nhận ca","Gọi khách chốt lịch · tích hẹn lại","MobiX","o"],
+    ["nt",3.3,0,"Nhả tuyến","Chọn nguyên nhân · phiếu rời Ca tồn","MobiX","A"],
+    ["dc",4.4,1.3,"Đang di chuyển","Xác nhận đi (tạm thời không bắt buộc)","MobiX","o"],
+    ["ci",5.5,1.3,"Check-in · Đang xử lý","Thu tiền, ký BBĐT, triển khai","MobiX","o"],
+    ["tt",5.5,2.7,"Thanh toán","Tiền mặt tạm · Ví FPT Pay · QR VNPay","MobiX","o","mobix#Thanh toán hóa đơn, khoản thu"],
+    ["vt",4.4,2.7,"Vật tư","MAC bàn giao từ kho tạm KTV","MobiX","o","mobix#Vật tư"],
+    ["dk",6.6,1.3,"Triển khai được?","","","d"],
+    ["cx",6.6,2.7,"Chờ xác minh","Nguyên nhân trả về · xử lý trong 24 giờ","MobiX · Inside","A"],
+    ["gg",7.7,1.3,"Qua gông hoàn tất","Check trùng HĐ · CCCD · ≤ 50 m · MAC · khoản thu · SR","MobiX","o"],
+    ["ht",8.8,1.3,"Đã xử lý hoàn tất","Ảnh thi công · nghiệm thu dịch vụ","MobiX","done","ptc"],
+    ["iv",9.9,1.3,"Hóa đơn thiết bị","Tín hiệu giao hàng","INVOICE","inv","invoice"]
+  ],
+  "edges": [
+    ["tk","pc",{}],
+    ["pc","ct",{}],
+    ["ct","nc",{}],
+    ["nc","dc",{}],
+    ["dc","ci",{}],
+    ["ci","dk",{}],
+    ["nc","nt",{"f":"t","t":"b","dash":1,"l":"Không làm được","c":"A"}],
+    ["ci","tt",{"f":"b","t":"t","dash":1}],
+    ["ci","vt",{"f":"b","t":"t","dash":1}],
+    ["dk","gg",{"l":"Có"}],
+    ["dk","cx",{"l":"Không","f":"b","t":"t","c":"A"}],
+    ["gg","ht",{}],
+    ["ht","iv",{"dash":1,"l":"⚡","c":"inv"}]
+  ],
+  "tabs": [
+    {
+      "id": "mobix-bt",
+      "tab": "Hoàn tất bảo trì",
+      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Hoàn tất bảo trì: 9 bước, bắt đầu từ Ticket bảo trì → kết thúc ở Hoàn tất bảo trì, Chờ xác minh, Nhả tuyến. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+      "desc": "Tổng quan: Hoàn tất bảo trì trên MobiX (ticket bảo trì tạo theo quy trình SR hỗ trợ kỹ thuật).\nMục đích: KTV xử lý sự cố, đổi thiết bị cho khách đang dùng dịch vụ.\nLuồng chính: Ticket bảo trì → phân công → Ca tồn tab Bảo trì → nhận ca → check-in (trừ ca xử lý từ xa) → xử lý checklist → hoàn tất hoặc Chờ xác minh.",
+      "nodes": [
+        ["tk",0,1.2,"Ticket bảo trì","Theo quy trình SR hỗ trợ kỹ thuật","Hệ thống SR","st","contract-sr"],
+        ["pc",1.2,1.2,"Phân công","Phân tuyến → nhân sự","Inside new v5","dep"],
+        ["ct",2.4,1.2,"Ca tồn · tab Bảo trì","Trên MobiX của nhân sự được phân công","MobiX","o"],
+        ["nc",3.6,1.2,"Nhận ca · check-in","Ca xử lý từ xa không cần check-in","MobiX","o"],
+        ["xl",4.8,1.2,"Xử lý checklist bảo trì","Đổi thiết bị: MAC thu hồi lấy từ thiết bị đã hoàn ứng","MobiX","o","mat-ptc"],
+        ["dk",6,1.2,"Xử lý được?","","","d"],
+        ["ht",7.2,1.2,"Hoàn tất bảo trì","Đã xử lý hoàn tất","MobiX · Inside","done"],
+        ["cx",6,2.6,"Chờ xác minh","Đơn vị liên quan xử lý trong 24 giờ","MobiX · Inside","A"],
+        ["nt",3.6,0,"Nhả tuyến","Chọn nguyên nhân","MobiX","A"]
+      ],
+      "edges": [
+        ["tk","pc",{}],
+        ["pc","ct",{}],
+        ["ct","nc",{}],
+        ["nc","xl",{}],
+        ["xl","dk",{}],
+        ["dk","ht",{"l":"Có"}],
+        ["dk","cx",{"l":"Không","f":"b","t":"t","c":"A"}],
+        ["nc","nt",{"f":"t","t":"b","dash":1,"l":"Không làm được","c":"A"}]
+      ]
+    },
+    {
+      "id": "mobix-sr",
+      "tab": "Tạo SR",
+      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Tạo SR: 6 bước, bắt đầu từ Ca vụ triển khai / bảo trì → kết thúc ở Hoàn tất phiếu, Chưa hoàn tất được phiếu, Xem SR đã tạo. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+      "desc": "Tổng quan: Quản lý SR ngay trên MobiX (tạo SR, xem SR đã tạo), không phải chuyển sang SR mobile.\nMục đích: Gông việc tạo SR: ca có hướng xử lý cần SR phải tạo SR thành công mới hoàn tất được phiếu.\nLuồng chính: Ca vụ cần SR → tạo SR trên MobiX → SR tạo thành công → hoàn tất phiếu.",
+      "nodes": [
+        ["cv",0,1,"Ca vụ triển khai / bảo trì","Hướng xử lý cần tạo SR","MobiX","st"],
+        ["tao",1.2,1,"Tạo SR","Chức năng Quản lý SR","MobiX","o","contract-sr"],
+        ["dk",2.4,1,"Tạo SR thành công?","","","d"],
+        ["ht",3.6,1,"Hoàn tất phiếu","PTC / bảo trì","MobiX","done"],
+        ["ch",2.4,2.4,"Chưa hoàn tất được phiếu","Tạo lại SR","MobiX","A"],
+        ["xem",1.2,2.4,"Xem SR đã tạo","Theo dõi trạng thái SR","MobiX","o"]
+      ],
+      "edges": [
+        ["cv","tao",{}],
+        ["tao","dk",{}],
+        ["dk","ht",{"l":"Có"}],
+        ["dk","ch",{"l":"Không","f":"b","t":"t","c":"A"}],
+        ["tao","xem",{"f":"b","t":"t","dash":1}]
+      ]
+    },
+    {
+      "id": "mobix-tt",
+      "tab": "Thanh toán hóa đơn, khoản thu",
+      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Thanh toán hóa đơn, khoản thu: 16 bước, bắt đầu từ Hợp đồng có hóa đơn, khoản thu → kết thúc ở Chặn thanh toán, Gạch nợ bổ sung, Gạch nợ hóa đơn, Gạch nợ theo cọc. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+      "desc": "Tổng quan: Thanh toán hóa đơn, khoản thu của hợp đồng trên MobiX (SDK thanh toán dùng chung cho Sale, TIN/PNC, thu cước).\nMục đích: KTV thu tiền tại nhà khách; tài khoản TIN/PNC bắt buộc thanh toán khoản thu của PTC.\nLuồng chính: Chọn hóa đơn / khoản thu → kiểm tra điều kiện → chọn hình thức → thanh toán thành công → hóa đơn: gạch nợ hóa đơn · khoản thu: Đã thanh toán, tiền vào cọc → xuất hóa đơn → gạch nợ theo cọc.\nTiền mặt tạm: gạch nợ tạm, đẩy thông tin lên Inside › Quản lý thu cước › Gạch nợ bổ sung → KTV nộp tiền → gạch nợ bổ sung.",
+      "nodes": [
+        ["hd",0,1.2,"Hợp đồng có hóa đơn, khoản thu","Chưa thanh toán","Billing","st"],
+        ["ch",1.2,1.2,"Chọn hóa đơn, khoản thu","Xa nhất trước · tối đa 6 · khoản thu PTC tự chọn, bắt buộc","MobiX","o"],
+        ["kt",2.4,1.2,"Đủ điều kiện?","","","d"],
+        ["cn",2.4,3.8,"Chặn thanh toán","Chưa ký HĐĐT / PLHĐ / BBĐT · tồn tạm · vượt hạn mức","MobiX","A"],
+        ["tm",3.6,0,"Tiền mặt tạm","Trừ hạn mức · gạch nợ tạm qua Billing Hub","MobiX","o"],
+        ["vi",3.6,1.2,"Ví FPT Pay","Ví nhân viên đã liên kết","MobiX · Foxpay","o"],
+        ["qr",3.6,2.4,"QR VNPay","Khách quét mã QR","MobiX · VNPay","o"],
+        ["qt",4.8,0,"Quản lý thu cước / Gạch nợ bổ sung","Nhận thông tin gạch nợ tạm · Chưa nộp tiền","Inside · Quản lý thu cước","o"],
+        ["np",6,0,"Nộp tiền về công ty","Trước 10 giờ ngày làm việc kế tiếp; quá hạn khóa thu tiền","KTV","A"],
+        ["bs",7.2,0,"Gạch nợ bổ sung","DVKH HO · Đã nộp tiền","Inside · Quản lý thu cước","gn"],
+        ["ok",4.8,1.2,"Thanh toán thành công","Gửi xác nhận qua HiFPT / Zalo / SMS","MobiX","done"],
+        ["lo",6,1.2,"Hóa đơn hay khoản thu?","","","d"],
+        ["gn",7.2,1.2,"Gạch nợ hóa đơn","Qua Billing Hub","Billing Hub","gn","postproc"],
+        ["dt",7.2,2.4,"Khoản thu Đã thanh toán","Tiền vào cọc của hợp đồng","Inside","done","receipt"],
+        ["xh",8.4,2.4,"Xuất hóa đơn","Dịch vụ: khi khoản thu Đã thanh toán","INVOICE","inv","invoice"],
+        ["gc",9.6,2.4,"Gạch nợ theo cọc","Hóa đơn → Đã thanh toán","INVOICE","gn","postproc"]
+      ],
+      "edges": [
+        ["hd","ch",{}],
+        ["ch","kt",{}],
+        ["kt","cn",{"l":"Không","f":"b","t":"t","c":"A"}],
+        ["kt","tm",{"l":"Đạt"}],
+        ["kt","vi",{}],
+        ["kt","qr",{}],
+        ["tm","ok",{}],
+        ["vi","ok",{}],
+        ["qr","ok",{}],
+        ["tm","qt",{"dash":1,"l":"Gạch nợ tạm","c":"A"}],
+        ["qt","np",{"c":"A"}],
+        ["np","bs",{"c":"gn"}],
+        ["ok","lo",{}],
+        ["lo","gn",{"l":"Hóa đơn","c":"gn"}],
+        ["lo","dt",{"l":"Khoản thu","f":"b","t":"l"}],
+        ["dt","xh",{"c":"inv"}],
+        ["xh","gc",{"c":"gn"}]
+      ]
+    },
+    {
+      "id": "mobix-vt",
+      "tab": "Vật tư",
+      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Vật tư: 8 bước, bắt đầu từ Đề nghị tạm ứng → kết thúc ở Hoàn ứng tự động, Chuyển / nhận vật tư, Nhập trả về kho. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+      "desc": "Tổng quan: Vật tư của KTV trên MobiX, nối với Tool Quản lý vật tư (Fox ERP) và kho FTELSCM.\nMục đích: KTV có vật tư trong kho tạm để bàn giao cho khách khi triển khai, bảo trì.\nLuồng chính: Đề nghị tạm ứng → FMD xác nhận → kho tạm KTV → dùng trên PTC / bảo trì → hoàn ứng tự động khi hoàn tất.",
+      "nodes": [
+        ["tu",0,1.2,"Đề nghị tạm ứng","Kho chi nhánh đang trực thuộc · theo quota","MobiX","st","mat-ptc"],
+        ["xn",1.2,1.2,"Xác nhận tạm ứng","FMD (thủ kho)","FTELSCM","o","scm"],
+        ["kt",2.4,1.2,"Kho tạm KTV","Quản lý MAC theo ngày nhận","MobiX","o"],
+        ["dg",3.6,1.2,"Dùng trên PTC / bảo trì","MAC bàn giao chọn từ kho tạm","MobiX","o","ptc"],
+        ["hu",4.8,1.2,"Hoàn ứng tự động","Khi hoàn tất phiếu","Fox ERP","done","mat-ptc"],
+        ["cv",2.4,0,"Chuyển / nhận vật tư","Nhân sự cùng chi nhánh","MobiX","o"],
+        ["tr",1.2,2.6,"Nhập trả về kho","Không dùng hoặc kiểm kê cuối tháng","MobiX","o"],
+        ["cb",2.4,2.6,"Giữ MAC quá lâu","Quá 15 ngày cảnh báo · từ 30 ngày khóa, chỉ nhập trả","MobiX","A"]
+      ],
+      "edges": [
+        ["tu","xn",{}],
+        ["xn","kt",{}],
+        ["kt","dg",{}],
+        ["dg","hu",{}],
+        ["kt","cv",{"f":"t","t":"b","dash":1}],
+        ["kt","cb",{"f":"b","t":"t","dash":1,"c":"A"}],
+        ["cb","tr",{"f":"l","t":"r","dash":1}]
+      ]
+    },
+    {
+      "id": "mobix-th",
+      "tab": "Thu hồi",
+      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Thu hồi: 10 bước, bắt đầu từ Phiếu thu hồi từ Inside, Phiếu triển khai / bảo trì có vật tư thu hồi, Tra cứu thiết bị → kết thúc ở Thu hồi không thành công, Đã thu hồi – đã nhập kho. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+      "desc": "Tổng quan: Thu hồi thiết bị trên MobiX (Ca tồn › loại ca vụ Thu hồi), nối với kho để nhập trả thiết bị thu hồi.\nMục đích: KTV thu hồi thiết bị của khách khi bùng cước, thanh lý hợp đồng, hoặc khi phiếu triển khai / bảo trì có khai báo vật tư thu hồi.\nLuồng chính: Phiếu thu hồi → tab Cần thu hồi → cập nhật tình trạng từng thiết bị → Đã thu hồi – chưa nhập kho → kho xác nhận nhập trả → Đã thu hồi – đã nhập kho.",
+      "nodes": [
+        ["s1",0,1.6,"Phiếu thu hồi từ Inside","Bùng cước · thanh lý HĐ tại nhà / tại quầy","Inside","st"],
+        ["ch",1.3,1.6,"Tab Cần thu hồi","Ca tồn › Thu hồi","MobiX","o"],
+        ["cn",2.6,1.6,"Cập nhật phiếu thu hồi","Tình trạng thu hồi từng thiết bị","MobiX","o"],
+        ["dk",3.9,1.6,"Thu hồi được?","","","d"],
+        ["kt",3.9,0,"Thu hồi không thành công","Chọn nguyên nhân (vd không liên hệ được khách)","MobiX","A"],
+        ["dt",5.2,1.6,"Đã thu hồi – chưa nhập kho","Tab Đã thu hồi & chưa nhập kho","MobiX","o"],
+        ["nk",6.5,1.6,"Nhập trả về kho","Kho xác nhận nhập vật tư thu hồi","Fox ERP · FTELSCM","o","mat-ptc"],
+        ["ok",7.8,1.6,"Đã thu hồi – đã nhập kho","Phiếu thu hồi hoàn tất","MobiX · Inside","done"],
+        ["s2",5.2,3,"Phiếu triển khai / bảo trì có vật tư thu hồi","Hoàn tất phiếu ⇒ tự tạo phiếu thu hồi","MobiX","st","ptc"],
+        ["tc",2.6,3,"Tra cứu thiết bị","Nhập MAC / số HĐ hoặc quét QR → Thu hồi, nhập kho","MobiX","o"]
+      ],
+      "edges": [
+        ["s1","ch",{}],
+        ["ch","cn",{}],
+        ["cn","dk",{}],
+        ["dk","dt",{"l":"Có"}],
+        ["dk","kt",{"l":"Không","f":"t","t":"b","c":"A"}],
+        ["dt","nk",{}],
+        ["nk","ok",{}],
+        ["s2","dt",{"f":"t","t":"b","l":"Tự tạo"}],
+        ["tc","cn",{"f":"t","t":"b","dash":1}]
+      ]
+    },
+    {
+      "id": "mobix-ccdc",
+      "tab": "CCDC",
+      "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · CCDC: 8 bước, bắt đầu từ Danh sách CCDC → kết thúc ở Hoàn thành, Từ chối, Thông báo về app. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.",
+      "desc": "Tổng quan: Công cụ dụng cụ (CCDC) của nhân viên kỹ thuật trên app (tài liệu gốc ghi My PT); dữ liệu CCDC lấy từ SCM.\nMục đích: Nhân viên tự xem CCDC được cấp, hạn dùng, và gửi yêu cầu cấp mới / cấp đổi qua tool chính thống thay cho chat, mail.\nLuồng chính: Xem danh sách CCDC → tạo yêu cầu cấp mới / cấp đổi → Mới → đội trưởng xử lý trên HO My PT → Hoàn thành hoặc Từ chối → thông báo về app.",
+      "nodes": [
+        ["ds",0,1.2,"Danh sách CCDC","Tổng · sắp hết hạn · hết hạn","MobiX · SCM","st","scm"],
+        ["tao",1.3,1.2,"Tạo yêu cầu hỗ trợ","Cấp mới (chưa có) · cấp đổi (CCDC đang có)","MobiX","o"],
+        ["moi",2.6,1.2,"Mới","Chờ tiếp nhận","MobiX","o"],
+        ["dx",3.9,1.2,"Đang xử lý","Đội trưởng cập nhật","HO My PT","o"],
+        ["dk",5.2,1.2,"Đồng ý cấp?","","","d"],
+        ["ht",6.5,1.2,"Hoàn thành","Nhân viên được cấp CCDC","HO My PT","done"],
+        ["tc",5.2,2.6,"Từ chối","","HO My PT","A"],
+        ["tb",3.9,2.6,"Thông báo về app","Mỗi lần đổi trạng thái","MobiX","o"]
+      ],
+      "edges": [
+        ["ds","tao",{}],
+        ["tao","moi",{}],
+        ["moi","dx",{}],
+        ["dx","dk",{}],
+        ["dk","ht",{"l":"Có"}],
+        ["dk","tc",{"l":"Không","f":"b","t":"t","c":"A"}],
+        ["dx","tb",{"f":"b","t":"t","dash":1}]
+      ]
+    }
+  ]
+}
+</script>
+<!-- DOCS:BEGIN -->
+<script type="application/json" id="docsData">{"flow": "# MOBIX — App xử lý phiếu thi công của kỹ thuật TIN/PNC\n\n> Thư mục con của [Phiếu thi công](../quy-trinh-nghiep-vu.md). Tài liệu gốc cũ gọi là Mobinet / Mobinet Nextgen (MBN); thống nhất gọi **MobiX** (QC xác nhận là 1 app, 19/11/2026).\n> Nguồn: tài liệu QC cung cấp 26/11/2026 trong [`input/`](input/README.md) — chỉ lấy quy trình tổng quan, không lấy đặc tả màn hình.\n\n---\n\n## Tổng quan\n\n- **Là gì:** app của nhân sự TIN/PNC (NVKT, KTV, đội trưởng). App lấy dữ liệu từ Inside để hiện các ca vụ được phân công (triển khai, bảo trì), vật tư, thanh toán.\n- **Vai trò trong luồng bán hàng:** đơn hàng có triển khai ⇒ tạo PTC ⇒ phân tuyến trên Inside new v5 ⇒ **KTV nhận ca và xử lý trên MobiX** ⇒ hoàn tất PTC ⇒ tín hiệu giao hàng về INVOICE.\n- **Đồng bộ trạng thái:** MobiX và Inside new v5 dùng chung trạng thái ticket. Trạng thái được truyền sang SR, SPF, HiFPT.\n\n## Chức năng chính\n\n> MobiX là luồng riêng, không gộp vào luồng Phiếu thi công: hoàn tất PTC chỉ là 1 chức năng (QC cung cấp 26/11/2026).\n\n| Chức năng | Ai dùng | Kết quả |\n|---|---|---|\n| **Hoàn tất PTC** (Ca tồn › Triển khai) | KTV TIN/PNC | PTC Đã xử lý hoàn tất ⇒ tín hiệu giao hàng về INVOICE |\n| **Hoàn tất bảo trì** (Ca tồn › Bảo trì) | KTV TIN/PNC | Ticket bảo trì (tạo theo quy trình SR hỗ trợ kỹ thuật) hoàn tất |\n| **Tạo SR** (Quản lý SR) | NVKT, KTV, đội trưởng, tổ trưởng | Tạo và xem SR ngay trên app; ca cần SR phải tạo SR thành công mới hoàn tất phiếu |\n| **Thanh toán hóa đơn, khoản thu** | KTV TIN/PNC | Thu tiền mặt tạm / Ví FPT Pay / QR VNPay ⇒ gạch nợ qua Billing Hub |\n| **Vật tư** | KTV TIN/PNC | Tạm ứng, chuyển, nhận, nhập trả; hoàn ứng tự động khi hoàn tất phiếu |\n| **Thu hồi thiết bị** (Ca tồn › Thu hồi) | KTV TIN/PNC | Thu hồi thiết bị của khách ⇒ nhập trả về kho |\n| **CCDC** (công cụ dụng cụ) | NVKT, KTV | Xem CCDC được cấp, hạn dùng; yêu cầu cấp mới / cấp đổi |\n| **Chức năng đội trưởng** | Đội trưởng, TPKT | Báo cáo ca vụ, quản lý ca tồn của KTV, phân tuyến lại, cập nhật port, xem tọa độ nhân sự |\n\n**Hoàn tất bảo trì (tổng quan):** ticket bảo trì ⇒ phân công trên Inside new v5 ⇒ ca hiện ở Ca tồn tab Bảo trì trên MobiX của nhân sự được phân công ⇒ nhận ca, check-in (ca xử lý từ xa không cần check-in) ⇒ xử lý checklist bảo trì (đổi thiết bị: MAC thu hồi lấy từ thiết bị đã hoàn ứng cho hợp đồng) ⇒ Đã xử lý hoàn tất, hoặc Chờ xác minh.\n\n**Thu hồi thiết bị (tổng quan):** nguồn tạo phiếu thu hồi: (1) Inside tạo khi bùng cước, thanh lý hợp đồng tại nhà / tại quầy ⇒ tab **Cần thu hồi**; (2) phiếu triển khai / bảo trì có khai báo vật tư thu hồi ⇒ hoàn tất phiếu thì tự tạo phiếu thu hồi ở tab **Đã thu hồi – chưa nhập kho**. KTV cập nhật tình trạng từng thiết bị (Chưa thu hồi · Đã thu hồi – chưa nhập kho · Đã thu hồi – đã nhập kho · Thu hồi không thành công kèm nguyên nhân) ⇒ kho xác nhận nhập trả ⇒ Đã thu hồi – đã nhập kho. Có tra cứu thiết bị theo MAC / số HĐ / mã QR để thu hồi, nhập kho.\n\n**CCDC (tổng quan):** tài liệu gốc ghi app My PT, dữ liệu CCDC lấy từ SCM. Nhân viên xem danh sách CCDC (tổng, sắp hết hạn, hết hạn) ⇒ tạo yêu cầu **cấp mới** (CCDC chưa có) hoặc **cấp đổi** (CCDC đang có) ⇒ Mới (chờ tiếp nhận) ⇒ đội trưởng cập nhật trên **HO My PT**: Đang xử lý ⇒ Hoàn thành hoặc Từ chối; mỗi lần đổi trạng thái có thông báo về app.\n\n## Hoàn tất PTC — quy trình xử lý ticket triển khai\n\n> Nguồn: `MBX - V2.3 - FTQ - Mô tả thay đổi tình trạng ticket TKBT` (bảng quy trình mục 1).\n\n| # | Bước | Ai / ở đâu | Trạng thái ticket |\n|---|---|---|---|\n| 1 | Tạo ticket triển khai: đơn bán mới, bán thêm, SR; đã thanh toán nếu hình thức khác COD | SPF, SR | Chưa phân công |\n| 2 | Phân tuyến: hệ thống phân công cho nhân viên chuyên trách; không phân cho người off ngày hẹn. Đội trưởng chỉnh phân công được trên MobiX. **Phân công cho nhân sự nào thì PTC hiện ở Ca tồn trên app MobiX của nhân sự đó** | Inside new v5 · MobiX (đội trưởng) | Đã phân công |\n| 3 | **Nhận ca:** KTV nhận tuyến, gọi khách chốt lịch hẹn; khách đổi lịch thì tích hẹn lại | MobiX | Đã nhận ca |\n| 4 | **Xác nhận di chuyển** tới nhà khách (tạm thời không bắt buộc; hủy được khi chưa check-in) | MobiX | Đang di chuyển |\n| 5 | **Check-in** tại nhà khách ⇒ thu tiền, ký BBĐT, up hồ sơ (nếu có) ⇒ triển khai | MobiX | Đang xử lý |\n| 6 | Chờ đơn vị khác bổ sung (vd bổ sung vật tư trên PTC) | MobiX / Inside | Đã xử lý và đang theo dõi |\n| 7a | **Không triển khai được** ⇒ chọn nguyên nhân trả về; đơn vị liên quan xử lý trong 24 giờ | MobiX | Chờ xác minh (PTC NOT OK) |\n| 7b | **Triển khai được** ⇒ chụp ảnh thi công ⇒ nghiệm thu dịch vụ ⇒ hoàn tất ticket | MobiX | Đã xử lý hoàn tất |\n\n**Nhánh phụ trên ca:** nhả tuyến (chọn nguyên nhân, phiếu rời khỏi danh sách của KTV) · ghép cặp (cần 2 người) · xem lịch sử nhận / nhả tuyến.\n\n## Gông khi xử lý và hoàn tất PTC trên MobiX\n\n| Gông | Rule |\n|---|---|\n| Check trùng hợp đồng | PTC triển khai mới: hệ thống tự check trùng khách hàng (CCCD / MST) và địa chỉ lắp đặt với hợp đồng cũ. Kết quả theo số bill nợ, thời gian ngưng dịch vụ, trả trước, thiết bị đã thu hồi chưa: **tiếp tục triển khai** (thu hồi thiết bị cũ nếu chưa thu hồi), hoặc **ngưng triển khai** (khách phải trả trước / đóng nợ, hoặc thuộc nhóm khôi phục dịch vụ ⇒ tạo SR KPDV) |\n| CCCD khách hàng | Đơn **bán mới** của đơn vị bán ĐKOL, TLS, CS: phải cập nhật CCCD trên PTC mới hoàn tất được. SPF báo hợp đồng nào cần cập nhật |\n| Check-in / check-out | Tọa độ chênh lệch ≤ 50 m (xem [điều kiện hoàn tất PTC](../quy-trinh-nghiep-vu.md)) |\n| Vật tư bàn giao | MAC chọn từ danh sách thiết bị **đã tạm ứng trong kho tạm của KTV**; không nhập tay |\n| Vật tư thu hồi | Đổi bảo hành, swap, triển khai có thu hồi: MAC chọn từ danh sách thiết bị **đã hoàn ứng cho hợp đồng** |\n| Khoản thu | Tài khoản TIN/PNC **bắt buộc thanh toán khoản thu của PTC**; khoản thu khác không bắt buộc |\n| SR | Ca có hướng xử lý cần tạo SR: phải tạo SR thành công trên MobiX mới hoàn tất phiếu |\n\n## Thanh toán trên MobiX (SDK thanh toán)\n\n> Nguồn: `ISC_Thanh toan v2.0_URD`, `Rule tồn tạm New`, `ISC_MBX_v2.9_PRD` (FR05 – FR08).\n\n**Hình thức thanh toán:**\n- **Tiền mặt tạm:** KTV thu tiền mặt. Giao dịch đẩy vào **hợp đồng đại diện** để gạch nợ bổ sung, trừ hạn mức của KTV.\n- **Online từ tài khoản nhân viên:** Ví FPT Pay đã liên kết.\n- **Online từ khách hàng:** QR Pay – VNPay. KTV đưa mã QR cho khách tự quét.\n\n**Sau khi thanh toán thành công (QC cung cấp 26/11/2026):**\n- **Hóa đơn:** gạch nợ hóa đơn qua Billing Hub.\n- **Khoản thu:** không có bước gạch nợ khoản thu. Khoản thu chuyển **Đã thanh toán**, tiền vào **cọc** của hợp đồng ⇒ INVOICE xuất hóa đơn dịch vụ ⇒ **gạch nợ hóa đơn theo cọc** (xem [Khoản thu](../../../04-KHOAN-THU/quy-trinh-nghiep-vu.md)).\n- **Tiền mặt tạm:** gạch nợ tạm qua Billing Hub, đẩy thông tin lên **Inside › Quản lý thu cước › Gạch nợ bổ sung** (Chưa nộp tiền) ⇒ KTV nộp tiền về công ty ⇒ **gạch nợ bổ sung** (Đã nộp tiền).\n\n**Rule chính:**\n- Thanh toán hóa đơn xa nhất trước. Tối đa 6 hóa đơn / khoản thu mỗi lần.\n- Hợp đồng còn **HĐĐT / PLHĐ / BBĐT chưa ký** thì không xác nhận thu tiền được. Khách ký trên HiFPT / fpt.vn / member trước.\n- Hạn mức tiền mặt: tổng tiền không vượt hạn mức còn lại. Có cấp hạn mức bổ sung theo điều kiện.\n- **Tồn tạm:** tiền mặt tạm phải nộp về công ty trước 10 giờ ngày làm việc kế tiếp (thu sau 16 giờ thứ 6 thì nộp vào thứ 2). Quá hạn ⇒ MobiX **khóa thu tiền tạm và online** đến khi nộp đủ. Tồn tạm quá 48 giờ ⇒ **không cho xuất vật tư**.\n- Thanh toán tạm và gạch nợ đi qua **Billing Hub (BLH)**, không qua Payment Gate (v2.9). DVKH HO gạch nợ online / gạch nợ tạm trên Fox ERP › Quản lý công nợ › Quản lý gạch nợ — xem [Gạch nợ & hậu kỳ](../../../08-GACH-NO-HAU-KY/quy-trinh-nghiep-vu.md).\n- Xác nhận thanh toán gửi khách qua HiFPT hoặc Zalo / SMS (1 số điện thoại tối đa 10 lần / tháng).\n\n## Vật tư trên MobiX\n\n> Nguồn: `FTP_MobinetNextgen_v1.0_URD_Quanlyvattu_v1.1`, `ĐTYC_Quản lý mac theo ngày xuất`. Quy trình đầy đủ ở [Tool Quản lý vật tư](../../../10-QUAN-LY-VAT-TU/quy-trinh-nghiep-vu.md).\n\n- KTV xem kho tạm của mình, tạo phiếu **tạm ứng** (chỉ kho chi nhánh đang trực thuộc, theo quota), **nhập trả**, **chuyển** cho nhân sự cùng chi nhánh, **nhận** vật tư được chuyển.\n- Quản lý MAC theo ngày nhận (xuất trước dùng trước). Vật tư giữ quá 15 ngày ⇒ cảnh báo; từ 30 ngày ⇒ khóa tạm ứng thêm / sử dụng / chuyển, chỉ được nhập trả về kho.\n", "input": "# Input — MOBIX\n\nTài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-vu.md). File gốc để theo thư mục phiên bản app (`V1.0`, `V1.2`, `V2.0`, `v2.3`, `v2.4`, `v2.9`).\n\n## Tool\n\n### Tool thao tác, cập nhật\n- **App MobiX** — Ca tồn › tab Triển khai — nhận ca, check-in, xử lý và hoàn tất PTC; Thanh toán; Vật tư.\n- **Inside new v5** — Thông tin chung › Triển khai — phân tuyến, phân công PTC.\n\n### Tool kiểm tra\n- **Inside – Quản lý thu cước** — Quản lý thu cước › Gạch nợ bổ sung — xem giao dịch tiền mặt tạm đã gạch nợ tạm (Chưa nộp tiền / Đã nộp tiền).\n- **Partner portal** — Tồn giám sát — xem trạng thái ticket tồn và nhân sự đang xử lý. http://partner.fpt.net/pt-portal/monitor\n\n## Thao tác\n\n### Xử lý phiếu thi công trên MobiX\n1. MobiX › Ca tồn › tab Triển khai: chọn phiếu, nhận ca.\n2. Gọi khách chốt lịch (đổi lịch thì tích hẹn lại); xác nhận di chuyển (không bắt buộc).\n3. Tới nhà khách: check-in; thu tiền, ký BBĐT, cập nhật CCCD (đơn bán mới ĐKOL / TLS / CS).\n4. Chọn MAC bàn giao (từ kho tạm) và MAC thu hồi (nếu có).\n5. Chụp ảnh thi công, nghiệm thu dịch vụ, chọn Đã xử lý hoàn tất. Không triển khai được thì chọn kết quả Không thành công + nguyên nhân trả về.\n\n### Hoàn tất bảo trì\n1. MobiX › Ca tồn › tab Bảo trì: chọn phiếu, nhận ca, check-in (ca xử lý từ xa không cần).\n2. Xử lý checklist bảo trì; đổi thiết bị thì chọn MAC thu hồi từ danh sách thiết bị đã hoàn ứng cho hợp đồng.\n3. Chọn Đã xử lý hoàn tất; không xử lý được thì Chờ xác minh.\n\n### Tạo SR\n1. MobiX › Quản lý SR › Tạo SR (hoặc từ ca có hướng xử lý cần SR); xem lại ở danh sách SR đã tạo.\n\n### Thu hồi thiết bị\n1. MobiX › Ca tồn › Thu hồi: tab Cần thu hồi, chọn phiếu.\n2. Cập nhật tình trạng từng thiết bị; không thu hồi được thì chọn Thu hồi không thành công + nguyên nhân.\n3. Phiếu đã thu hồi nằm ở tab Đã thu hồi – chưa nhập kho đến khi kho xác nhận nhập trả.\n\n### CCDC\n1. Vào chức năng Công cụ dụng cụ: xem danh sách CCDC, lọc sắp hết hạn / hết hạn.\n2. Tab Yêu cầu của tôi › Tạo yêu cầu: chọn cấp mới hoặc cấp đổi; theo dõi trạng thái Mới → Đang xử lý → Hoàn thành / Từ chối.\n\n### Thanh toán hóa đơn, khoản thu\n1. MobiX › chi tiết hợp đồng › Thanh toán: chọn hóa đơn / khoản thu (bắt buộc khoản thu PTC).\n2. Chọn hình thức: Tiền mặt tạm · Ví FPT Pay · QR Pay – VNPay; với QR bấm Kiểm tra thanh toán.\n3. Hóa đơn: gạch nợ hóa đơn. Khoản thu: Đã thanh toán, tiền vào cọc ⇒ xuất hóa đơn ⇒ gạch nợ theo cọc.\n4. Tiền mặt tạm: gạch nợ tạm, thông tin lên Inside › Quản lý thu cước › Gạch nợ bổ sung ⇒ KTV nộp tiền ⇒ gạch nợ bổ sung.\n\n### Nhả tuyến\n1. Chi tiết phiếu › Nhả tuyến › chọn nguyên nhân › Cập nhật.\n\n## Ý chính tài liệu\n\n### `MBX - V2.3 - FTQ - Mô tả thay đổi tình trạng ticket TKBT` (v2.4)\n- Quy trình ticket triển khai / bảo trì: Chưa phân công → Đã phân công → Đã nhận ca → Đang di chuyển → Đang xử lý → Đã xử lý và đang theo dõi / Chờ xác minh / Đã xử lý hoàn tất.\n- Thêm 2 trạng thái Đã nhận tuyến, Đang di chuyển; người dùng không tự chọn tay; truyền sang SR, SPF, HiFPT.\n\n### `MBN_NEXTGEN_v1.0_URD_Phiếu Triển Khai` (V1.0)\n- Chức năng trên phiếu triển khai: nhả tuyến, lịch sử nhả tuyến, định danh khách hàng, nguyên nhân trả về, nâng cấp gói, up ảnh CCCD.\n- Đơn bán mới của ĐKOL, TLS, CS phải cập nhật CCCD mới hoàn tất phiếu.\n\n### `FTP_MobinetNextgen_v1.0_URD_Caton` (V1.0)\n- Danh sách ca tồn; trên ca triển khai / bảo trì: nhận ca, check-in, ghép cặp, tích hẹn lại, liên hệ, lịch sử phiếu.\n- Ca vụ Thu hồi: 2 tab Cần thu hồi (phiếu từ Inside: bùng cước, thanh lý HĐ) và Đã thu hồi – chưa nhập kho (gồm phiếu tự tạo từ phiếu triển khai / bảo trì có vật tư thu hồi).\n\n### `ĐTYC Check trùng HĐ MBX` (v2.4)\n- PTC triển khai mới: check trùng khách hàng / địa chỉ với hợp đồng cũ ⇒ tiếp tục triển khai (thu hồi thiết bị cũ nếu chưa thu) hoặc ngưng (khách trả trước / đóng nợ, hoặc tạo SR khôi phục dịch vụ).\n\n### `ĐTYC_Gông vật tư bàn giao, thu hồi` (v2.4)\n- MAC bàn giao lấy từ kho tạm KTV; MAC thu hồi lấy từ thiết bị đã hoàn ứng cho hợp đồng.\n\n### `MobiX_v2.1_URD_QuanlySR` (v2.3)\n- Tạo và xem SR ngay trên MobiX; ca cần SR phải tạo SR thành công mới hoàn tất phiếu.\n\n### `ISC_Thanh toan v2.0_URD` (V2.0)\n- SDK thanh toán dùng chung cho Sale, TIN/PNC, thu cước: tiền mặt tạm, Ví FPT Pay, QR VNPay.\n- TIN/PNC bắt buộc thanh toán khoản thu của PTC; hợp đồng còn HĐĐT / PLHĐ / BBĐT chưa ký thì không thu được.\n\n### `Rule tồn tạm New` (v2.9)\n- Tiền mặt tạm nộp về công ty trước 10 giờ ngày làm việc kế tiếp; quá hạn ⇒ khóa thu tiền tạm và online; tồn quá 48 giờ ⇒ không cho xuất vật tư.\n\n### `ISC_MBX_v2.9_PRD` (v2.9)\n- Thanh toán tạm, gạch nợ online, gạch nợ tạm chuyển sang Billing Hub; DVKH HO gạch nợ trên Fox ERP.\n- Phân loại tập hợp đồng trả trước có / không có khoản thu cho KTV đi thu.\n\n### `FTP_MobinetNextgen_v1.0_URD_Quanlyvattu` (V1.0), `ĐTYC_Quản lý mac theo ngày xuất` (v2.4)\n- Kho tạm KTV: tạm ứng, nhập trả, chuyển, nhận vật tư.\n- MAC giữ quá 15 ngày ⇒ cảnh báo; từ 30 ngày ⇒ khóa, chỉ nhập trả.\n\n### `MBN_NEXTGEN_v1.0_URD_Quản lý danh sách CCDC`, `MBN_NEXTGEN_v1.0_URD_Tạo yêu cầu hỗ trợ CCDC` (V1.0)\n- Nhân viên xem CCDC được cấp phát (dữ liệu SCM), CCDC sắp hết hạn / hết hạn, không phải nhờ quản lý, đội trưởng tra SCM.\n- Yêu cầu hỗ trợ CCDC: cấp mới / cấp đổi ⇒ Mới ⇒ đội trưởng xử lý trên HO My PT ⇒ Đang xử lý ⇒ Hoàn thành / Từ chối; có thông báo khi đổi trạng thái.\n\n### `FTP_MobiX_v1.3_URD_Tool Đội trưởng` (V1.2)\n- Đội trưởng: báo cáo ca vụ, quản lý ca tồn của KTV, phân tuyến lại, cập nhật port, xem tọa độ nhân sự.\n\n## Nguồn\n\n- QC cung cấp 26/11/2026: MobiX có nhiều chức năng (hoàn tất PTC, hoàn tất bảo trì, tạo SR, thanh toán hóa đơn), tách luồng riêng, không gộp vào Phiếu thi công. Bổ sung chức năng thu hồi thiết bị và CCDC (QC thêm lại 2 URD CCDC).\n- QC cung cấp 26/11/2026: bộ tài liệu MobiX theo phiên bản app (V1.0 → v2.9). Chỉ lấy quy trình tổng quan và các rule gông liên quan PTC, thanh toán, vật tư.\n- QC cung cấp 26/11/2026: thanh toán hóa đơn mới gạch nợ hóa đơn; khoản thu đi qua cọc. Gạch nợ tạm đẩy thông tin lên tool Quản lý thu cước / Gạch nợ bổ sung.\n- QC xác nhận 26/11/2026: tool Quản lý thu cước / Gạch nợ bổ sung nằm trên Inside.\n- QC xác nhận 19/11/2026: Mobinet và MobiX là 1 app, thống nhất gọi MobiX.\n"}</script>
+<script type="application/json" id="flowIndex">{"order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": null}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "order": {"folder": "01-DON-HANG", "tab": null}}</script>
+<!-- DOCS:END -->
+<script src="../../../_so-do/ve-so-do.js"></script>
+<script src="../../../_so-do/trang-so-do.js"></script>
+</body>
+</html>

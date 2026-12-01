@@ -99,6 +99,10 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fcm-owner { margin-left: 10px; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: middle; }
 .fo { font-size: 10.5px; fill: var(--muted); }
 .fcm-box > .hint { padding: 4px 18px 8px; }
+.fcm-note { margin: 4px 18px 2px; padding: 6px 10px; border-left: 4px solid var(--focus); background: color-mix(in srgb, var(--focus) 7%, var(--surface)); border-radius: 6px; font-size: 13px; }
+.fcm-note .doc-src { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.fcm-note .doc-src a { font-family: var(--font-body); margin-left: 6px; color: var(--focus); }
+.fcm-note:empty { display: none; }
 .fcm-body { overflow: auto; padding: 0 10px 14px; }
 .fcm-body svg { display: block; width: 100%; height: auto; font-family: var(--font-body); }
 .fcm-svc { margin: 0 18px 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; background: color-mix(in srgb, var(--fg) 3%, var(--surface)); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
@@ -557,6 +561,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
         <button class="btn" id="fcmBack" type="button" hidden>← Quay lại</button>
         <button class="btn fcm-x" id="fcmClose" type="button" aria-label="Đóng">✕</button>
       </div>
+      <p class="fcm-note" id="fcmNote"></p>
       <p class="hint" id="fcmDesc"></p>
       <div class="how-tabs fcm-tabs" id="fcmTabs" role="tablist" hidden></div>
       <div class="fcm-svc" id="fcmSvc" hidden></div>
@@ -1261,75 +1266,7 @@ function docTarget(href) {
   (CUR_DOC + '/' + href).split('/').forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); });
   return out.join('/').replace(/\/(quy-trinh-nghiep-vu\.md|input\/README\.md|input)$/, '');
 }
-function mdInline(parent, text) {
-  const re = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*([^*\s][^*]*)\*/g;
-  let i = 0, m;
-  while ((m = re.exec(text))) {
-    if (m.index > i) parent.append(text.slice(i, m.index));
-    if (m[1] != null) { const b = el('b'); mdInline(b, m[1]); parent.append(b); }
-    else if (m[2] != null) parent.append(el('code', null, m[2]));
-    else if (m[5] != null) { const i2 = el('i'); mdInline(i2, m[5]); parent.append(i2); }
-    else {
-      const target = docTarget(m[4]);
-      if (DOCS[target]) { const a = el('a'); mdInline(a, m[3]); a.href = '#'; a.addEventListener('click', e => { e.preventDefault(); openDoc(target); }); parent.append(a); }
-      else if (/^https?:/.test(m[4])) { const a = el('a', null, m[3]); a.href = m[4]; a.target = '_blank'; a.rel = 'noopener'; parent.append(a); }
-      else { const c = el('span'); mdInline(c, m[3]); parent.append(c); }
-    }
-    i = re.lastIndex;
-  }
-  if (i < text.length) parent.append(text.slice(i));
-}
-function mdRender(src) {
-  const box = el('div', 'doc-md');
-  const L = src.replace(/\r/g, '').split('\n');
-  const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
-  for (let i = 0; i < L.length;) {
-    const line = L[i];
-    if (!line.trim()) { i++; continue; }
-    let m;
-    if ((m = /^(#{1,4})\s+(.*)/.exec(line))) { const h = el('h' + m[1].length); mdInline(h, m[2]); box.append(h); i++; continue; }
-    if (/^\s*---+\s*$/.test(line)) { box.append(el('hr')); i++; continue; }
-    if (/^\s*>/.test(line)) {
-      const q = el('blockquote');
-      while (i < L.length && /^\s*>/.test(L[i])) { const t = L[i].replace(/^\s*>\s?/, ''); if (t.trim()) { const p = el('p'); mdInline(p, t); q.append(p); } i++; }
-      box.append(q); continue;
-    }
-    if (/^\s*\|/.test(line)) {
-      const rows = [];
-      while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]);
-      const wrap = el('div', 'tbl'), tb = el('table');
-      const sepAt = rows.findIndex(r => /^\s*\|?\s*:?-{2,}/.test(r));
-      rows.forEach((r, k) => {
-        if (k === sepAt) return;
-        const tr = el('tr');
-        cells(r).forEach(c => { const td = el(sepAt > 0 && k < sepAt ? 'th' : 'td'); mdInline(td, c); tr.append(td); });
-        tb.append(tr);
-      });
-      wrap.append(tb); box.append(wrap); continue;
-    }
-    if (/^\s*([-*•]|\d+\.)\s+/.test(line)) {
-      const stack = [];
-      while (i < L.length && /^\s*([-*•]|\d+\.)\s+/.test(L[i])) {
-        const mm = /^(\s*)([-*•]|\d+\.)\s+(.*)/.exec(L[i]);
-        const ind = mm[1].length, tag = /\d/.test(mm[2]) ? 'ol' : 'ul';
-        while (stack.length && stack[stack.length - 1].ind > ind) stack.pop();
-        if (!stack.length || stack[stack.length - 1].ind < ind) {
-          const list = el(tag);
-          if (stack.length) { const top = stack[stack.length - 1]; (top.list.lastElementChild || top.list).append(list); } else box.append(list);
-          stack.push({ ind, list });
-        }
-        const li = el('li'); mdInline(li, mm[3]); stack[stack.length - 1].list.append(li);
-        i++;
-      }
-      continue;
-    }
-    const p = el('p');
-    const buf = [];
-    while (i < L.length && L[i].trim() && !/^(#{1,4}\s|\s*>|\s*\||\s*([-*•]|\d+\.)\s|\s*---+\s*$)/.test(L[i])) buf.push(L[i++].trim());
-    mdInline(p, buf.join(' ')); box.append(p);
-  }
-  return box;
-}
+const docLink = href => { const t = docTarget(href); return DOCS[t] ? () => openDoc(t) : null; };
 /* Nút 📄 Tài liệu: tóm tắt 3 khối (Tool · Thao tác · Tài liệu nhận được). Rule, luồng, các case đã có ở "Các case chi tiết" nên không lặp lại ở đây */
 const DOC_GH = 'https://github.com/phanthimyanh8502-ship-it/mindmap/blob/main/nghiep-vu/';
 function docEntity(key) { const id = Object.keys(DOC_OF).find(k => DOC_OF[k] === key); return id ? NODES[id] : null; }
@@ -1350,7 +1287,7 @@ function docSection(txt, name) {
   const m = new RegExp('^##\\s+' + name + '\\b[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))', 'mi').exec(txt);
   return m ? m[1].trim() : '';
 }
-function docMd(box, key, txt) { const saved = CUR_DOC; CUR_DOC = key + '/input'; box.append(mdRender(txt.replace(/^### /gm, '#### '))); CUR_DOC = saved; }
+function docMd(box, key, txt) { const saved = CUR_DOC; CUR_DOC = key + '/input'; box.append(mdRender(txt.replace(/^### /gm, '#### '), docLink)); CUR_DOC = saved; }
 function openDoc(key) {
   if (!DOCS[key]) return;
   const m = document.getElementById('howModal');
@@ -1403,7 +1340,7 @@ function openDoc(key) {
   }
   else if (inp) {
     const txt = inp.split('\n').filter(l => !/^#\s/.test(l) && !/^Tài liệu đầu vào/.test(l)).join('\n').replace(/^## /gm, '#### ');
-    const saved = CUR_DOC; CUR_DOC = key + '/input'; c3.append(mdRender(txt)); CUR_DOC = saved;
+    const saved = CUR_DOC; CUR_DOC = key + '/input'; c3.append(mdRender(txt, docLink)); CUR_DOC = saved;
   } else c3.append(el('p', 'doc-none', 'Chưa có input/README.md — nguồn ghi ngay trong tài liệu quy trình.'));
   // Chân: rule chi tiết xem ở Các case chi tiết
   const f = el('p', 'doc-foot'); f.append('Rule, luồng và các case: xem sơ đồ và phần "Các case chi tiết" của chủ thể. Bản đầy đủ: ');
@@ -1549,7 +1486,288 @@ const crumbText = n => ancestors(n).filter(a => a !== DATA).map(a => a.t).join('
    Nguồn: nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>.md, 00-CHUNG.md §4.0. Node: [id, cột, hàng, tiêu đề, mô tả, hệ thống, loại, đích bấm]
    Loại: st kênh · d quyết định (hình thoi) · A nhánh TT khi triển khai · B nhánh Online · dep triển khai · done hoàn tất · inv hóa đơn · gn gạch nợ · na chưa có thông tin
    Cạnh: [từ, tới, {l nhãn, c màu, dash, f cạnh ra r|b|t, t cạnh vào l|t|b, mx đường gấp}] */
+/* FLOWLIB:BEGIN — chép từ nghiep-vu/_so-do/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */
+/* Thư viện dùng chung: vẽ sơ đồ chi tiết + hiển thị mô tả và tài liệu Markdown.
+   Dùng ở: mọi file so-do-chi-tiet.html trong nghiep-vu (mở riêng) và mindmap-don-hang-v2.html (scripts/embed-docs.py chép nguyên file vào giữa FLOWLIB:BEGIN / FLOWLIB:END).
+   Cần sẵn 2 hàm el(tag, cls, text) và sv(tag, attrs, text). */
 const FK = { st: 15, A: 2, B: 4, dep: 5, done: 3, inv: 7, gn: 8, na: 10, d: 10, o: 12, pb: 14, x: 9 };
+
+function fitText(g, el1, text, maxW, maxLines, mk) {
+  if (!text) return false;
+  const make = i => (i === 0 && el1) ? el1 : mk(i);
+  const words = text.split(' ');
+  let line = 0, cur = make(0), cut = false;
+  g.append(cur);
+  const fits = t => { cur.textContent = t; return cur.getComputedTextLength() <= maxW; };
+  let buf = '';
+  for (let wi = 0; wi < words.length; wi++) {
+    const w = words[wi], tryT = buf ? buf + ' ' + w : w;
+    if (fits(tryT)) { buf = tryT; continue; }
+    if (buf && line < maxLines - 1) { cur.textContent = buf; line++; cur = make(line); g.append(cur); buf = ''; wi--; continue; }
+    // dòng cuối: cắt ký tự cho vừa rồi thêm …
+    let t = tryT; cut = true;
+    while (t.length > 1 && !fits(t + '…')) t = t.slice(0, -1);
+    cur.textContent = t.trimEnd() + '…';
+    return true;
+  }
+  cur.textContent = buf;
+  return cut;
+}
+
+/* hooks (nơi gọi truyền vào, đều tùy chọn):
+   noLinks  true ⇒ không ô nào bấm được (sơ đồ luồng bán hàng của kênh)
+   canGo(g) ⇒ mã chủ thể g có sơ đồ để mở · go(g, tab) mở sơ đồ đó (tab: phần sau dấu # trong mã, vd 'mobix#Vật tư')
+   howKey(k) ⇒ k nếu có hướng dẫn thao tác cho ô 'how:k' · how(k) mở hướng dẫn đó */
+function drawFlowChart(node, def, svg, hooks = {}) {
+  const linkable = g => !!(g && !hooks.noLinks && hooks.canGo && hooks.canGo(g));
+  const CW = 228, BW = 182, RH = 112, BH = 88, X0 = 16, Y0 = 34, DW = 116, DH = 68;
+  const N = {};
+  def.nodes.forEach(([id, c, r, t, s, sys, k, go0]) => {
+    const d = k === 'd';
+    // go 'mobix#Vật tư': mở popup mobix ở đúng tab "Vật tư"
+    const [go, gtab] = (go0 || '').split('#');
+    N[id] = { id, t, s, sys, k, go: go || undefined, gtab, d, x: X0 + c * CW + (d ? (BW - DW) / 2 : 0), y: Y0 + r * RH + (d ? (BH - DH) / 2 : 0), w: d ? DW : BW, h: d ? DH : BH };
+  });
+  const VW = Math.max(...Object.values(N).map(n => n.x + n.w)) + 24;
+  const VH = Math.max(...Object.values(N).map(n => n.y + n.h)) + 18;
+  svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
+  // Mọi sơ đồ cùng 1 tỉ lệ (1 đơn vị = 1px): không co giãn theo bề rộng popup; rộng hơn thì cuộn ngang, hẹp thì nằm giữa
+  svg.style.width = VW + 'px'; svg.style.height = VH + 'px'; svg.style.minWidth = VW + 'px'; svg.style.maxWidth = 'none'; svg.style.margin = '0 auto';
+  svg.setAttribute('aria-label', 'Sơ đồ luồng bán hàng ' + node.t);
+  svg.replaceChildren();
+  const defs = sv('defs');
+  const mk = sv('marker', { id: 'fcarr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+  mk.append(sv('path', { d: 'M0,0 L10,5 L0,10 z', style: 'fill: context-stroke' }));
+  defs.append(mk); svg.append(defs);
+  // Dải nền theo nhánh nghiệp vụ: chỉ bao các bước cùng nhóm màu với ghi chú nhánh (A, B…), nằm từ hàng / cột của ghi chú tới ghi chú kế tiếp
+  const notesSorted = [...(def.notes || [])].sort((p, q) => p[1] - q[1]);
+  notesSorted.forEach(([c, r, t, k], i) => {
+    const nextR = i + 1 < notesSorted.length ? notesSorted[i + 1][1] : Infinity;
+    const mem = Object.values(N).filter(n => !n.d && n.k === k && n.x >= X0 + c * CW - 1 && n.y >= Y0 + r * RH - 1 && n.y < Y0 + nextR * RH - 1);
+    if (!mem.length) return;
+    const x1 = Math.min(...mem.map(n => n.x)) - 12, x2 = Math.max(...mem.map(n => n.x + n.w)) + 12;
+    const y1 = Y0 + r * RH - 24, y2 = Math.max(...mem.map(n => n.y + n.h)) + 12;
+    svg.append(sv('rect', { class: 'fc-band', x: x1, y: y1, width: x2 - x1, height: y2 - y1, rx: 12, style: `fill: color-mix(in srgb, var(--b${FK[k]}) 5%, transparent); stroke: color-mix(in srgb, var(--b${FK[k]}) 22%, transparent)` }));
+  });
+  (def.notes || []).forEach(([c, r, t, k]) => svg.append(sv('text', { class: 'fcn', x: X0 + c * CW, y: Y0 + r * RH - 9, style: `fill: var(--b${FK[k]})` }, t)));
+  const P = (n, side) => side === 'r' ? [n.x + n.w, n.y + n.h / 2] : side === 'l' ? [n.x, n.y + n.h / 2] : side === 't' ? [n.x + n.w / 2, n.y] : [n.x + n.w / 2, n.y + n.h];
+  // Tách điểm ra: nhiều cạnh ra cùng một mặt của ô thì rải đều dọc mặt đó (hình thoi giữ đỉnh). Cạnh vào cùng một ô thì gom chung 1 điểm
+  const ES = def.edges.map(([a, b, o]) => ({ a, b, o, f: o.f || 'r', t: o.t || 'l' }));
+  // BA: điểm bắt đầu (không có cạnh vào), kết thúc (không có cạnh ra)
+  Object.values(N).forEach(n => {
+    if (n.d) return;
+    n.start = !ES.some(e => e.b === n.id);
+    n.end = !ES.some(e => e.a === n.id) && n.k !== 'na';
+  });
+  drawLegend(def, ES, def.nodes.some(n => { const g = n[7] && n[7].split('#')[0]; return linkable(g) && (g !== node.id || n[7].includes('#')); }));
+  const spread = (key, list, n, side, other) => {
+    if (n.d || list.length < 2) return;
+    const vert = side === 'l' || side === 'r';
+    list.sort((p, q) => vert ? other(p)[1] - other(q)[1] : other(p)[0] - other(q)[0]);
+    list.forEach((e, i) => { const k = (i + 1) / (list.length + 1); e[key] = vert ? [P(n, side)[0], n.y + 8 + (n.h - 16) * k] : [n.x + 14 + (n.w - 28) * k, P(n, side)[1]]; });
+  };
+  const grp = (fn) => { const m = {}; ES.forEach(e => (m[fn(e)] = m[fn(e)] || []).push(e)); return Object.values(m); };
+  // Rẽ nhánh sang phải tới nhiều hàng: chung 1 điểm ra + 1 thân dọc giữa khe cột (không đè lên ô cột sau)
+  const fan = e => e.f === 'r' && e.t === 'l' && !N[e.a].d;
+  grp(e => e.a + '|' + e.f).forEach(l => {
+    if (l.length > 1 && l.every(fan)) { l.forEach(e => { e.p1 = P(N[e.a], 'r'); e.trunk = 1; }); return; }
+    spread('p1', l, N[l[0].a], l[0].f, e => P(N[e.b], e.t));
+  });
+  ES.forEach(e => { e.p1 = e.p1 || P(N[e.a], e.f); e.p2 = e.p2 || P(N[e.b], e.t); });
+  // Làn dọc riêng cho từng cạnh gấp khúc
+  grp(e => e.f === 'r' && e.t === 'l' && !e.o.mx && Math.abs(e.p1[1] - e.p2[1]) >= 1 ? 'src|' + e.a : '-').forEach(l => {
+    if (!(l[0].f === 'r' && l[0].t === 'l' && !l[0].o.mx && Math.abs(l[0].p1[1] - l[0].p2[1]) >= 1)) return;
+    if (N[l[0].a].d) { l.forEach(e => { e.lane = e.p1[0] + 22; e.tree = 1; }); return; }
+    if (l[0].trunk) { l.forEach(e => { e.lane = e.p1[0] + (CW - BW) / 2; }); return; }
+    l.sort((p, q) => p.p2[1] - q.p2[1]).forEach((e, i) => { e.lane = e.p1[0] + 12 + i * 10; });
+  });
+  // Các cạnh gom về cùng một ô (mx) chạy chung một làn dọc rồi vào ô ở một điểm
+  ES.forEach(e => { if (e.o.mx) e.lane = N[e.o.mx].x - 18; });
+  // Mọi nhánh ra từ hình thoi: nhãn thẳng hàng sau thân dọc
+  ES.forEach(e => { if (N[e.a].d && e.f === 'r' && e.t === 'l') { e.tree = 1; e.lane = e.p1[0] + 22; } });
+  const edges = [];
+  ES.forEach(e => {
+    const { a, b, o, f, t } = e;
+    const [x1, y1] = e.p1, [x2r, y2r] = e.p2;
+    const x2 = t === 'l' ? x2r - 2 : x2r, y2 = t === 't' ? y2r - 2 : t === 'b' ? y2r + 2 : y2r;
+    let d, lx, ly, anchor = 'end';
+    if (f === 'r' && t === 'l') {
+      if (Math.abs(y1 - y2) < 1) { d = `M${x1},${y1} H${x2}`; lx = e.tree ? x1 + 30 : x2 - 6; ly = y2 - 6; if (e.tree) anchor = 'start'; }
+      else { const mx = e.lane ?? x1 + 12; d = `M${x1},${y1} H${mx} V${y2} H${x2}`; lx = e.tree ? mx + 8 : x2 - 6; ly = y2 - 6; if (e.tree) anchor = 'start'; }
+    } else if ((f === 'b' || f === 't') && t === 'l') { d = `M${x1},${y1} V${y2} H${x2}`; lx = x1 + 8; ly = y2 - 6; anchor = 'start'; }
+    else if (f === 'r' && (t === 't' || t === 'b')) { d = `M${x1},${y1} H${x2} V${y2}`; lx = x2 - 6; ly = y1 - 6; }
+    else { const my = (y1 + y2) / 2; d = `M${x1},${y1} V${my} H${x2} V${y2}`; lx = x2 + 8; ly = my + (y2 - my) / 2 + 4; anchor = 'start'; }
+    const g = sv('g', { class: 'fce' + (o.dash ? ' dash' : '') });
+    const col = o.c ? `var(--b${FK[o.c]})` : 'var(--muted)';
+    g.append(sv('path', { d, 'marker-end': 'url(#fcarr)', style: `stroke: ${col}` }));
+    if (o.l) g.append(sv('text', { x: lx, y: ly, 'text-anchor': anchor, style: `fill: ${col}` }, o.l));
+    svg.append(g); edges.push({ g, a, b });
+  });
+  // Sơ đồ luồng bán hàng (kênh): ô không bấm mở chủ thể khác; sơ đồ của chủ thể (vd Khoản thu) thì bấm được
+  const canGo = n => linkable(n.go) && (n.go !== node.id || n.gtab);  // gtab: chuyển sang tab khác của chính popup
+  // Ô có hướng dẫn thao tác + tool (vd Hoàn tất phiếu quầy, Hoàn tất đơn Vendor): bấm được ở mọi sơ đồ
+  const howKey = n => n.go && n.go.startsWith('how:') && hooks.howKey ? hooks.howKey(n.go.slice(4)) : null;
+  const wrap = (t, n) => { const out = []; let cur = ''; (t || '').split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > n && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur); return out; };
+  Object.values(N).forEach(n => {
+    const col = `var(--b${FK[n.k] || 10})`, root = n.k === 'st' && false;
+    const g = sv('g', { 'data-id': n.id, class: 'fcb' + (n.k === 'na' ? ' na' : '') + (canGo(n) || howKey(n) ? ' go' : ''), tabindex: 0, role: canGo(n) || howKey(n) ? 'button' : 'img', 'aria-label': [n.t, n.s, n.sys].filter(Boolean).join(' · ') });
+    if (n.d) {
+      const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+      g.append(sv('polygon', { points: `${cx},${n.y} ${n.x + n.w},${cy} ${cx},${n.y + n.h} ${n.x},${cy}`, style: `fill: color-mix(in srgb, var(--b16) 12%, var(--surface)); stroke: var(--b16)` }));
+      const lines = wrap(n.t, 13);
+      lines.forEach((l, i) => g.append(sv('text', { class: 'fct', x: cx, y: cy + 4 + (i - (lines.length - 1) / 2) * 13, 'text-anchor': 'middle' }, l)));
+    } else {
+      g.append(sv('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: n.start ? 16 : 7, class: n.end ? 'fc-end' : '', style: `fill: color-mix(in srgb, ${col} ${n.start ? 18 : 10}%, var(--surface)); stroke: ${col}` }));
+      svg.append(g);
+      if (n.end) g.append(sv('text', { class: 'fc-endflag', x: n.x + n.w - 6, y: n.y + 13, 'text-anchor': 'end', style: `fill: ${col}` }, '⏹'));
+      if (howKey(n)) g.append(sv('text', { class: 'fc-tool', x: n.x + n.w - (n.end ? 18 : 6), y: n.y + 14, 'text-anchor': 'end' }, '🛠'));
+      // Ô mở được sơ đồ con: icon ↗ ở góc dưới phải
+      else if (canGo(n)) g.append(sv('text', { class: 'fc-sub', x: n.x + n.w - 6, y: n.y + n.h - 5, 'text-anchor': 'end', style: `fill: ${col}` }, '↗'));
+
+      const maxW = n.w - 16;
+      // Tiêu đề tối đa 2 dòng; mô tả dùng phần còn lại (3 dòng nếu tiêu đề 1 dòng, 2 dòng nếu tiêu đề 2 dòng)
+      let tLines = 1;
+      const tt = fitText(g, null, n.t, maxW - (n.end ? 14 : 0) - (howKey(n) ? 16 : 0), 2, (i) => { tLines = i + 1; return sv('text', { class: 'fct', x: n.x + 9, y: n.y + 17 + i * 14 }); });
+      const sTop = n.y + 17 + tLines * 14;
+      const ss = fitText(g, null, n.s, maxW, tLines > 1 ? 2 : 3, (i) => sv('text', { class: 'fcs', x: n.x + 9, y: sTop + i * 12 }));
+      const sy = n.sys ? fitText(g, sv('text', { class: 'fcy', x: n.x + 9, y: n.y + n.h - 7, style: `fill: ${col}` }), '◉ ' + n.sys, maxW, 1) : false;
+      if (tt || ss || sy) g.append(sv('title', null, [n.t, n.s, n.sys].filter(Boolean).join(' · ')));
+    }
+    const on = v => edges.forEach(e => { if (e.a === n.id || e.b === n.id) e.g.classList.toggle('on', v); });
+    g.addEventListener('mouseenter', () => on(true)); g.addEventListener('mouseleave', () => on(false));
+    g.addEventListener('focus', () => on(true)); g.addEventListener('blur', () => on(false));
+    if (canGo(n)) {
+      g.addEventListener('click', () => hooks.go(n.go, n.gtab));
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hooks.go(n.go, n.gtab); } });
+    } else if (howKey(n)) {
+      const k = howKey(n);
+      g.addEventListener('click', () => hooks.how(k));
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hooks.how(k); } });
+      g.append(sv('title', null, 'Bấm để xem cách thao tác và tải tool'));
+    }
+    svg.append(g);
+  });
+}
+
+/* Chú giải dưới phần mô tả popup: hình dạng ô và kiểu đường có trong sơ đồ đang xem */
+function drawLegend(def, ES, hasSub) {
+  const box = document.getElementById('fcmLegend'); if (!box) return;
+  box.replaceChildren();
+  const ic = (svgInner, w = 26) => { const x = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); x.setAttribute('viewBox', `0 0 ${w} 16`); x.setAttribute('width', w); x.setAttribute('height', 16); x.innerHTML = svgInner; return x; };
+  const item = (icon, label) => { const s = el('span', 'lg-it'); s.append(icon, el('span', null, label)); box.append(s); };
+  item(ic('<rect x="1" y="2" width="24" height="12" rx="6" class="lg-start"/>'), 'Bắt đầu');
+  item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box"/>'), 'Bước');
+  if (def.nodes.some(n => n[6] === 'd')) item(ic('<polygon points="13,1 25,8 13,15 1,8" class="lg-dia"/>'), 'Quyết định');
+  item(ic('<rect x="1.5" y="2.5" width="23" height="11" rx="2.5" class="lg-end"/>'), 'Kết thúc ⏹');
+  item(ic('<path d="M1,8 H21" class="lg-line"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Luồng xử lý');
+  // Nét đứt có 3 nghĩa: tín hiệu (màu hóa đơn) · nhánh dừng / không thành công (xám) · nhánh phụ có điều kiện (màu khác)
+  const dashSig = e => e.o.dash && e.o.c === 'inv', dashStop = e => e.o.dash && e.o.c === 'na';
+  if (ES.some(dashSig)) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr lg-sig"/>'), '⚡ Tín hiệu, sự kiện (vd tín hiệu xuất hóa đơn)');
+  if (ES.some(dashStop)) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Nhánh dừng / không thành công');
+  if (ES.some(e => e.o.dash && !dashSig(e) && !dashStop(e))) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Nhánh phụ, có điều kiện');
+  if (ES.some(e => e.o.mx)) item(ic('<path d="M1,3 H12 V8 H21 M1,13 H12 V8" class="lg-line"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Gom về 1 bước');
+  // Ô nét đứt: kết thúc không thành công / dừng, hoặc chưa có thông tin
+  const naStop = n => n[6] === 'na' && /không thành công|Hủy|dừng|NOT OK/i.test(n[3] + ' ' + n[4]);
+  if (def.nodes.some(naStop)) item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box lg-na"/>'), 'Kết thúc không thành công / dừng');
+  if (def.nodes.some(n => n[6] === 'na' && !naStop(n))) item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box lg-na"/>'), 'Chưa có thông tin');
+  item(el('span', 'lg-sys', '◉'), 'Hệ thống / tool thực hiện');
+  if (hasSub) item(el('span', 'lg-sub', '↗'), 'Bấm để mở sơ đồ con');
+  if (def.notes && def.notes.length) item(ic('<rect x="1" y="2" width="24" height="12" rx="4" class="lg-band"/>'), 'Dải nhánh nghiệp vụ');
+  box.hidden = false;
+}
+
+/* Mô tả popup: nhiều dòng "Tổng quan: … / Mục đích: … / Luồng chính: …" thì hiện từng dòng, nhãn in đậm */
+function setDesc(box, text) {
+  box.replaceChildren();
+  const lines = String(text || '').split('\n').filter(Boolean);
+  if (lines.length < 2 && !/^(Tổng quan|Mục đích|Luồng chính):/.test(lines[0] || '')) { box.textContent = text || ''; return; }
+  lines.forEach(l => {
+    const m = /^(Tổng quan|Mục đích|Luồng chính):\s*(.*)$/.exec(l), row = el('div', 'desc-row' + (m ? '' : ' desc-warn'));
+    if (m) { row.append(el('b', null, m[1] + ': '), m[2]); } else row.textContent = l;
+    box.append(row);
+  });
+}
+
+// Markdown tối giản: tiêu đề, đoạn, danh sách (lồng theo thụt lề), bảng, trích dẫn, kẻ ngang, **đậm**, `code`, [link](…)
+// link(href) do nơi gọi truyền vào: trả hàm (bấm để mở) hoặc chuỗi URL; null ⇒ chỉ hiện chữ
+function mdInline(parent, text, link) {
+  const re = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*([^*\s][^*]*)\*/g;
+  let i = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > i) parent.append(text.slice(i, m.index));
+    if (m[1] != null) { const b = el('b'); mdInline(b, m[1], link); parent.append(b); }
+    else if (m[2] != null) parent.append(el('code', null, m[2]));
+    else if (m[5] != null) { const i2 = el('i'); mdInline(i2, m[5], link); parent.append(i2); }
+    else {
+      const target = /^https?:/.test(m[4]) ? null : (link ? link(m[4]) : null);
+      if (typeof target === 'function') { const a = el('a'); mdInline(a, m[3], link); a.href = '#'; a.addEventListener('click', e => { e.preventDefault(); target(); }); parent.append(a); }
+      else if (typeof target === 'string') { const a = el('a'); mdInline(a, m[3], link); a.href = target; parent.append(a); }
+      else if (/^https?:/.test(m[4])) { const a = el('a', null, m[3]); a.href = m[4]; a.target = '_blank'; a.rel = 'noopener'; parent.append(a); }
+      else { const c = el('span'); mdInline(c, m[3], link); parent.append(c); }
+    }
+    i = re.lastIndex;
+  }
+  if (i < text.length) parent.append(text.slice(i));
+}
+function mdRender(src, link) {
+  const box = el('div', 'doc-md');
+  const L = src.replace(/\r/g, '').split('\n');
+  const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  for (let i = 0; i < L.length;) {
+    const line = L[i];
+    if (!line.trim()) { i++; continue; }
+    let m;
+    if ((m = /^(#{1,4})\s+(.*)/.exec(line))) { const h = el('h' + m[1].length); mdInline(h, m[2], link); box.append(h); i++; continue; }
+    if (/^\s*---+\s*$/.test(line)) { box.append(el('hr')); i++; continue; }
+    if (/^\s*>/.test(line)) {
+      const q = el('blockquote');
+      while (i < L.length && /^\s*>/.test(L[i])) { const t = L[i].replace(/^\s*>\s?/, ''); if (t.trim()) { const p = el('p'); mdInline(p, t, link); q.append(p); } i++; }
+      box.append(q); continue;
+    }
+    if (/^\s*\|/.test(line)) {
+      const rows = [];
+      while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]);
+      const wrap = el('div', 'tbl'), tb = el('table');
+      const sepAt = rows.findIndex(r => /^\s*\|?\s*:?-{2,}/.test(r));
+      rows.forEach((r, k) => {
+        if (k === sepAt) return;
+        const tr = el('tr');
+        cells(r).forEach(c => { const td = el(sepAt > 0 && k < sepAt ? 'th' : 'td'); mdInline(td, c, link); tr.append(td); });
+        tb.append(tr);
+      });
+      wrap.append(tb); box.append(wrap); continue;
+    }
+    if (/^\s*([-*•]|\d+\.)\s+/.test(line)) {
+      const stack = [];
+      while (i < L.length && /^\s*([-*•]|\d+\.)\s+/.test(L[i])) {
+        const mm = /^(\s*)([-*•]|\d+\.)\s+(.*)/.exec(L[i]);
+        const ind = mm[1].length, tag = /\d/.test(mm[2]) ? 'ol' : 'ul';
+        while (stack.length && stack[stack.length - 1].ind > ind) stack.pop();
+        if (!stack.length || stack[stack.length - 1].ind < ind) {
+          const list = el(tag);
+          if (stack.length) { const top = stack[stack.length - 1]; (top.list.lastElementChild || top.list).append(list); } else box.append(list);
+          stack.push({ ind, list });
+        }
+        const li = el('li'); mdInline(li, mm[3], link); stack[stack.length - 1].list.append(li);
+        i++;
+      }
+      continue;
+    }
+    const p = el('p');
+    const buf = [];
+    while (i < L.length && L[i].trim() && !/^(#{1,4}\s|\s*>|\s*\||\s*([-*•]|\d+\.)\s|\s*---+\s*$)/.test(L[i])) buf.push(L[i++].trim());
+    mdInline(p, buf.join(' '), link); box.append(p);
+  }
+  return box;
+}
+
+/* Link tương đối trong tài liệu của thư mục `base` (vd 05-GIAO-LAP-DAT/01-PHIEU-THI-CONG) → khóa thư mục trong nghiep-vu/ */
+function docTargetFrom(base, href) {
+  const out = [];
+  (base + '/' + href).split('/').forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); });
+  return out.join('/').replace(/\/(quy-trinh-nghiep-vu\.md|so-do-chi-tiet\.html|input\/README\.md|input)$/, '');
+}
+/* FLOWLIB:END */
 const PAY_A = (pay) => [
   ['a1', 2, 1, 'Tạo đơn hàng', 'Đơn + hợp đồng · PTTT TT khi triển khai · Chưa TT', 'SPF', 'A', 'order-info'],
   ['a2', 3, 0, 'Tạo khoản thu', 'Chưa thanh toán', 'SPF', 'A', 'receipt'],
@@ -1860,720 +2078,13 @@ const FLOWCHART = {
     ['na', 'Giao & lắp đặt, BBĐT', 'Cần xác nhận', '', 'na', 'deploy']
   ])
 };
-/* Sơ đồ luồng của chủ thể (không phải kênh): hiện trong popup chi tiết thay cho sơ đồ liên kết */
-const SUBJECT_FLOW = {
-  'order-entity': {
-    desc: 'Tổng quan: Đơn hàng trên SPF, tạo từ kênh bán, xem ở SPF Web admin.\nMục đích: Ghi nhận khách mua gì theo chính sách bán hàng; là gốc của hợp đồng, khoản thu, phiếu, BBĐT, hóa đơn.\nLuồng chính: Tạo đơn → hợp đồng → khoản thu, giao & lắp đặt, BBĐT (theo PTTT) → xuất hóa đơn → gạch nợ, hậu kỳ.',
-    nodes: [
-      ['ch', 0, 1.2, 'Kênh bán', '11 kênh đang tạo được đơn', 'Web SOP, HiFPT, sàn…', 'st', 'channel'],
-      ['cs', 0, 2.8, 'Chính sách bán hàng', 'Giá, gói, PTTT, HT triển khai, DV/TB', 'Tool BP', 'st', 'policy'],
-      ['od', 1.3, 2, 'Đơn hàng', 'Xem tại SPF Web admin', 'SPF', 'o'],
-      ['hd', 2.6, 0, 'Hợp đồng', 'Bán mới: HĐ mới · bán thêm: gắn HĐ', 'Inside', 'done', 'contract'],
-      ['kt', 2.6, 1, 'Khoản thu', 'Theo PTTT · TMĐT, VNTT: không có', 'SPF', 'B', 'receipt'],
-      ['ph', 2.6, 2, 'Giao & lắp đặt', 'Theo PTTT và hình thức triển khai', 'Tool theo phiếu', 'dep', 'deploy'],
-      ['bb', 2.6, 3, 'Biên bản điện tử', 'Auto ký / ký trên Web admin hoặc app HiFPT', 'SPF', 'done', 'minutes'],
-      ['hy', 2.6, 4, 'Hủy đơn hàng', 'HĐ NOT OK V3 › tab Trước sử dụng', 'Inside', 'A', 'cancel'],
-      ['inv', 3.9, 1.5, 'Xuất hóa đơn', 'Đã TT → DV · giao xong → TB', 'INVOICE', 'inv', 'invoice'],
-      ['gn', 4.9, 1.5, 'Gạch nợ & hậu kỳ', 'Gạch nợ theo cọc · tiền trả trước', 'INVOICE', 'gn', 'postproc'],
-      ['pb', 4.9, 2.7, 'Phân bổ doanh thu', 'Từ ngày active · chưa active treo', 'Master doanh thu', 'pb', 'revenue']
-    ],
-    edges: [
-      ['ch', 'od', { mx: 'od' }], ['cs', 'od', { mx: 'od', dash: 1, c: 'st' }],
-      ['od', 'hd', { c: 'done' }], ['od', 'kt', { c: 'B' }], ['od', 'ph', { c: 'dep' }], ['od', 'bb', { c: 'done' }], ['od', 'hy', { c: 'A' }],
-      ['hd', 'inv', { mx: 'inv', c: 'done' }], ['kt', 'inv', { mx: 'inv', dash: 1, c: 'inv' }], ['ph', 'inv', { mx: 'inv', dash: 1, c: 'inv' }],
-      ['inv', 'gn', { dash: 1, c: 'gn' }], ['inv', 'pb', { f: 'b', t: 'l', c: 'pb' }]
-    ]
-  },
-  scm: {
-    desc: 'Tổng quan: Kho FTELSCM (cần host), nối với tool vật tư trên Fox ERP.\nMục đích: Cấp, nhận lại và đối soát vật tư cho TIN/PNC và quầy.\nLuồng chính: Tạm ứng (thủ kho FMD xác nhận) → dùng vật tư → hoàn ứng (FAF xác nhận) → trả, bồi thường, thu hồi → đối soát kho tạm → Dataload ORC ERP.',
-    nodes: [
-      ['src', 0, 2, 'Tool vật tư (Fox ERP)', 'Quản lý vật tư (MobiX) · vật tư quầy', 'Fox ERP', 'st', 'mat-ptc'],
-      ['tu', 1.3, 0, 'Đề nghị tạm ứng', 'NVKT / giao dịch viên', 'Fox ERP', 'o'],
-      ['xt', 2.5, 0, 'Xác nhận tạm ứng', 'FMD · Xác nhận tạm ứng từ Inside', 'FTELSCM · cần host', 'A'],
-      ['kt', 3.7, 0, 'Vật tư về kho tạm', 'NV, đối tác, quầy', 'FTELSCM → Fox ERP', 'done'],
-      ['hu', 1.3, 1, 'Đề nghị hoàn ứng', 'Sau triển khai, bảo trì, giao dịch', 'Fox ERP', 'o'],
-      ['xh', 2.5, 1, 'Xác nhận hoàn ứng', 'FAF · xác nhận tổng hợp', 'Fox ERP', 'A'],
-      ['sh', 3.7, 1, 'Hoàn ứng trên SCM', 'Tổng hợp phiếu xuất', 'FTELSCM', 'done'],
-      ['tr', 1.3, 2, 'Đề nghị trả vật tư', 'Vật tư không dùng', 'Fox ERP', 'o'],
-      ['xn', 2.5, 2, 'Xác nhận nhập', 'FMD (thủ kho)', 'FTELSCM', 'A'],
-      ['nk', 3.7, 2, 'Nhập kho', 'Tồn cộng lại', 'FTELSCM', 'done'],
-      ['bt', 1.3, 3, 'Đề nghị bồi thường', 'Vật tư mất', 'Fox ERP', 'o'],
-      ['xb', 2.5, 3, 'Xác nhận bồi thường', 'FAF', 'Fox ERP', 'A'],
-      ['sb', 3.7, 3, 'Ghi nhận trên SCM', 'Tài liệu chưa nêu', 'FTELSCM', 'na'],
-      ['th', 1.3, 4, 'Phiếu thu hồi', 'Quản lý vật tư thu hồi', 'Quản lý chuỗi cung ứng', 'o'],
-      ['ct', 2.5, 4, 'Cập nhật thu hồi', 'Kết quả thu hồi', 'Fox ERP', 'o'],
-      ['nh', 3.7, 4, 'Nhập kho thu hồi', '', 'FTELSCM', 'done'],
-      ['ds', 5, 2, 'Đối soát kho tạm', 'Fox ERP ↔ FTELSCM · FAF, FMD', 'Fox ERP · FTELSCM', 'o'],
-      ['orc', 6.2, 2, 'Dataload ORC ERP', 'FAF xác nhận', 'ORC ERP', 'inv']
-    ],
-    edges: [
-      ['src', 'tu', {}], ['src', 'hu', {}], ['src', 'tr', {}], ['src', 'bt', {}], ['src', 'th', {}],
-      ['tu', 'xt', {}], ['xt', 'kt', {}], ['hu', 'xh', {}], ['xh', 'sh', {}], ['tr', 'xn', {}], ['xn', 'nk', {}],
-      ['bt', 'xb', {}], ['xb', 'sb', { dash: 1 }], ['th', 'ct', {}], ['ct', 'nh', {}],
-      ['kt', 'ds', { mx: 'ds' }], ['sh', 'ds', { mx: 'ds' }], ['nk', 'ds', { mx: 'ds' }], ['nh', 'ds', { mx: 'ds' }], ['ds', 'orc', { c: 'inv' }]
-    ]
-  },
-  policy: {
-    desc: 'Tổng quan: Chính sách bán hàng khai báo trên Tool BP (QLCS).\nMục đích: Quyết định giá, gói, khu vực, PTTT, hình thức triển khai của đơn.\nLuồng chính: Tạo đề xuất → xem xét, phê duyệt → ra quyết định → ban hành → các tool bán hàng lấy giá từ đây.',
-    nodes: [
-      ['pq', 0, 1, 'Phân quyền sử dụng', 'Ai được tạo, tra cứu chính sách', 'Tool QLCS', 'st'],
-      ['tc', 1, 1, 'Tạo chính sách', 'Only / combo 1 DV nhiều phí', 'Tool QLCS · cần host', 'st'],
-      ['ev', 1, 0, 'Tạo chính sách EVC', 'Voucher, ưu đãi', 'Tool QLCS', 'A'],
-      ['mv', 0, 2.2, 'Quản lý vật tư', 'Bán thiết bị: QLCS lấy dữ liệu vật tư', 'Fox ERP', 'o', 'mat-ptc'],
-      ['pd', 2, 1, 'Phê duyệt, ban hành', 'Nhiều cấp: xem xét → quyết định', 'Tool QLCS', 'A'],
-      ['hl', 3, 1, 'Chính sách hiệu lực', 'Gia hạn · package view', 'Tool QLCS', 'done'],
-      ['tr', 3, 2.2, 'Tra cứu chính sách', 'Theo quyền sử dụng', 'Tool QLCS', 'o'],
-      ['hm', 4, 0, 'Phân phối hạn mức', 'Tổng → bán hàng → CS EVC', 'Tool QLCS', 'A'],
-      ['ap', 4, 1, 'Áp dụng giá cho tool bán hàng', 'Giá, PTTT, HT triển khai, DV/TB', 'SPF, kênh bán', 'o', 'order'],
-      ['bc', 5, 1, 'Báo cáo sử dụng', 'Voucher / chính sách', 'Tool QLCS', 'o']
-    ],
-    edges: [
-      ['pq', 'tc', {}], ['tc', 'pd', {}], ['pd', 'hl', {}], ['hl', 'ap', {}], ['ap', 'bc', {}],
-      ['ev', 'pd', { f: 'r', t: 't', c: 'A' }], ['mv', 'tc', { f: 'r', t: 'b', dash: 1, l: 'Bán thiết bị', c: 'o' }],
-      ['hl', 'tr', { f: 'b', t: 't' }], ['hl', 'hm', { c: 'A' }], ['hm', 'ap', { f: 'b', t: 't', c: 'A' }]
-    ]
-  },
-  contract: {
-    desc: 'Tổng quan: Hợp đồng trên Inside, sinh ra khi tạo đơn (bán mới: hợp đồng mới; bán thêm: gắn hợp đồng đang có).\nMục đích: Giữ thông tin khách, dịch vụ, trạng thái; là căn cứ xuất hóa đơn.\nLuồng chính: Khoản thu Đã TT → active dịch vụ → xuất hóa đơn theo thông tin hợp đồng → add tiền trả trước sau khi gạch nợ.',
-    nodes: [
-      ['od', 0, 1.5, 'Đơn hàng', 'Tạo đơn trên kênh bán', 'SPF', 'st', 'order'],
-      ['lo', 1, 1.5, 'Loại đơn?', '', '', 'd'],
-      ['nw', 2.6, 0.9, 'Tạo hợp đồng mới', 'Bước Tạo hợp đồng', 'Inside', 'done'],
-      ['ad', 2.6, 2.1, 'Gắn HĐ đang hoạt động', 'Đơn gắn vào hợp đồng có sẵn', 'Inside', 'done'],
-      ['hd', 3.6, 1.5, 'Hợp đồng', 'Thông tin KH · dịch vụ · trạng thái', 'Inside', 'done'],
-      ['ac', 4.8, 0, 'Active dịch vụ', 'Khi khoản thu Đã TT · FPT Play chờ ký BBĐT', 'Inside', 'B', 'receipt'],
-      ['inv', 4.8, 1, 'Xuất hóa đơn', 'Thông tin KH, chi nhánh · HĐ còn hiệu lực', 'INVOICE', 'inv', 'invoice'],
-      ['pp', 4.8, 2, 'Add tiền trả trước', 'Hậu kỳ, mỗi đơn 1 lần', 'INVOICE', 'gn', 'postproc'],
-      ['sr', 4.8, 3, 'Cập nhật HĐ: tool SR', 'Nhiều loại · luồng chung của SR', 'Fox ERP · SR', 'A', 'contract-sr'],
-      ['in', 4.8, 4.2, 'Cập nhật HĐ: tool Inside', 'Chỉ cập nhật thông tin khách hàng', 'Inside', 'done', 'contract-customer'],
-      ['s1', 6, 0, 'SR đổi thông tin KH', 'Thông tin khách hàng, chủ HĐ', 'Hệ thống SR', 'A', 'sr-ttkh'],
-      ['s2', 6, 0.9, 'SR chuyển địa điểm', 'Địa chỉ lắp đặt mới cùng tỉnh', 'Hệ thống SR', 'A', 'sr-cdd'],
-      ['s3', 6, 1.8, 'SR chuyển dịch vụ', 'Gói, câu lệnh giá mới', 'Hệ thống SR', 'A', 'sr-cdv'],
-      ['s4', 6, 2.7, 'SR khóa ứng dụng FPT Play', 'Khóa / mở FPT Play', 'Hệ thống SR', 'A', 'sr-fplock'],
-      ['s5', 6, 3.6, 'SR thanh lý / tạm ngưng', 'HĐ hết hiệu lực, không xuất HĐ', 'Hệ thống SR', 'A', 'sr-tltn'],
-      ['s6', 6, 4.5, 'SR khôi phục dịch vụ', 'HĐ về Bình thường', 'Hệ thống SR', 'A', 'sr-kpdv'],
-      ['s7', 6, 5.4, 'SR thủ tục thanh toán', 'Thu tiền, gia hạn, gạch nợ', 'Hệ thống SR', 'A', 'sr-pay'],
-      ['s8', 6, 6.3, 'SR hoàn tiền', 'Âm cọc, hoàn chuyển khoản / online', 'Hệ thống SR', 'A', 'sr-refund']
-    ],
-    edges: [
-      ['od', 'lo', {}], ['lo', 'nw', { l: 'Bán mới', c: 'done' }], ['lo', 'ad', { l: 'Bán thêm', c: 'done' }],
-      ['nw', 'hd', { mx: 'hd' }], ['ad', 'hd', { mx: 'hd' }],
-      ['hd', 'ac', { c: 'B' }], ['hd', 'inv', { c: 'inv' }], ['hd', 'pp', { c: 'gn' }], ['hd', 'sr', { c: 'A' }], ['hd', 'in', { c: 'done' }], ['sr', 's1', { c: 'A' }], ['sr', 's2', { c: 'A' }], ['sr', 's3', { c: 'A' }], ['sr', 's4', { c: 'A' }], ['sr', 's5', { c: 'A' }], ['sr', 's6', { c: 'A' }], ['sr', 's7', { c: 'A' }], ['sr', 's8', { c: 'A' }]
-    ]
-  },
-  deploy: {
-    desc: 'Tổng quan: Giao & lắp đặt gồm phiếu thi công, phiếu giao tại quầy, phiếu giao hàng NCC hoặc không phiếu, theo hình thức triển khai.\nMục đích: Đưa dịch vụ, thiết bị tới khách; hoàn tất phiếu là tín hiệu xuất hóa đơn thiết bị.\nLuồng chính: Thanh toán khi triển khai: gen phiếu ngay khi tạo đơn · Online: gen sau khi Đã TT → hoàn tất phiếu → hóa đơn thiết bị.',
-    nodes: [
-      ['od', 0, 1.5, 'Đơn hàng', 'Tạo đơn trên kênh bán', 'SPF', 'st', 'order'],
-      ['pt', 1, 1.5, 'PTTT?', '', '', 'd'],
-      ['g1', 2.6, 0.9, 'Gen ngay khi tạo đơn', 'Cùng khoản thu Chưa TT', 'SPF', 'A'],
-      ['g2', 2.6, 2.1, 'Gen sau khi Đã TT', 'Khoản thu Đã thanh toán', 'SPF', 'B'],
-      ['ht', 3.6, 1.5, 'Hình thức triển khai?', '', '', 'd'],
-      ['p1', 5.1, 0, 'Phiếu thi công', 'Triển khai · giao hàng · combo Internet–TH, Triple: chỉ có PTC', 'SPF', 'dep', 'ptc'],
-      ['p2', 5.1, 1, 'Phiếu giao tại quầy', 'Chỉ gen khi đơn Đã TT', 'Tool quầy', 'dep', 'counter'],
-      ['p3', 5.1, 2, 'Phiếu giao hàng NCC', 'Chỉ khi đơn có Smart TV · gen khi đơn Đã TT', 'M-Vendor', 'dep', 'vendor'],
-      ['p4', 5.1, 3, 'Không có phiếu', 'BBĐT auto ký', 'SPF', 'dep', 'nophieu'],
-      ['h1', 6.1, 0, 'Hoàn tất PTC', 'Kỹ thuật xử lý trên MobiX', 'SPF Web admin · MobiX', 'done'],
-      ['h2', 6.1, 1, 'Hoàn tất phiếu quầy', 'Có hoặc không shipper', 'Tool quầy', 'done'],
-      ['h3', 6.1, 2, 'Hoàn tất phiếu giao hàng NCC', 'Phiếu giao hàng + mã vận đơn', 'Fox ERP · M-Vendor', 'done', 'how:vendor-done'],
-      ['it', 7.1, 1, 'Hóa đơn thiết bị', 'Tín hiệu giao hàng hoàn tất', 'INVOICE', 'inv', 'invoice']
-    ],
-    edges: [
-      ['od', 'pt', {}], ['pt', 'g1', { l: 'TT khi TK', c: 'A' }], ['pt', 'g2', { l: 'Online', c: 'B' }],
-      ['g1', 'ht', { mx: 'ht' }], ['g2', 'ht', { mx: 'ht' }],
-      ['ht', 'p1', { l: 'TIN/PNC, FTI', c: 'dep' }], ['ht', 'p2', { l: 'Quầy, Sale', c: 'dep' }], ['ht', 'p3', { l: 'NCC · có Smart TV', c: 'dep' }], ['ht', 'p4', { l: 'Không', c: 'dep' }],
-      ['p1', 'h1', {}], ['p2', 'h2', {}], ['p3', 'h3', {}],
-      ['h1', 'it', { mx: 'it', dash: 1, c: 'inv' }], ['h2', 'it', { dash: 1, l: '⚡', c: 'inv' }], ['h3', 'it', { mx: 'it', dash: 1, c: 'inv' }]
-    ]
-  },
-  minutes: {
-    desc: 'Tổng quan: Biên bản điện tử (BBĐT) của đơn trên SPF, độc lập với phiếu thi công.\nMục đích: Khách xác nhận dịch vụ đã đăng ký; đơn có FPT Play ký xong mới kích hoạt.\nLuồng chính: Có đơn / hợp đồng → gen BBĐT (không chờ thanh toán) → auto ký hoặc ký tay (SPF Web admin, app HiFPT).',
-    nodes: [
-      ['od', 0, 1, 'Đơn hàng', 'Tạo đơn trên kênh bán', 'SPF', 'st', 'order'],
-      ['gn', 1, 1, 'Gen BBĐT', 'Khi có đơn · SOP mới: sau Tạo hợp đồng · SOP thêm: sau Gen BBĐT/PLHD', 'SPF', 'B'],
-      ['lo', 2, 1, 'Loại BBĐT?', '', '', 'd'],
-      ['au', 3.6, 0.4, 'Auto ký', '13 dịch vụ · đơn Vendor', 'SPF', 'done'],
-      ['ma', 3.6, 1.6, 'Ký trên SPF Web admin', 'Internet, Camera B2B, Camera Combo, Oncall, Ultra Fast, FPT Play', 'SPF Web admin', 'A'],
-      ['sg', 4.6, 1, 'BBĐT đã ký', 'Hoàn tất biên bản', 'SPF', 'done'],
-      ['fp', 5.6, 1, 'Kích hoạt FPT Play', 'Tài khoản FPT Play active sau khi ký', 'Inside', 'B', 'contract']
-    ],
-    edges: [
-      ['od', 'gn', {}], ['gn', 'lo', {}], ['lo', 'au', { l: 'Auto ký', c: 'done' }], ['lo', 'ma', { l: 'Không auto', c: 'A' }],
-      ['au', 'sg', { mx: 'sg' }], ['ma', 'sg', { mx: 'sg' }], ['sg', 'fp', { c: 'B' }]
-    ]
-  },
-  invoice: {
-    desc: 'Tổng quan: INVOICE + Billing System, hệ thống tự chạy.\nMục đích: Tự xuất hóa đơn: dịch vụ khi Đã thanh toán, thiết bị khi giao xong.\nLuồng chính: Nhận tín hiệu → kiểm tra đơn hợp lệ → worker theo đợt (gộp) hoặc realtime → Billing phát hành → sang gạch nợ, hậu kỳ.\nThay thế / điều chỉnh giảm: tạo đề nghị rồi duyệt đề nghị trên Fox ERP › Quản lý hóa đơn.',
-    nodes: [
-      ['kt', 0, 0, 'Khoản thu Đã TT', 'Tín hiệu đã thanh toán → DV', 'SPF', 'B', 'receipt'],
-      ['gh', 0, 2, 'Giao hàng hoàn tất', 'Tín hiệu của phiếu → TB', 'Tool theo phiếu', 'dep', 'deploy'],
-      ['dk', 1.3, 1, 'Đơn hợp lệ?', '', '', 'd'],
-      ['hd', 1.3, 3, 'Hợp đồng', 'Thông tin KH · còn hiệu lực', 'Inside', 'done', 'contract'],
-      ['ko', 2.9, 2.2, 'Không xuất', 'Đơn hủy, HĐ hết hiệu lực… · ghi log', 'INVOICE', 'na', 'cancel'],
-      ['lc', 2.9, 1, 'Trước giờ chốt?', '', '', 'd'],
-      ['wk', 4.5, 0.4, 'Worker theo đợt', '12:05 · 18:05 · FPL 2h/lần · gộp DV/TB', 'INVOICE', 'inv'],
-      ['rt', 4.5, 1.6, 'Realtime', 'Sau giờ chốt cuối · mỗi tín hiệu 1 HĐ', 'INVOICE', 'inv'],
-      ['ph', 5.5, 1, 'Phát hành', 'BillNumber, BillDate · chi nhánh HĐ', 'Billing', 'inv'],
-      ['cs', 5.5, 2.6, 'Thông tin DV, TB', 'Load từ SPF (dữ liệu QLCS)', 'SPF', 'st', 'policy'],
-      ['gn', 6.5, 1, 'Gạch nợ & hậu kỳ', 'Gạch nợ theo cọc · HĐĐT', 'INVOICE', 'gn', 'postproc'],
-      ['pb', 6.5, 2.2, 'Phân bổ doanh thu', 'Chia vào các tháng dùng dịch vụ', 'Master doanh thu', 'pb', 'revenue'],
-      ['tn', 3.2, 3.6, 'Tạo đề nghị', 'Thay thế · điều chỉnh giảm hóa đơn', 'Fox ERP · Quản lý hóa đơn', 'st'],
-      ['dn', 4.7, 3.6, 'Duyệt đề nghị', 'Hóa đơn & khoản thu › Duyệt đề nghị', 'Fox ERP · Quản lý hóa đơn', 'A']
-    ],
-    edges: [
-      ['kt', 'dk', { mx: 'dk', c: 'B' }], ['gh', 'dk', { mx: 'dk', c: 'dep' }], ['hd', 'dk', { f: 't', t: 'b', c: 'done' }],
-      ['dk', 'lc', { l: 'Hợp lệ', c: 'inv' }], ['dk', 'ko', { l: 'Không', c: 'na' }],
-      ['lc', 'wk', { l: 'Có', c: 'inv' }], ['lc', 'rt', { l: 'Không', c: 'inv' }],
-      ['wk', 'ph', { mx: 'ph' }], ['rt', 'ph', { mx: 'ph' }], ['cs', 'ph', { f: 't', t: 'b', c: 'st' }],
-      ['ph', 'gn', { l: 'Phát hành xong', c: 'gn' }], ['ph', 'pb', { f: 'b', t: 'l', c: 'pb' }],
-      ['tn', 'dn', { c: 'A' }], ['dn', 'pb', { f: 'r', t: 'b', l: 'Ghi âm', c: 'pb' }]
-    ]
-  },
-  postproc: {
-    desc: 'Tổng quan: INVOICE tự chạy sau khi hóa đơn phát hành.\nMục đích: Gạch nợ hóa đơn, rồi đẩy hóa đơn điện tử và tiền trả trước.\nLuồng chính: Có Paid hoặc cọc → gạch nợ → hóa đơn Đã gạch nợ → add tiền trả trước.',
-    nodes: [
-      ['pd', 0, 0.4, 'Đồng bộ Paid', 'Từ kênh thanh toán, luôn ghi nhận', 'INVOICE', 'B', 'receipt'],
-      ['ph', 0, 1.6, 'Phát hành hóa đơn', 'Billing', 'INVOICE', 'inv', 'invoice'],
-      ['dc', 1.3, 1, 'Điểm chạm gạch nợ', 'Paid xong · sau xuất HĐ · worker 30 phút', 'INVOICE', 'gn'],
-      ['lu', 2.5, 1, 'Paid hay Cọc?', '', '', 'd'],
-      ['pa', 3.8, 0.4, 'Gạch nợ bằng Paid', 'Đơn sàn: gạch tạm → gỡ tạm → gạch thật', 'INVOICE · đội EVC', 'gn', 'tmdt'],
-      ['co', 3.8, 1.6, 'Gạch nợ bằng Cọc', 'Đủ cọc mới trừ · không gạch tạm', 'INVOICE · đội EVC', 'gn'],
-      ['xg', 5, 1, 'Đã gạch nợ', 'Tổng Payment = tổng tiền HĐ', 'INVOICE', 'done'],
-      ['hd', 1.3, 2.8, 'Đẩy hóa đơn điện tử', 'Đẩy ngay phần vừa xuất, tách theo đơn · đủ thông tin mới đẩy', 'INVOICE · HĐĐT', 'gn'],
-      ['tt', 5, 2.4, 'Add tiền trả trước', 'Chỉ khi Đã gạch nợ · mỗi đơn 1 lần', 'INVOICE · hệ thống DV', 'gn'],
-      ['ct', 6.2, 2.4, 'Hợp đồng', 'Nhận tiền trả trước', 'Inside', 'done', 'contract']
-    ],
-    edges: [
-      ['pd', 'dc', { mx: 'dc', c: 'B' }], ['ph', 'dc', { mx: 'dc', dash: 1, c: 'inv' }], ['dc', 'lu', {}], ['lu', 'pa', { l: 'Paid', c: 'gn' }], ['lu', 'co', { l: 'Cọc', c: 'gn' }],
-      ['pa', 'xg', { mx: 'xg' }], ['co', 'xg', { mx: 'xg' }], ['ph', 'hd', { f: 'b', t: 'l', l: 'Phát hành xong', c: 'gn' }], ['xg', 'tt', { f: 'b', t: 't', l: 'Gạch nợ xong', c: 'gn' }], ['tt', 'ct', { c: 'done' }]
-    ]
-  },
-  revenue: {
-    desc: 'Tổng quan: Phân bổ doanh thu tự chạy, xem ở Inside › Quản lý kế toán › Master doanh thu.\nMục đích: Chia doanh thu của hóa đơn vào các tháng khách dùng dịch vụ.\nLuồng chính: Hóa đơn phát hành → có kỳ hạn thì chia như cũ · chưa có: đã active thì chia từ ngày active, chưa active thì treo → hóa đơn giảm thì trừ hoặc treo khoản giảm.',
-    nodes: [
-      ['inv', 0, 1, 'Xuất hóa đơn', 'Giao hàng / thanh toán hoàn tất', 'INVOICE', 'inv', 'invoice'],
-      ['dm', 1.2, 1, 'Trong danh mục?', '', '', 'd'],
-      ['ko', 1.2, 2.4, 'Không phân bổ', 'DV ngoài danh mục · HĐ FTI (CN 90)', 'Hệ thống', 'na'],
-      ['kh', 2.4, 1, 'Có kỳ hạn lúc xuất?', '', '', 'd'],
-      ['cu', 3.6, 0, 'Chia theo kỳ hạn', 'Như hiện nay · không treo', 'Hệ thống', 'pb'],
-      ['ac', 3.6, 1, 'Đã active?', '', '', 'd'],
-      ['tr', 4.8, 2.2, 'Treo', 'Danh sách chờ · báo cáo treo', 'Hệ thống', 'o'],
-      ['pd', 6, 1, 'Phân bổ dương', 'Từ ngày active · Đã phân bổ', 'Hệ thống', 'pb'],
-      ['dc', 4.8, 3.4, 'Điều chỉnh giảm', 'Hóa đơn ĐCG · tối đa 3 lần', 'Fox ERP · Quản lý hóa đơn', 'A', 'invoice'],
-      ['pa', 6, 3.4, 'Phân bổ âm', 'Gốc đã chia: trừ tháng xa nhất · gốc treo: treo', 'Hệ thống', 'pb'],
-      ['bc', 7.2, 1, 'Báo cáo', 'Báo cáo treo · Báo cáo DT phân bổ', 'Inside · Master doanh thu', 'st']
-    ],
-    edges: [
-      ['inv', 'dm', { c: 'inv' }], ['dm', 'ko', { l: 'Không', f: 'b', t: 't', c: 'na' }], ['dm', 'kh', { l: 'Có' }],
-      ['kh', 'cu', { l: 'Có', f: 't', t: 'l', c: 'pb' }], ['kh', 'ac', { l: 'Chưa' }],
-      ['ac', 'pd', { l: 'Rồi', c: 'pb' }], ['ac', 'tr', { l: 'Chưa', f: 'b', t: 'l' }], ['tr', 'pd', { l: 'Active', f: 'r', t: 'b', dash: 1, c: 'pb' }],
-      ['dc', 'pa', { c: 'A' }], ['pd', 'bc', { mx: 'bc' }], ['cu', 'bc', { f: 'r', t: 't' }], ['pa', 'bc', { f: 'r', t: 'b' }]
-    ]
-  },
-  ptc: {
-    desc: 'Tổng quan: Phiếu thi công TIN/PNC, FTI trên Inside new v5; nhân sự xử lý trên app MobiX.\nMục đích: Lắp đặt cho khách; phiếu tạo từ đơn hàng hoặc từ SR (chuyển dịch vụ, chuyển địa điểm, khôi phục).\nLuồng chính: Tạo PTC → phân công → PTC hiện trên app MobiX của nhân sự được phân công → thi công trên MobiX → hoàn tất khi đủ điều kiện → nghiệm thu vật tư → tín hiệu hoàn tất về INVOICE.',
-    nodes: [
-      ['ex', 2.2, 0, 'Đẩy đơn vào PTC hiện có', 'Không tạo PTC mới', 'Inside', 'dep'],
-      ['od', 0, 1.2, 'Đơn hàng', 'Theo flow bán hàng của kênh', 'SPF', 'st', 'order'],
-      ['bt', 1.1, 1.2, 'Bán thêm, HĐ có PTC?', '', '', 'd'],
-      ['sr', 0, 2.6, 'SR', 'Chuyển DV · chuyển địa điểm · khôi phục DV', 'Fox ERP · Inside', 'st', 'contract'],
-      ['rq', 2.2, 2, 'Request tạo PTC', '', 'Inside', 'o'],
-      ['dk', 3.3, 2, 'Đủ điều kiện?', '', '', 'd'],
-      ['tr', 3.3, 3.4, 'Tạo phiếu công trắng', '⚠ cần BA giải thích', 'Inside', 'na'],
-      ['pc', 4.4, 2, 'PTC triển khai', 'Phân công đối tác, nhân sự', 'Inside', 'dep'],
-      ['mb', 5.5, 2, 'PTC hiện trên MobiX', 'Ca tồn của nhân sự được phân công', 'MobiX', 'o', 'mobix#Hoàn tất PTC'],
-      ['tc', 6.6, 2, 'Nhân sự thi công', 'Check-in ≤ 50 m', 'MobiX', 'o', 'mobix#Hoàn tất PTC'],
-      ['dt', 7.7, 2, 'Đủ ĐK thi công?', '', '', 'd'],
-      ['nk', 7.7, 3.4, 'PTC NOT OK', 'Chuyển thi công lại / đề nghị hủy', 'Inside', 'A'],
-      ['ht', 8.8, 2, 'Hoàn tất PTC', 'Đủ ĐK: tiên quyết, HĐ, đơn, DV', 'SPF Web admin · MobiX', 'done'],
-      ['nt', 9.9, 2, 'Nghiệm thu vật tư', 'Thu hồi · hoàn ứng tự động trên Tool QLVT', 'Inside', 'o', 'mat-ptc'],
-      ['it', 11, 2, 'Hóa đơn thiết bị', 'Tín hiệu Đã xử lý hoàn tất', 'INVOICE', 'inv', 'invoice']
-    ],
-    edges: [
-      ['od', 'bt', {}], ['bt', 'ex', { l: 'Có', c: 'dep' }], ['bt', 'rq', { l: 'Không', mx: 'rq' }], ['sr', 'rq', { mx: 'rq' }],
-      ['ex', 'pc', { f: 'r', t: 't', dash: 1, l: 'PTC đang có', c: 'dep' }],
-      ['rq', 'dk', {}], ['dk', 'pc', { l: 'Đạt', c: 'dep' }], ['dk', 'tr', { l: 'Không', f: 'b', t: 't', c: 'na' }],
-      ['pc', 'mb', {}], ['mb', 'tc', {}], ['tc', 'dt', {}], ['dt', 'ht', { l: 'Đạt' }], ['dt', 'nk', { l: 'Không', f: 'b', t: 't', c: 'A' }],
-      ['ht', 'nt', {}], ['nt', 'it', { dash: 1, l: '⚡', c: 'inv' }]
-    ]
-  },
-  mobix: {
-    desc: 'Tổng quan: Hoàn tất phiếu thi công trên MobiX; trạng thái ticket đồng bộ với Inside new v5.\nMục đích: KTV nhận và xử lý phiếu thi công, thu tiền, dùng vật tư, hoàn tất PTC ngay tại nhà khách.\nLuồng chính: Phân công → PTC hiện ở Ca tồn trên MobiX của nhân sự được phân công → nhận ca → di chuyển → check-in, thu tiền, ký BBĐT, triển khai → qua gông → Đã xử lý hoàn tất → tín hiệu giao hàng về INVOICE.',
-    nodes: [
-      ['tk', 0, 1.3, 'Ticket triển khai', 'Đơn bán mới, bán thêm, SR', 'SPF · SR', 'st', 'ptc'],
-      ['pc', 1.1, 1.3, 'Phân công', 'Phân tuyến → nhân sự TIN/PNC', 'Inside new v5', 'dep'],
-      ['ct', 2.2, 1.3, 'PTC hiện ở Ca tồn', 'Trên MobiX của nhân sự được phân công', 'MobiX', 'o'],
-      ['nc', 3.3, 1.3, 'Nhận ca', 'Gọi khách chốt lịch · tích hẹn lại', 'MobiX', 'o'],
-      ['nt', 3.3, 0, 'Nhả tuyến', 'Chọn nguyên nhân · phiếu rời Ca tồn', 'MobiX', 'A'],
-      ['dc', 4.4, 1.3, 'Đang di chuyển', 'Xác nhận đi (tạm thời không bắt buộc)', 'MobiX', 'o'],
-      ['ci', 5.5, 1.3, 'Check-in · Đang xử lý', 'Thu tiền, ký BBĐT, triển khai', 'MobiX', 'o'],
-      ['tt', 5.5, 2.7, 'Thanh toán', 'Tiền mặt tạm · Ví FPT Pay · QR VNPay', 'MobiX', 'o', 'mobix#Thanh toán hóa đơn, khoản thu'],
-      ['vt', 4.4, 2.7, 'Vật tư', 'MAC bàn giao từ kho tạm KTV', 'MobiX', 'o', 'mobix#Vật tư'],
-      ['dk', 6.6, 1.3, 'Triển khai được?', '', '', 'd'],
-      ['cx', 6.6, 2.7, 'Chờ xác minh', 'Nguyên nhân trả về · xử lý trong 24 giờ', 'MobiX · Inside', 'A'],
-      ['gg', 7.7, 1.3, 'Qua gông hoàn tất', 'Check trùng HĐ · CCCD · ≤ 50 m · MAC · khoản thu · SR', 'MobiX', 'o'],
-      ['ht', 8.8, 1.3, 'Đã xử lý hoàn tất', 'Ảnh thi công · nghiệm thu dịch vụ', 'MobiX', 'done', 'ptc'],
-      ['iv', 9.9, 1.3, 'Hóa đơn thiết bị', 'Tín hiệu giao hàng', 'INVOICE', 'inv', 'invoice']
-    ],
-    edges: [
-      ['tk', 'pc', {}], ['pc', 'ct', {}], ['ct', 'nc', {}], ['nc', 'dc', {}], ['dc', 'ci', {}], ['ci', 'dk', {}],
-      ['nc', 'nt', { f: 't', t: 'b', dash: 1, l: 'Không làm được', c: 'A' }],
-      ['ci', 'tt', { f: 'b', t: 't', dash: 1 }], ['ci', 'vt', { f: 'b', t: 't', dash: 1 }],
-      ['dk', 'gg', { l: 'Có' }], ['dk', 'cx', { l: 'Không', f: 'b', t: 't', c: 'A' }],
-      ['gg', 'ht', {}], ['ht', 'iv', { dash: 1, l: '⚡', c: 'inv' }]
-    ]
-  },
-  counter: {
-    desc: 'Tổng quan: Phiếu giao dịch thiết bị tại quầy (đơn SPF: phiếu bán thiết bị), xử lý ở Quản lý chuỗi cung ứng.\nMục đích: Giao thiết bị cho khách tại quầy hoặc qua đơn vị vận chuyển.\nLuồng chính: Phiếu Chờ xác nhận → xác nhận, xuất vật tư → đóng hàng, tạo vận đơn → giao thành công → hoàn ứng, báo SPF hoàn tất.',
-    nodes: [
-      ['s1', 0, 0, 'Tạo đơn bán hàng', 'Sale · thanh toán thành công', 'SPF', 'st', 'order'],
-      ['s2', 1, 0, 'Tạo phiếu GDTB', 'System · loại Giao hàng', 'GDTB', 'dep'],
-      ['s3', 2, 0, 'Xử lý giao hàng', 'Thủ kho · thông tin giao hàng', 'GDTB', 'dep'],
-      ['s4', 3, 0, 'Xử lý hàng hóa', 'Thủ kho · khai báo tiền bồi thường', 'GDTB · QL vật tư quầy', 'done', 'mat-counter'],
-      ['s5', 4, 0, 'Xuất hàng', 'Thủ kho', 'SCM', 'o', 'scm'],
-      ['s6', 5, 0, 'Đóng hàng', 'Thủ kho', 'GDTB', 'dep'],
-      ['s7', 6, 0, 'Tạo vận đơn', 'System · tracking ĐVVC', 'Vendor', 'A'],
-      ['s8', 0, 1.6, 'Map trạng thái', 'System · trạng thái vận đơn', 'GDTB', 'dep'],
-      ['dk', 1, 1.6, 'Giao thành công?', '', '', 'd'],
-      ['s9', 2, 1.6, 'Hoàn ứng / nhập VT', 'System, thủ kho · vật tư', 'QL vật tư quầy', 'done', 'mat-counter'],
-      ['s10', 3, 1.6, 'Hoàn ứng / nhập VT', 'System · vật tư', 'SCM', 'o', 'scm'],
-      ['s12', 4, 1.6, 'Xuất hóa đơn', 'System · hóa đơn thiết bị', 'Bill', 'inv', 'invoice'],
-      ['s13', 5, 1.6, 'Tổng hợp chi phí', 'FAF', 'QLVT', 'gn'],
-      ['s14', 6, 1.6, 'Đối soát ĐVVC', 'System, FAF · collect data', 'Vendor', 'A'],
-      ['s11', 2, 3, 'Hủy đơn hàng', 'DVKH · hủy vận đơn', 'TL TSD', 'B', 'cancel']
-    ],
-    edges: [
-      ['s1', 's2', {}], ['s2', 's3', {}], ['s3', 's4', {}], ['s4', 's5', {}], ['s5', 's6', {}], ['s6', 's7', {}],
-      ['s7', 's8', { f: 'b', t: 't' }], ['s8', 'dk', {}],
-      ['dk', 's9', { l: 'Có' }], ['dk', 's11', { f: 'b', t: 'l', l: 'Hủy đơn', c: 'B' }],
-      ['s9', 's10', {}], ['s10', 's12', {}], ['s12', 's13', {}], ['s13', 's14', {}],
-      ['s11', 's10', { f: 'r', t: 'b', l: 'Nhập trả vật tư', dash: 1, c: 'B' }]
-    ]
-  },
-  vendor: {
-    desc: 'Tổng quan: Phiếu giao hàng NCC trên M-Vendor (Fox ERP).\nMục đích: Giao thiết bị lẻ Samsung / Sony / Casper (chỉ khi bán Smart TV).\nLuồng chính: Đơn đã thanh toán → BBĐT tự ký → Chưa giao hàng → Đang giao hàng (nhập hóa đơn NCU, HĐĐT) → Đã hoàn tất → hóa đơn thiết bị.',
-    nodes: [
-      ['od', 0, 1, 'Đơn đã thanh toán', 'Thiết bị lẻ NCC · đơn có Smart TV', 'SPF', 'st', 'order'],
-      ['po', 1.2, 1, 'Đơn đặt hàng NCU', 'PO · BBĐT tự động ký', 'Vendor', 'dep'],
-      ['cg', 2.4, 1, 'Chưa giao hàng', 'Phiếu giao hàng (PGH)', 'Fox ERP · Vendor', 'o'],
-      ['dg', 3.6, 1, 'Đang giao hàng', 'Nhập HĐ NCU + HĐ điện tử (bắt buộc)', 'Fox ERP · Vendor', 'A'],
-      ['ht', 4.8, 1, 'Đã hoàn tất', 'Cập nhật tình trạng', 'Fox ERP · Vendor', 'done'],
-      ['it', 6, 1, 'Hóa đơn thiết bị', 'Tín hiệu giao hàng hoàn tất', 'INVOICE', 'inv', 'invoice'],
-      ['hy', 3.2, 2.3, 'Đã hủy', 'Chỉ khi Chưa giao hàng', 'Fox ERP · Vendor', 'na', 'cancel']
-    ],
-    edges: [
-      ['od', 'po', { c: 'dep' }], ['po', 'cg', {}], ['cg', 'dg', {}], ['dg', 'ht', {}], ['ht', 'it', { dash: 1, l: '⚡', c: 'inv' }],
-      ['cg', 'hy', { f: 'b', t: 'l', l: 'Hủy', c: 'na' }]
-    ]
-  },
-  'mat-ptc': {
-    desc: 'Tổng quan: Tool Quản lý vật tư trên Fox ERP; nhân sự thao tác trên app MobiX.\nMục đích: Cấp vật tư cho TIN/PNC triển khai, bảo trì.\nLuồng chính: Khai báo, định mức → đề nghị tạm ứng → FMD xác nhận trên SCM → vật tư vào kho tạm của KTV → phiếu triển khai / bảo trì chọn MAC từ kho tạm → hoàn ứng (FAF xác nhận) → Dataload ORC ERP.',
-    nodes: [
-      ['kb', 0, 0, 'Khai báo, phân quyền', 'Vật tư · kho – đối tác · định mức · khóa chuyển vật tư', 'Inside · FTQ, FAF', 'st'],
-      ['cs', 0, 1.3, 'Quản lý chính sách', 'Bán thiết bị: lấy dữ liệu vật tư', 'Tool QLCS (BP)', 'st', 'policy'],
-      ['sp', 1.2, 1.3, 'SPF', 'QLCS trả dữ liệu thiết bị ra SPF', 'SPF Web admin', 'o', 'order'],
-      ['tu', 1.2, 0, 'Đề nghị tạm ứng', 'Đội trưởng, NVKT/KTV', 'MobiX · Inside', 'o', 'mobix#Vật tư'],
-      ['xn', 2.4, 0, 'Xác nhận tạm ứng', 'FMD tạo phiếu nhập hàng hóa, xác nhận tạm ứng', 'FTELSCM', 'o', 'scm'],
-      ['kt', 3.6, 0, 'Kho tạm của KTV', 'Vật tư đã xác nhận tạm ứng · MAC theo ngày nhận', 'MobiX', 'o', 'mobix#Vật tư'],
-      ['cv', 3.6, 1.3, 'Chuyển vật tư', 'Chỉ khi chuyển cho NV cùng chi nhánh', 'MobiX', 'o', 'mobix#Vật tư'],
-      ['tk', 4.8, 0, 'Triển khai / bảo trì', 'Phiếu chọn MAC từ kho tạm KTV', 'Inside/MobiX', 'dep', 'ptc'],
-      ['hu', 6, 0, 'Đề nghị hoàn ứng', 'Triển khai · bảo trì', 'MobiX · Inside', 'o', 'mobix#Vật tư'],
-      ['xh', 7.2, 0, 'Xác nhận hoàn ứng', 'Tổng hợp phiếu xuất · FAF', 'Inside', 'done'],
-      ['orc', 8.4, 0, 'Dataload ORC ERP', 'FAF xác nhận', 'ORC ERP', 'inv'],
-      ['dc', 7.2, 1.2, 'Hoàn ứng điều chỉnh', 'TP/PP kỹ thuật duyệt · BGĐ CN xác nhận sử dụng vật tư', 'Inside', 'A'],
-      ['nh', 6, 1.2, 'Nhập vật tư', 'FMD xác nhận', 'MobiX · Inside', 'o', 'mobix#Vật tư'],
-      ['bt', 6, 2.2, 'Bồi thường vật tư', 'FAF xác nhận', 'Inside', 'A'],
-      ['ds', 8.4, 1.2, 'Đối soát, báo cáo', 'Kho tạm ↔ FTELSCM', 'Inside · FTELSCM', 'o', 'scm']
-    ],
-    edges: [
-      ['kb', 'tu', {}], ['kb', 'cs', { f: 'b', t: 't', dash: 1, l: 'Bán thiết bị', c: 'st' }], ['cs', 'sp', { dash: 1, c: 'st' }], ['tu', 'xn', {}], ['xn', 'kt', { l: 'Lưu kho tạm' }], ['kt', 'tk', { c: 'dep' }], ['kt', 'cv', { f: 'b', t: 't', dash: 1, l: 'Tùy chọn' }], ['tk', 'hu', {}], ['hu', 'xh', {}], ['xh', 'orc', { c: 'inv' }],
-      ['xh', 'dc', { f: 'b', t: 't', c: 'A' }], ['tk', 'nh', { f: 'b', t: 'l', l: 'Trả lại' }], ['tk', 'bt', { f: 'b', t: 'l', l: 'Mất', c: 'A' }], ['orc', 'ds', { f: 'b', t: 't' }]
-    ]
-  },
-  'mat-counter': {
-    desc: 'Tổng quan: Tool Quản lý vật tư quầy trên Fox ERP (Inside – Vật tư quầy); xác nhận tạm ứng trên FTELSCM.\nMục đích: Cấp vật tư cho giao dịch thiết bị tại quầy.\nLuồng chính: Khai báo, phân quyền, định mức → giao dịch viên đề nghị tạm ứng → FMD tạo phiếu nhập, xác nhận tạm ứng trên SCM → vật tư về tool vật tư quầy → trưởng đơn vị bàn giao → phiếu giao dịch thiết bị load vật tư → hóa đơn, hoàn tất phiếu → hoàn ứng (FAF xác nhận) → ORC ERP, đối soát.',
-    nodes: [
-      ['kb', 0, 0, 'Khai báo, phân quyền', 'Vật tư · đối tác – kho (giao dịch viên, kế toán, thủ kho) · định mức', 'Inside · FTQ, FAF', 'st'],
-      ['tu', 1.2, 0, 'Đề nghị tạm ứng', 'Giao dịch viên · chọn đối tác, tổ, vật tư, số lượng', 'Vật tư quầy', 'o'],
-      ['xn', 2.4, 0, 'Xác nhận tạm ứng', 'FMD tạo phiếu nhập hàng hóa, xác nhận tạm ứng', 'FTELSCM', 'o', 'scm'],
-      ['kt', 3.6, 0, 'Vật tư về tool vật tư quầy', 'Tạm ứng xong · có MAC', 'Vật tư quầy', 'o'],
-      ['bg', 4.8, 0, 'Bàn giao vật tư', 'Trưởng đơn vị', 'Vật tư quầy', 'o'],
-      ['od', 6, 1.3, 'Đơn hàng', 'Saleclub, đại lý, kênh chuỗi, SPF', 'Kênh bán', 'st', 'order'],
-      ['gd', 6, 0, 'Giao dịch thiết bị', 'Phiếu load vật tư · bán, thuê có / không thu hồi, đổi bảo hành…', 'Tool quầy', 'dep', 'counter'],
-      ['hd', 7.2, 0, 'Hóa đơn, hoàn tất phiếu', 'Cập nhật thông tin hóa đơn', 'Inside – Hóa đơn', 'inv', 'invoice'],
-      ['hu', 8.4, 0, 'Hoàn ứng', 'Đề nghị hoàn ứng · FAF xác nhận, tổng hợp phiếu xuất', 'Vật tư quầy', 'done'],
-      ['orc', 9.6, 0, 'Xác nhận ORC ERP', 'FAF', 'ORC ERP', 'inv'],
-      ['nh', 8.4, 1.3, 'Hoàn ứng điều chỉnh · nhập · bồi thường', 'FMD / FAF xác nhận', 'Vật tư quầy', 'A'],
-      ['ds', 9.6, 1.3, 'Đối soát kho tạm, báo cáo', 'FAF, FMD', 'Vật tư quầy · FTELSCM', 'o', 'scm']
-    ],
-    edges: [
-      ['kb', 'tu', {}], ['tu', 'xn', {}], ['xn', 'kt', {}], ['kt', 'bg', {}], ['bg', 'gd', { c: 'dep' }], ['od', 'gd', { f: 't', t: 'b', c: 'st' }], ['gd', 'hd', { c: 'inv' }], ['hd', 'hu', {}], ['hu', 'orc', { c: 'inv' }],
-      ['hd', 'nh', { f: 'b', t: 'l', dash: 1, l: 'Khi cần', c: 'A' }], ['orc', 'ds', { f: 'b', t: 't' }]
-    ]
-  },
-  cancel: {
-    desc: 'Tổng quan: Inside › Quản lý hợp đồng › Hợp đồng NOT OK V3 › tab Trước sử dụng.\nMục đích: Hủy đơn hàng; xử lý khác nhau theo đơn đã hay chưa thanh toán.\nLuồng chính: Chưa thanh toán: hủy ngay PTC, khoản thu, đơn Đã hủy · Đã thanh toán: TPKD duyệt → ghi nhận hủy → PTC chưa hoàn tất thì hủy.',
-    nodes: [
-      ['od', 0, 1.2, 'Đơn hàng', 'Tạo đơn trên kênh bán', 'SPF', 'st', 'order'],
-      ['hy', 1.15, 1.2, 'Thao tác hủy đơn', 'HĐ NOT OK V3 › tab Trước sử dụng', 'Inside', 'A'],
-      ['tt', 2.3, 1.2, 'Đã thanh toán?', '', '', 'd'],
-      ['n1', 3.4, 0, 'Hủy phiếu thi công', 'Hệ thống tự hủy ngay', 'SPF', 'dep', 'ptc'],
-      ['n2', 4.6, 0, 'Hủy khoản thu', 'Hệ thống tự hủy', 'SPF', 'B', 'receipt'],
-      ['n3', 5.8, 0, 'Đơn Đã hủy', 'Cập nhật trạng thái đơn', 'SPF', 'A'],
-      ['iv', 5.8, 1.2, 'Không xuất hóa đơn', 'SPF gửi sự kiện hủy về INVOICE', 'INVOICE', 'inv', 'invoice'],
-      ['y1', 3.4, 2.4, 'TPKD duyệt', 'BGĐCN, CUSX chưa thấy', 'Inside', 'A'],
-      ['y2', 4.6, 2.4, 'Ghi nhận hủy', 'Đơn hàng ghi nhận hủy', 'SPF', 'A'],
-      ['pc', 5.8, 2.4, 'PTC đã hoàn tất?', '', '', 'd'],
-      ['y3', 4.6, 3.6, 'Hủy PTC', 'PTC chưa hoàn tất', 'SPF', 'dep', 'ptc'],
-      ['y4', 5.8, 3.6, 'Giữ PTC', 'Không chuyển trạng thái hủy', 'SPF', 'dep', 'ptc'],
-      ['rf', 3.4, 3.6, 'Đề nghị hoàn tiền', 'Đơn đã thanh toán', 'Inside', 'B', 'receipt']
-    ],
-    edges: [
-      ['od', 'hy', {}], ['hy', 'tt', {}], ['tt', 'n1', { l: 'Chưa TT', c: 'A' }], ['tt', 'y1', { l: 'Đã TT', c: 'B' }],
-      ['n1', 'n2', {}], ['n2', 'n3', {}], ['n3', 'iv', { f: 'b', t: 't', dash: 1, c: 'inv' }],
-      ['y1', 'y2', {}], ['y2', 'pc', {}], ['pc', 'y4', { f: 'b', t: 't', l: 'Rồi', c: 'dep' }], ['pc', 'y3', { f: 'b', t: 't', l: 'Chưa', c: 'dep' }],
-      ['y1', 'rf', { f: 'b', t: 't', c: 'B' }]
-    ]
-  },
-  receipt: {
-    desc: 'Tổng quan: Khoản thu của đơn trên SPF, số tiền = tiền đơn, sinh theo PTTT.\nMục đích: Thu tiền khách; thanh toán xong là tín hiệu xuất hóa đơn dịch vụ.\nLuồng chính: Tạo đơn → khoản thu Chưa / Đã thanh toán → khách trả → Đã TT, active dịch vụ, nhập cọc → tín hiệu hóa đơn dịch vụ → gạch nợ bằng cọc.',
-    nodes: [
-      ['st', 0, 2, 'Đơn hàng', 'Tạo đơn trên kênh bán', 'SPF', 'st', 'order'],
-      ['pt', 1, 2, 'PTTT?', '', '', 'd'],
-      ['a', 2.8, 1, 'Khoản thu Chưa TT', 'Tạo cùng đơn (SOP: sau khi tạo HĐ) · số tiền = tiền đơn', 'SPF', 'A'],
-      ['b', 2.8, 3, 'Khoản thu Đã TT', 'Khách trả trước rồi mới tạo đơn', 'SPF', 'B'],
-      ['no', 2.8, 4.3, 'Không có khoản thu', 'Shopee, TikTok: Order Transaction · VNTT: chỉ ghi nhận HĐ', 'SPF', 'na', 'tmdt'],
-      ['cn', 3.8, 0, 'Hủy khoản thu', 'Hủy đơn chưa TT · đã TT: đề nghị hoàn tiền', 'Inside · HĐ NOT OK V3', 'A', 'cancel'],
-      ['pay', 3.8, 1, 'Khách thanh toán', 'App HiFPT · FPT.vn/pay · SPF Web admin', 'HiFPT · FPT.vn · SPF', 'A', 'how:pay'],
-      ['pd', 4.8, 2, 'Khoản thu Đã TT', 'Hệ thống cập nhật trạng thái', 'SPF', 'B'],
-      ['ct', 6.8, 0, 'Active dịch vụ', 'Trong hợp đồng · FPT Play chờ ký BBĐT', 'Inside', 'done', 'contract'],
-      ['dp', 5.8, 2, 'Nhập cọc', 'Tiền khoản thu vào cọc', 'SPF', 'B'],
-      ['ph', 6.8, 1, 'Gen phiếu', 'Online SOP sau khi TT · quầy, Vendor chờ đơn TT', 'SPF', 'dep', 'deploy'],
-      ['inv', 6.8, 2, 'Xuất hóa đơn dịch vụ', 'Nhận tín hiệu Đã TT từ SPF', 'INVOICE', 'inv', 'invoice'],
-      ['fx', 6.8, 3, 'Đối soát khoản thu', 'Foxpay › Thanh toán online › Đối soát', 'Inside', 'o'],
-      ['gn', 7.8, 2, 'Gạch nợ theo cọc', 'Có cọc: gạch nợ, hóa đơn → Đã TT', 'INVOICE', 'gn', 'postproc'],
-      ['pp', 8.8, 2, 'Add tiền trả trước', 'Hóa đơn dịch vụ trả trước', 'INVOICE', 'gn', 'postproc']
-    ],
-    edges: [
-      ['st', 'pt', {}],
-      ['pt', 'a', { l: 'TT khi TK · Online SOP', c: 'A' }], ['pt', 'b', { l: 'Online DKOL, FPL', c: 'B' }], ['pt', 'no', { l: 'TMĐT, VNTT', c: 'na' }],
-      ['a', 'cn', { dash: 1, c: 'A' }], ['a', 'pay', { c: 'A' }],
-      ['pay', 'pd', { c: 'B' }], ['b', 'pd', { c: 'B' }],
-      ['pd', 'ct', { l: 'Active DV', c: 'done' }], ['pd', 'ph', { l: 'Gen phiếu', c: 'dep' }], ['pd', 'dp', { c: 'B' }], ['pd', 'fx', { l: 'Đối soát', c: 'o' }],
-      ['dp', 'inv', { dash: 1, l: '⚡', c: 'inv' }], ['inv', 'gn', { dash: 1, c: 'inv' }], ['gn', 'pp', { dash: 1, c: 'gn' }]
-    ]
-  }
-};
+/* Sơ đồ chi tiết của từng chủ thể (gồm SR, các tab MobiX): nguồn là nghiep-vu/<thư mục>/so-do-chi-tiet.html (khối flowData), scripts/embed-docs.py gom vào đây, không sửa tay */
+/* FLOWS:BEGIN */
+const SUBJECT_FLOW = {"order-entity": {"id": "order-entity", "folder": "01-DON-HANG", "title": "Đơn hàng", "aliases": ["order"], "note": "Sơ đồ chi tiết luồng nghiệp vụ Đơn hàng: 11 bước, bắt đầu từ Kênh bán, Chính sách bán hàng → kết thúc ở Biên bản điện tử, Hủy đơn hàng, Gạch nợ & hậu kỳ, Phân bổ doanh thu. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Đơn hàng trên SPF, tạo từ kênh bán, xem ở SPF Web admin.\nMục đích: Ghi nhận khách mua gì theo chính sách bán hàng; là gốc của hợp đồng, khoản thu, phiếu, BBĐT, hóa đơn.\nLuồng chính: Tạo đơn → hợp đồng → khoản thu, giao & lắp đặt, BBĐT (theo PTTT) → xuất hóa đơn → gạch nợ, hậu kỳ.", "nodes": [["ch", 0, 1.2, "Kênh bán", "11 kênh đang tạo được đơn", "Web SOP, HiFPT, sàn…", "st", "channel"], ["cs", 0, 2.8, "Chính sách bán hàng", "Giá, gói, PTTT, HT triển khai, DV/TB", "Tool BP", "st", "policy"], ["od", 1.3, 2, "Đơn hàng", "Xem tại SPF Web admin", "SPF", "o"], ["hd", 2.6, 0, "Hợp đồng", "Bán mới: HĐ mới · bán thêm: gắn HĐ", "Inside", "done", "contract"], ["kt", 2.6, 1, "Khoản thu", "Theo PTTT · TMĐT, VNTT: không có", "SPF", "B", "receipt"], ["ph", 2.6, 2, "Giao & lắp đặt", "Theo PTTT và hình thức triển khai", "Tool theo phiếu", "dep", "deploy"], ["bb", 2.6, 3, "Biên bản điện tử", "Auto ký / ký trên Web admin hoặc app HiFPT", "SPF", "done", "minutes"], ["hy", 2.6, 4, "Hủy đơn hàng", "HĐ NOT OK V3 › tab Trước sử dụng", "Inside", "A", "cancel"], ["inv", 3.9, 1.5, "Xuất hóa đơn", "Đã TT → DV · giao xong → TB", "INVOICE", "inv", "invoice"], ["gn", 4.9, 1.5, "Gạch nợ & hậu kỳ", "Gạch nợ theo cọc · tiền trả trước", "INVOICE", "gn", "postproc"], ["pb", 4.9, 2.7, "Phân bổ doanh thu", "Từ ngày active · chưa active treo", "Master doanh thu", "pb", "revenue"]], "edges": [["ch", "od", {"mx": "od"}], ["cs", "od", {"mx": "od", "dash": 1, "c": "st"}], ["od", "hd", {"c": "done"}], ["od", "kt", {"c": "B"}], ["od", "ph", {"c": "dep"}], ["od", "bb", {"c": "done"}], ["od", "hy", {"c": "A"}], ["hd", "inv", {"mx": "inv", "c": "done"}], ["kt", "inv", {"mx": "inv", "dash": 1, "c": "inv"}], ["ph", "inv", {"mx": "inv", "dash": 1, "c": "inv"}], ["inv", "gn", {"dash": 1, "c": "gn"}], ["inv", "pb", {"f": "b", "t": "l", "c": "pb"}]]}, "policy": {"id": "policy", "folder": "02-QUAN-LY-CHINH-SACH", "title": "Chính sách bán hàng", "note": "Sơ đồ chi tiết luồng nghiệp vụ Chính sách bán hàng: 10 bước, bắt đầu từ Phân quyền sử dụng, Tạo chính sách EVC, Quản lý vật tư → kết thúc ở Tra cứu chính sách, Báo cáo sử dụng. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Chính sách bán hàng khai báo trên Tool BP (QLCS).\nMục đích: Quyết định giá, gói, khu vực, PTTT, hình thức triển khai của đơn.\nLuồng chính: Tạo đề xuất → xem xét, phê duyệt → ra quyết định → ban hành → các tool bán hàng lấy giá từ đây.", "nodes": [["pq", 0, 1, "Phân quyền sử dụng", "Ai được tạo, tra cứu chính sách", "Tool QLCS", "st"], ["tc", 1, 1, "Tạo chính sách", "Only / combo 1 DV nhiều phí", "Tool QLCS · cần host", "st"], ["ev", 1, 0, "Tạo chính sách EVC", "Voucher, ưu đãi", "Tool QLCS", "A"], ["mv", 0, 2.2, "Quản lý vật tư", "Bán thiết bị: QLCS lấy dữ liệu vật tư", "Fox ERP", "o", "mat-ptc"], ["pd", 2, 1, "Phê duyệt, ban hành", "Nhiều cấp: xem xét → quyết định", "Tool QLCS", "A"], ["hl", 3, 1, "Chính sách hiệu lực", "Gia hạn · package view", "Tool QLCS", "done"], ["tr", 3, 2.2, "Tra cứu chính sách", "Theo quyền sử dụng", "Tool QLCS", "o"], ["hm", 4, 0, "Phân phối hạn mức", "Tổng → bán hàng → CS EVC", "Tool QLCS", "A"], ["ap", 4, 1, "Áp dụng giá cho tool bán hàng", "Giá, PTTT, HT triển khai, DV/TB", "SPF, kênh bán", "o", "order"], ["bc", 5, 1, "Báo cáo sử dụng", "Voucher / chính sách", "Tool QLCS", "o"]], "edges": [["pq", "tc", {}], ["tc", "pd", {}], ["pd", "hl", {}], ["hl", "ap", {}], ["ap", "bc", {}], ["ev", "pd", {"f": "r", "t": "t", "c": "A"}], ["mv", "tc", {"f": "r", "t": "b", "dash": 1, "l": "Bán thiết bị", "c": "o"}], ["hl", "tr", {"f": "b", "t": "t"}], ["hl", "hm", {"c": "A"}], ["hm", "ap", {"f": "b", "t": "t", "c": "A"}]]}, "contract": {"id": "contract", "folder": "03-HOP-DONG", "title": "Hợp đồng", "note": "Sơ đồ chi tiết luồng nghiệp vụ Hợp đồng: 18 bước, bắt đầu từ Đơn hàng → kết thúc ở Active dịch vụ, Xuất hóa đơn, Add tiền trả trước, Cập nhật HĐ: tool Inside, SR đổi thông tin KH, SR chuyển địa điểm, SR chuyển dịch vụ, SR khóa ứng dụng FPT Play, SR thanh lý / tạm ngưng, SR khôi phục dịch vụ, SR thủ tục thanh toán, SR hoàn tiền. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Hợp đồng trên Inside, sinh ra khi tạo đơn (bán mới: hợp đồng mới; bán thêm: gắn hợp đồng đang có).\nMục đích: Giữ thông tin khách, dịch vụ, trạng thái; là căn cứ xuất hóa đơn.\nLuồng chính: Khoản thu Đã TT → active dịch vụ → xuất hóa đơn theo thông tin hợp đồng → add tiền trả trước sau khi gạch nợ.", "nodes": [["od", 0, 1.5, "Đơn hàng", "Tạo đơn trên kênh bán", "SPF", "st", "order"], ["lo", 1, 1.5, "Loại đơn?", "", "", "d"], ["nw", 2.6, 0.9, "Tạo hợp đồng mới", "Bước Tạo hợp đồng", "Inside", "done"], ["ad", 2.6, 2.1, "Gắn HĐ đang hoạt động", "Đơn gắn vào hợp đồng có sẵn", "Inside", "done"], ["hd", 3.6, 1.5, "Hợp đồng", "Thông tin KH · dịch vụ · trạng thái", "Inside", "done"], ["ac", 4.8, 0, "Active dịch vụ", "Khi khoản thu Đã TT · FPT Play chờ ký BBĐT", "Inside", "B", "receipt"], ["inv", 4.8, 1, "Xuất hóa đơn", "Thông tin KH, chi nhánh · HĐ còn hiệu lực", "INVOICE", "inv", "invoice"], ["pp", 4.8, 2, "Add tiền trả trước", "Hậu kỳ, mỗi đơn 1 lần", "INVOICE", "gn", "postproc"], ["sr", 4.8, 3, "Cập nhật HĐ: tool SR", "Nhiều loại · luồng chung của SR", "Fox ERP · SR", "A", "contract-sr"], ["in", 4.8, 4.2, "Cập nhật HĐ: tool Inside", "Chỉ cập nhật thông tin khách hàng", "Inside", "done", "contract-customer"], ["s1", 6, 0, "SR đổi thông tin KH", "Thông tin khách hàng, chủ HĐ", "Hệ thống SR", "A", "sr-ttkh"], ["s2", 6, 0.9, "SR chuyển địa điểm", "Địa chỉ lắp đặt mới cùng tỉnh", "Hệ thống SR", "A", "sr-cdd"], ["s3", 6, 1.8, "SR chuyển dịch vụ", "Gói, câu lệnh giá mới", "Hệ thống SR", "A", "sr-cdv"], ["s4", 6, 2.7, "SR khóa ứng dụng FPT Play", "Khóa / mở FPT Play", "Hệ thống SR", "A", "sr-fplock"], ["s5", 6, 3.6, "SR thanh lý / tạm ngưng", "HĐ hết hiệu lực, không xuất HĐ", "Hệ thống SR", "A", "sr-tltn"], ["s6", 6, 4.5, "SR khôi phục dịch vụ", "HĐ về Bình thường", "Hệ thống SR", "A", "sr-kpdv"], ["s7", 6, 5.4, "SR thủ tục thanh toán", "Thu tiền, gia hạn, gạch nợ", "Hệ thống SR", "A", "sr-pay"], ["s8", 6, 6.3, "SR hoàn tiền", "Âm cọc, hoàn chuyển khoản / online", "Hệ thống SR", "A", "sr-refund"]], "edges": [["od", "lo", {}], ["lo", "nw", {"l": "Bán mới", "c": "done"}], ["lo", "ad", {"l": "Bán thêm", "c": "done"}], ["nw", "hd", {"mx": "hd"}], ["ad", "hd", {"mx": "hd"}], ["hd", "ac", {"c": "B"}], ["hd", "inv", {"c": "inv"}], ["hd", "pp", {"c": "gn"}], ["hd", "sr", {"c": "A"}], ["hd", "in", {"c": "done"}], ["sr", "s1", {"c": "A"}], ["sr", "s2", {"c": "A"}], ["sr", "s3", {"c": "A"}], ["sr", "s4", {"c": "A"}], ["sr", "s5", {"c": "A"}], ["sr", "s6", {"c": "A"}], ["sr", "s7", {"c": "A"}], ["sr", "s8", {"c": "A"}]]}, "receipt": {"id": "receipt", "folder": "04-KHOAN-THU", "title": "Khoản thu", "note": "Sơ đồ chi tiết luồng nghiệp vụ Khoản thu: 15 bước, bắt đầu từ Đơn hàng → kết thúc ở Hủy khoản thu, Active dịch vụ, Gen phiếu, Đối soát khoản thu, Add tiền trả trước. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Khoản thu của đơn trên SPF, số tiền = tiền đơn, sinh theo PTTT.\nMục đích: Thu tiền khách; thanh toán xong là tín hiệu xuất hóa đơn dịch vụ.\nLuồng chính: Tạo đơn → khoản thu Chưa / Đã thanh toán → khách trả → Đã TT, active dịch vụ, nhập cọc → tín hiệu hóa đơn dịch vụ → gạch nợ bằng cọc.", "nodes": [["st", 0, 2, "Đơn hàng", "Tạo đơn trên kênh bán", "SPF", "st", "order"], ["pt", 1, 2, "PTTT?", "", "", "d"], ["a", 2.8, 1, "Khoản thu Chưa TT", "Tạo cùng đơn (SOP: sau khi tạo HĐ) · số tiền = tiền đơn", "SPF", "A"], ["b", 2.8, 3, "Khoản thu Đã TT", "Khách trả trước rồi mới tạo đơn", "SPF", "B"], ["no", 2.8, 4.3, "Không có khoản thu", "Shopee, TikTok: Order Transaction · VNTT: chỉ ghi nhận HĐ", "SPF", "na", "tmdt"], ["cn", 3.8, 0, "Hủy khoản thu", "Hủy đơn chưa TT · đã TT: đề nghị hoàn tiền", "Inside · HĐ NOT OK V3", "A", "cancel"], ["pay", 3.8, 1, "Khách thanh toán", "App HiFPT · FPT.vn/pay · SPF Web admin", "HiFPT · FPT.vn · SPF", "A", "how:pay"], ["pd", 4.8, 2, "Khoản thu Đã TT", "Hệ thống cập nhật trạng thái", "SPF", "B"], ["ct", 6.8, 0, "Active dịch vụ", "Trong hợp đồng · FPT Play chờ ký BBĐT", "Inside", "done", "contract"], ["dp", 5.8, 2, "Nhập cọc", "Tiền khoản thu vào cọc", "SPF", "B"], ["ph", 6.8, 1, "Gen phiếu", "Online SOP sau khi TT · quầy, Vendor chờ đơn TT", "SPF", "dep", "deploy"], ["inv", 6.8, 2, "Xuất hóa đơn dịch vụ", "Nhận tín hiệu Đã TT từ SPF", "INVOICE", "inv", "invoice"], ["fx", 6.8, 3, "Đối soát khoản thu", "Foxpay › Thanh toán online › Đối soát", "Inside", "o"], ["gn", 7.8, 2, "Gạch nợ theo cọc", "Có cọc: gạch nợ, hóa đơn → Đã TT", "INVOICE", "gn", "postproc"], ["pp", 8.8, 2, "Add tiền trả trước", "Hóa đơn dịch vụ trả trước", "INVOICE", "gn", "postproc"]], "edges": [["st", "pt", {}], ["pt", "a", {"l": "TT khi TK · Online SOP", "c": "A"}], ["pt", "b", {"l": "Online DKOL, FPL", "c": "B"}], ["pt", "no", {"l": "TMĐT, VNTT", "c": "na"}], ["a", "cn", {"dash": 1, "c": "A"}], ["a", "pay", {"c": "A"}], ["pay", "pd", {"c": "B"}], ["b", "pd", {"c": "B"}], ["pd", "ct", {"l": "Active DV", "c": "done"}], ["pd", "ph", {"l": "Gen phiếu", "c": "dep"}], ["pd", "dp", {"c": "B"}], ["pd", "fx", {"l": "Đối soát", "c": "o"}], ["dp", "inv", {"dash": 1, "l": "⚡", "c": "inv"}], ["inv", "gn", {"dash": 1, "c": "inv"}], ["gn", "pp", {"dash": 1, "c": "gn"}]]}, "mobix": {"id": "mobix", "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "title": "App MobiX", "tab": "Hoàn tất PTC", "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX: 14 bước, bắt đầu từ Ticket triển khai → kết thúc ở Nhả tuyến, Thanh toán, Vật tư, Chờ xác minh, Hóa đơn thiết bị. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Hoàn tất phiếu thi công trên MobiX; trạng thái ticket đồng bộ với Inside new v5.\nMục đích: KTV nhận và xử lý phiếu thi công, thu tiền, dùng vật tư, hoàn tất PTC ngay tại nhà khách.\nLuồng chính: Phân công → PTC hiện ở Ca tồn trên MobiX của nhân sự được phân công → nhận ca → di chuyển → check-in, thu tiền, ký BBĐT, triển khai → qua gông → Đã xử lý hoàn tất → tín hiệu giao hàng về INVOICE.", "nodes": [["tk", 0, 1.3, "Ticket triển khai", "Đơn bán mới, bán thêm, SR", "SPF · SR", "st", "ptc"], ["pc", 1.1, 1.3, "Phân công", "Phân tuyến → nhân sự TIN/PNC", "Inside new v5", "dep"], ["ct", 2.2, 1.3, "PTC hiện ở Ca tồn", "Trên MobiX của nhân sự được phân công", "MobiX", "o"], ["nc", 3.3, 1.3, "Nhận ca", "Gọi khách chốt lịch · tích hẹn lại", "MobiX", "o"], ["nt", 3.3, 0, "Nhả tuyến", "Chọn nguyên nhân · phiếu rời Ca tồn", "MobiX", "A"], ["dc", 4.4, 1.3, "Đang di chuyển", "Xác nhận đi (tạm thời không bắt buộc)", "MobiX", "o"], ["ci", 5.5, 1.3, "Check-in · Đang xử lý", "Thu tiền, ký BBĐT, triển khai", "MobiX", "o"], ["tt", 5.5, 2.7, "Thanh toán", "Tiền mặt tạm · Ví FPT Pay · QR VNPay", "MobiX", "o", "mobix#Thanh toán hóa đơn, khoản thu"], ["vt", 4.4, 2.7, "Vật tư", "MAC bàn giao từ kho tạm KTV", "MobiX", "o", "mobix#Vật tư"], ["dk", 6.6, 1.3, "Triển khai được?", "", "", "d"], ["cx", 6.6, 2.7, "Chờ xác minh", "Nguyên nhân trả về · xử lý trong 24 giờ", "MobiX · Inside", "A"], ["gg", 7.7, 1.3, "Qua gông hoàn tất", "Check trùng HĐ · CCCD · ≤ 50 m · MAC · khoản thu · SR", "MobiX", "o"], ["ht", 8.8, 1.3, "Đã xử lý hoàn tất", "Ảnh thi công · nghiệm thu dịch vụ", "MobiX", "done", "ptc"], ["iv", 9.9, 1.3, "Hóa đơn thiết bị", "Tín hiệu giao hàng", "INVOICE", "inv", "invoice"]], "edges": [["tk", "pc", {}], ["pc", "ct", {}], ["ct", "nc", {}], ["nc", "dc", {}], ["dc", "ci", {}], ["ci", "dk", {}], ["nc", "nt", {"f": "t", "t": "b", "dash": 1, "l": "Không làm được", "c": "A"}], ["ci", "tt", {"f": "b", "t": "t", "dash": 1}], ["ci", "vt", {"f": "b", "t": "t", "dash": 1}], ["dk", "gg", {"l": "Có"}], ["dk", "cx", {"l": "Không", "f": "b", "t": "t", "c": "A"}], ["gg", "ht", {}], ["ht", "iv", {"dash": 1, "l": "⚡", "c": "inv"}]]}, "mobix-bt": {"id": "mobix-bt", "tab": "Hoàn tất bảo trì", "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Hoàn tất bảo trì: 9 bước, bắt đầu từ Ticket bảo trì → kết thúc ở Hoàn tất bảo trì, Chờ xác minh, Nhả tuyến. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Hoàn tất bảo trì trên MobiX (ticket bảo trì tạo theo quy trình SR hỗ trợ kỹ thuật).\nMục đích: KTV xử lý sự cố, đổi thiết bị cho khách đang dùng dịch vụ.\nLuồng chính: Ticket bảo trì → phân công → Ca tồn tab Bảo trì → nhận ca → check-in (trừ ca xử lý từ xa) → xử lý checklist → hoàn tất hoặc Chờ xác minh.", "nodes": [["tk", 0, 1.2, "Ticket bảo trì", "Theo quy trình SR hỗ trợ kỹ thuật", "Hệ thống SR", "st", "contract-sr"], ["pc", 1.2, 1.2, "Phân công", "Phân tuyến → nhân sự", "Inside new v5", "dep"], ["ct", 2.4, 1.2, "Ca tồn · tab Bảo trì", "Trên MobiX của nhân sự được phân công", "MobiX", "o"], ["nc", 3.6, 1.2, "Nhận ca · check-in", "Ca xử lý từ xa không cần check-in", "MobiX", "o"], ["xl", 4.8, 1.2, "Xử lý checklist bảo trì", "Đổi thiết bị: MAC thu hồi lấy từ thiết bị đã hoàn ứng", "MobiX", "o", "mat-ptc"], ["dk", 6, 1.2, "Xử lý được?", "", "", "d"], ["ht", 7.2, 1.2, "Hoàn tất bảo trì", "Đã xử lý hoàn tất", "MobiX · Inside", "done"], ["cx", 6, 2.6, "Chờ xác minh", "Đơn vị liên quan xử lý trong 24 giờ", "MobiX · Inside", "A"], ["nt", 3.6, 0, "Nhả tuyến", "Chọn nguyên nhân", "MobiX", "A"]], "edges": [["tk", "pc", {}], ["pc", "ct", {}], ["ct", "nc", {}], ["nc", "xl", {}], ["xl", "dk", {}], ["dk", "ht", {"l": "Có"}], ["dk", "cx", {"l": "Không", "f": "b", "t": "t", "c": "A"}], ["nc", "nt", {"f": "t", "t": "b", "dash": 1, "l": "Không làm được", "c": "A"}]], "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "title": "App MobiX"}, "mobix-sr": {"id": "mobix-sr", "tab": "Tạo SR", "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Tạo SR: 6 bước, bắt đầu từ Ca vụ triển khai / bảo trì → kết thúc ở Hoàn tất phiếu, Chưa hoàn tất được phiếu, Xem SR đã tạo. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Quản lý SR ngay trên MobiX (tạo SR, xem SR đã tạo), không phải chuyển sang SR mobile.\nMục đích: Gông việc tạo SR: ca có hướng xử lý cần SR phải tạo SR thành công mới hoàn tất được phiếu.\nLuồng chính: Ca vụ cần SR → tạo SR trên MobiX → SR tạo thành công → hoàn tất phiếu.", "nodes": [["cv", 0, 1, "Ca vụ triển khai / bảo trì", "Hướng xử lý cần tạo SR", "MobiX", "st"], ["tao", 1.2, 1, "Tạo SR", "Chức năng Quản lý SR", "MobiX", "o", "contract-sr"], ["dk", 2.4, 1, "Tạo SR thành công?", "", "", "d"], ["ht", 3.6, 1, "Hoàn tất phiếu", "PTC / bảo trì", "MobiX", "done"], ["ch", 2.4, 2.4, "Chưa hoàn tất được phiếu", "Tạo lại SR", "MobiX", "A"], ["xem", 1.2, 2.4, "Xem SR đã tạo", "Theo dõi trạng thái SR", "MobiX", "o"]], "edges": [["cv", "tao", {}], ["tao", "dk", {}], ["dk", "ht", {"l": "Có"}], ["dk", "ch", {"l": "Không", "f": "b", "t": "t", "c": "A"}], ["tao", "xem", {"f": "b", "t": "t", "dash": 1}]], "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "title": "App MobiX"}, "mobix-tt": {"id": "mobix-tt", "tab": "Thanh toán hóa đơn, khoản thu", "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Thanh toán hóa đơn, khoản thu: 16 bước, bắt đầu từ Hợp đồng có hóa đơn, khoản thu → kết thúc ở Chặn thanh toán, Gạch nợ bổ sung, Gạch nợ hóa đơn, Gạch nợ theo cọc. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Thanh toán hóa đơn, khoản thu của hợp đồng trên MobiX (SDK thanh toán dùng chung cho Sale, TIN/PNC, thu cước).\nMục đích: KTV thu tiền tại nhà khách; tài khoản TIN/PNC bắt buộc thanh toán khoản thu của PTC.\nLuồng chính: Chọn hóa đơn / khoản thu → kiểm tra điều kiện → chọn hình thức → thanh toán thành công → hóa đơn: gạch nợ hóa đơn · khoản thu: Đã thanh toán, tiền vào cọc → xuất hóa đơn → gạch nợ theo cọc.\nTiền mặt tạm: gạch nợ tạm, đẩy thông tin lên Inside › Quản lý thu cước › Gạch nợ bổ sung → KTV nộp tiền → gạch nợ bổ sung.", "nodes": [["hd", 0, 1.2, "Hợp đồng có hóa đơn, khoản thu", "Chưa thanh toán", "Billing", "st"], ["ch", 1.2, 1.2, "Chọn hóa đơn, khoản thu", "Xa nhất trước · tối đa 6 · khoản thu PTC tự chọn, bắt buộc", "MobiX", "o"], ["kt", 2.4, 1.2, "Đủ điều kiện?", "", "", "d"], ["cn", 2.4, 3.8, "Chặn thanh toán", "Chưa ký HĐĐT / PLHĐ / BBĐT · tồn tạm · vượt hạn mức", "MobiX", "A"], ["tm", 3.6, 0, "Tiền mặt tạm", "Trừ hạn mức · gạch nợ tạm qua Billing Hub", "MobiX", "o"], ["vi", 3.6, 1.2, "Ví FPT Pay", "Ví nhân viên đã liên kết", "MobiX · Foxpay", "o"], ["qr", 3.6, 2.4, "QR VNPay", "Khách quét mã QR", "MobiX · VNPay", "o"], ["qt", 4.8, 0, "Quản lý thu cước / Gạch nợ bổ sung", "Nhận thông tin gạch nợ tạm · Chưa nộp tiền", "Inside · Quản lý thu cước", "o"], ["np", 6, 0, "Nộp tiền về công ty", "Trước 10 giờ ngày làm việc kế tiếp; quá hạn khóa thu tiền", "KTV", "A"], ["bs", 7.2, 0, "Gạch nợ bổ sung", "DVKH HO · Đã nộp tiền", "Inside · Quản lý thu cước", "gn"], ["ok", 4.8, 1.2, "Thanh toán thành công", "Gửi xác nhận qua HiFPT / Zalo / SMS", "MobiX", "done"], ["lo", 6, 1.2, "Hóa đơn hay khoản thu?", "", "", "d"], ["gn", 7.2, 1.2, "Gạch nợ hóa đơn", "Qua Billing Hub", "Billing Hub", "gn", "postproc"], ["dt", 7.2, 2.4, "Khoản thu Đã thanh toán", "Tiền vào cọc của hợp đồng", "Inside", "done", "receipt"], ["xh", 8.4, 2.4, "Xuất hóa đơn", "Dịch vụ: khi khoản thu Đã thanh toán", "INVOICE", "inv", "invoice"], ["gc", 9.6, 2.4, "Gạch nợ theo cọc", "Hóa đơn → Đã thanh toán", "INVOICE", "gn", "postproc"]], "edges": [["hd", "ch", {}], ["ch", "kt", {}], ["kt", "cn", {"l": "Không", "f": "b", "t": "t", "c": "A"}], ["kt", "tm", {"l": "Đạt"}], ["kt", "vi", {}], ["kt", "qr", {}], ["tm", "ok", {}], ["vi", "ok", {}], ["qr", "ok", {}], ["tm", "qt", {"dash": 1, "l": "Gạch nợ tạm", "c": "A"}], ["qt", "np", {"c": "A"}], ["np", "bs", {"c": "gn"}], ["ok", "lo", {}], ["lo", "gn", {"l": "Hóa đơn", "c": "gn"}], ["lo", "dt", {"l": "Khoản thu", "f": "b", "t": "l"}], ["dt", "xh", {"c": "inv"}], ["xh", "gc", {"c": "gn"}]], "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "title": "App MobiX"}, "mobix-vt": {"id": "mobix-vt", "tab": "Vật tư", "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Vật tư: 8 bước, bắt đầu từ Đề nghị tạm ứng → kết thúc ở Hoàn ứng tự động, Chuyển / nhận vật tư, Nhập trả về kho. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Vật tư của KTV trên MobiX, nối với Tool Quản lý vật tư (Fox ERP) và kho FTELSCM.\nMục đích: KTV có vật tư trong kho tạm để bàn giao cho khách khi triển khai, bảo trì.\nLuồng chính: Đề nghị tạm ứng → FMD xác nhận → kho tạm KTV → dùng trên PTC / bảo trì → hoàn ứng tự động khi hoàn tất.", "nodes": [["tu", 0, 1.2, "Đề nghị tạm ứng", "Kho chi nhánh đang trực thuộc · theo quota", "MobiX", "st", "mat-ptc"], ["xn", 1.2, 1.2, "Xác nhận tạm ứng", "FMD (thủ kho)", "FTELSCM", "o", "scm"], ["kt", 2.4, 1.2, "Kho tạm KTV", "Quản lý MAC theo ngày nhận", "MobiX", "o"], ["dg", 3.6, 1.2, "Dùng trên PTC / bảo trì", "MAC bàn giao chọn từ kho tạm", "MobiX", "o", "ptc"], ["hu", 4.8, 1.2, "Hoàn ứng tự động", "Khi hoàn tất phiếu", "Fox ERP", "done", "mat-ptc"], ["cv", 2.4, 0, "Chuyển / nhận vật tư", "Nhân sự cùng chi nhánh", "MobiX", "o"], ["tr", 1.2, 2.6, "Nhập trả về kho", "Không dùng hoặc kiểm kê cuối tháng", "MobiX", "o"], ["cb", 2.4, 2.6, "Giữ MAC quá lâu", "Quá 15 ngày cảnh báo · từ 30 ngày khóa, chỉ nhập trả", "MobiX", "A"]], "edges": [["tu", "xn", {}], ["xn", "kt", {}], ["kt", "dg", {}], ["dg", "hu", {}], ["kt", "cv", {"f": "t", "t": "b", "dash": 1}], ["kt", "cb", {"f": "b", "t": "t", "dash": 1, "c": "A"}], ["cb", "tr", {"f": "l", "t": "r", "dash": 1}]], "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "title": "App MobiX"}, "mobix-th": {"id": "mobix-th", "tab": "Thu hồi", "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · Thu hồi: 10 bước, bắt đầu từ Phiếu thu hồi từ Inside, Phiếu triển khai / bảo trì có vật tư thu hồi, Tra cứu thiết bị → kết thúc ở Thu hồi không thành công, Đã thu hồi – đã nhập kho. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Thu hồi thiết bị trên MobiX (Ca tồn › loại ca vụ Thu hồi), nối với kho để nhập trả thiết bị thu hồi.\nMục đích: KTV thu hồi thiết bị của khách khi bùng cước, thanh lý hợp đồng, hoặc khi phiếu triển khai / bảo trì có khai báo vật tư thu hồi.\nLuồng chính: Phiếu thu hồi → tab Cần thu hồi → cập nhật tình trạng từng thiết bị → Đã thu hồi – chưa nhập kho → kho xác nhận nhập trả → Đã thu hồi – đã nhập kho.", "nodes": [["s1", 0, 1.6, "Phiếu thu hồi từ Inside", "Bùng cước · thanh lý HĐ tại nhà / tại quầy", "Inside", "st"], ["ch", 1.3, 1.6, "Tab Cần thu hồi", "Ca tồn › Thu hồi", "MobiX", "o"], ["cn", 2.6, 1.6, "Cập nhật phiếu thu hồi", "Tình trạng thu hồi từng thiết bị", "MobiX", "o"], ["dk", 3.9, 1.6, "Thu hồi được?", "", "", "d"], ["kt", 3.9, 0, "Thu hồi không thành công", "Chọn nguyên nhân (vd không liên hệ được khách)", "MobiX", "A"], ["dt", 5.2, 1.6, "Đã thu hồi – chưa nhập kho", "Tab Đã thu hồi & chưa nhập kho", "MobiX", "o"], ["nk", 6.5, 1.6, "Nhập trả về kho", "Kho xác nhận nhập vật tư thu hồi", "Fox ERP · FTELSCM", "o", "mat-ptc"], ["ok", 7.8, 1.6, "Đã thu hồi – đã nhập kho", "Phiếu thu hồi hoàn tất", "MobiX · Inside", "done"], ["s2", 5.2, 3, "Phiếu triển khai / bảo trì có vật tư thu hồi", "Hoàn tất phiếu ⇒ tự tạo phiếu thu hồi", "MobiX", "st", "ptc"], ["tc", 2.6, 3, "Tra cứu thiết bị", "Nhập MAC / số HĐ hoặc quét QR → Thu hồi, nhập kho", "MobiX", "o"]], "edges": [["s1", "ch", {}], ["ch", "cn", {}], ["cn", "dk", {}], ["dk", "dt", {"l": "Có"}], ["dk", "kt", {"l": "Không", "f": "t", "t": "b", "c": "A"}], ["dt", "nk", {}], ["nk", "ok", {}], ["s2", "dt", {"f": "t", "t": "b", "l": "Tự tạo"}], ["tc", "cn", {"f": "t", "t": "b", "dash": 1}]], "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "title": "App MobiX"}, "mobix-ccdc": {"id": "mobix-ccdc", "tab": "CCDC", "note": "Sơ đồ chi tiết luồng nghiệp vụ App MobiX · CCDC: 8 bước, bắt đầu từ Danh sách CCDC → kết thúc ở Hoàn thành, Từ chối, Thông báo về app. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Công cụ dụng cụ (CCDC) của nhân viên kỹ thuật trên app (tài liệu gốc ghi My PT); dữ liệu CCDC lấy từ SCM.\nMục đích: Nhân viên tự xem CCDC được cấp, hạn dùng, và gửi yêu cầu cấp mới / cấp đổi qua tool chính thống thay cho chat, mail.\nLuồng chính: Xem danh sách CCDC → tạo yêu cầu cấp mới / cấp đổi → Mới → đội trưởng xử lý trên HO My PT → Hoàn thành hoặc Từ chối → thông báo về app.", "nodes": [["ds", 0, 1.2, "Danh sách CCDC", "Tổng · sắp hết hạn · hết hạn", "MobiX · SCM", "st", "scm"], ["tao", 1.3, 1.2, "Tạo yêu cầu hỗ trợ", "Cấp mới (chưa có) · cấp đổi (CCDC đang có)", "MobiX", "o"], ["moi", 2.6, 1.2, "Mới", "Chờ tiếp nhận", "MobiX", "o"], ["dx", 3.9, 1.2, "Đang xử lý", "Đội trưởng cập nhật", "HO My PT", "o"], ["dk", 5.2, 1.2, "Đồng ý cấp?", "", "", "d"], ["ht", 6.5, 1.2, "Hoàn thành", "Nhân viên được cấp CCDC", "HO My PT", "done"], ["tc", 5.2, 2.6, "Từ chối", "", "HO My PT", "A"], ["tb", 3.9, 2.6, "Thông báo về app", "Mỗi lần đổi trạng thái", "MobiX", "o"]], "edges": [["ds", "tao", {}], ["tao", "moi", {}], ["moi", "dx", {}], ["dx", "dk", {}], ["dk", "ht", {"l": "Có"}], ["dk", "tc", {"l": "Không", "f": "b", "t": "t", "c": "A"}], ["dx", "tb", {"f": "b", "t": "t", "dash": 1}]], "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "title": "App MobiX"}, "ptc": {"id": "ptc", "folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "title": "Phiếu thi công (PTC)", "note": "Sơ đồ chi tiết luồng nghiệp vụ Phiếu thi công (PTC): 15 bước, bắt đầu từ Đơn hàng, SR → kết thúc ở PTC NOT OK, Hóa đơn thiết bị. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Phiếu thi công TIN/PNC, FTI trên Inside new v5; nhân sự xử lý trên app MobiX.\nMục đích: Lắp đặt cho khách; phiếu tạo từ đơn hàng hoặc từ SR (chuyển dịch vụ, chuyển địa điểm, khôi phục).\nLuồng chính: Tạo PTC → phân công → PTC hiện trên app MobiX của nhân sự được phân công → thi công trên MobiX → hoàn tất khi đủ điều kiện → nghiệm thu vật tư → tín hiệu hoàn tất về INVOICE.", "nodes": [["ex", 2.2, 0, "Đẩy đơn vào PTC hiện có", "Không tạo PTC mới", "Inside", "dep"], ["od", 0, 1.2, "Đơn hàng", "Theo flow bán hàng của kênh", "SPF", "st", "order"], ["bt", 1.1, 1.2, "Bán thêm, HĐ có PTC?", "", "", "d"], ["sr", 0, 2.6, "SR", "Chuyển DV · chuyển địa điểm · khôi phục DV", "Fox ERP · Inside", "st", "contract"], ["rq", 2.2, 2, "Request tạo PTC", "", "Inside", "o"], ["dk", 3.3, 2, "Đủ điều kiện?", "", "", "d"], ["tr", 3.3, 3.4, "Tạo phiếu công trắng", "⚠ cần BA giải thích", "Inside", "na"], ["pc", 4.4, 2, "PTC triển khai", "Phân công đối tác, nhân sự", "Inside", "dep"], ["mb", 5.5, 2, "PTC hiện trên MobiX", "Ca tồn của nhân sự được phân công", "MobiX", "o", "mobix#Hoàn tất PTC"], ["tc", 6.6, 2, "Nhân sự thi công", "Check-in ≤ 50 m", "MobiX", "o", "mobix#Hoàn tất PTC"], ["dt", 7.7, 2, "Đủ ĐK thi công?", "", "", "d"], ["nk", 7.7, 3.4, "PTC NOT OK", "Chuyển thi công lại / đề nghị hủy", "Inside", "A"], ["ht", 8.8, 2, "Hoàn tất PTC", "Đủ ĐK: tiên quyết, HĐ, đơn, DV", "SPF Web admin · MobiX", "done"], ["nt", 9.9, 2, "Nghiệm thu vật tư", "Thu hồi · hoàn ứng tự động trên Tool QLVT", "Inside", "o", "mat-ptc"], ["it", 11, 2, "Hóa đơn thiết bị", "Tín hiệu Đã xử lý hoàn tất", "INVOICE", "inv", "invoice"]], "edges": [["od", "bt", {}], ["bt", "ex", {"l": "Có", "c": "dep"}], ["bt", "rq", {"l": "Không", "mx": "rq"}], ["sr", "rq", {"mx": "rq"}], ["ex", "pc", {"f": "r", "t": "t", "dash": 1, "l": "PTC đang có", "c": "dep"}], ["rq", "dk", {}], ["dk", "pc", {"l": "Đạt", "c": "dep"}], ["dk", "tr", {"l": "Không", "f": "b", "t": "t", "c": "na"}], ["pc", "mb", {}], ["mb", "tc", {}], ["tc", "dt", {}], ["dt", "ht", {"l": "Đạt"}], ["dt", "nk", {"l": "Không", "f": "b", "t": "t", "c": "A"}], ["ht", "nt", {}], ["nt", "it", {"dash": 1, "l": "⚡", "c": "inv"}]]}, "counter": {"id": "counter", "folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "title": "Phiếu giao dịch thiết bị tại quầy", "note": "Sơ đồ chi tiết luồng nghiệp vụ Phiếu giao dịch thiết bị tại quầy: 15 bước, bắt đầu từ Tạo đơn bán hàng → kết thúc ở Đối soát ĐVVC. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Phiếu giao dịch thiết bị tại quầy (đơn SPF: phiếu bán thiết bị), xử lý ở Quản lý chuỗi cung ứng.\nMục đích: Giao thiết bị cho khách tại quầy hoặc qua đơn vị vận chuyển.\nLuồng chính: Phiếu Chờ xác nhận → xác nhận, xuất vật tư → đóng hàng, tạo vận đơn → giao thành công → hoàn ứng, báo SPF hoàn tất.", "nodes": [["s1", 0, 0, "Tạo đơn bán hàng", "Sale · thanh toán thành công", "SPF", "st", "order"], ["s2", 1, 0, "Tạo phiếu GDTB", "System · loại Giao hàng", "GDTB", "dep"], ["s3", 2, 0, "Xử lý giao hàng", "Thủ kho · thông tin giao hàng", "GDTB", "dep"], ["s4", 3, 0, "Xử lý hàng hóa", "Thủ kho · khai báo tiền bồi thường", "GDTB · QL vật tư quầy", "done", "mat-counter"], ["s5", 4, 0, "Xuất hàng", "Thủ kho", "SCM", "o", "scm"], ["s6", 5, 0, "Đóng hàng", "Thủ kho", "GDTB", "dep"], ["s7", 6, 0, "Tạo vận đơn", "System · tracking ĐVVC", "Vendor", "A"], ["s8", 0, 1.6, "Map trạng thái", "System · trạng thái vận đơn", "GDTB", "dep"], ["dk", 1, 1.6, "Giao thành công?", "", "", "d"], ["s9", 2, 1.6, "Hoàn ứng / nhập VT", "System, thủ kho · vật tư", "QL vật tư quầy", "done", "mat-counter"], ["s10", 3, 1.6, "Hoàn ứng / nhập VT", "System · vật tư", "SCM", "o", "scm"], ["s12", 4, 1.6, "Xuất hóa đơn", "System · hóa đơn thiết bị", "Bill", "inv", "invoice"], ["s13", 5, 1.6, "Tổng hợp chi phí", "FAF", "QLVT", "gn"], ["s14", 6, 1.6, "Đối soát ĐVVC", "System, FAF · collect data", "Vendor", "A"], ["s11", 2, 3, "Hủy đơn hàng", "DVKH · hủy vận đơn", "TL TSD", "B", "cancel"]], "edges": [["s1", "s2", {}], ["s2", "s3", {}], ["s3", "s4", {}], ["s4", "s5", {}], ["s5", "s6", {}], ["s6", "s7", {}], ["s7", "s8", {"f": "b", "t": "t"}], ["s8", "dk", {}], ["dk", "s9", {"l": "Có"}], ["dk", "s11", {"f": "b", "t": "l", "l": "Hủy đơn", "c": "B"}], ["s9", "s10", {}], ["s10", "s12", {}], ["s12", "s13", {}], ["s13", "s14", {}], ["s11", "s10", {"f": "r", "t": "b", "l": "Nhập trả vật tư", "dash": 1, "c": "B"}]]}, "vendor": {"id": "vendor", "folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "title": "Phiếu giao hàng NCC", "note": "Sơ đồ chi tiết luồng nghiệp vụ Phiếu giao hàng NCC: 7 bước, bắt đầu từ Đơn đã thanh toán → kết thúc ở Hóa đơn thiết bị. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Phiếu giao hàng NCC trên M-Vendor (Fox ERP).\nMục đích: Giao thiết bị lẻ Samsung / Sony / Casper (chỉ khi bán Smart TV).\nLuồng chính: Đơn đã thanh toán → BBĐT tự ký → Chưa giao hàng → Đang giao hàng (nhập hóa đơn NCU, HĐĐT) → Đã hoàn tất → hóa đơn thiết bị.", "nodes": [["od", 0, 1, "Đơn đã thanh toán", "Thiết bị lẻ NCC · đơn có Smart TV", "SPF", "st", "order"], ["po", 1.2, 1, "Đơn đặt hàng NCU", "PO · BBĐT tự động ký", "Vendor", "dep"], ["cg", 2.4, 1, "Chưa giao hàng", "Phiếu giao hàng (PGH)", "Fox ERP · Vendor", "o"], ["dg", 3.6, 1, "Đang giao hàng", "Nhập HĐ NCU + HĐ điện tử (bắt buộc)", "Fox ERP · Vendor", "A"], ["ht", 4.8, 1, "Đã hoàn tất", "Cập nhật tình trạng", "Fox ERP · Vendor", "done"], ["it", 6, 1, "Hóa đơn thiết bị", "Tín hiệu giao hàng hoàn tất", "INVOICE", "inv", "invoice"], ["hy", 3.2, 2.3, "Đã hủy", "Chỉ khi Chưa giao hàng", "Fox ERP · Vendor", "na", "cancel"]], "edges": [["od", "po", {"c": "dep"}], ["po", "cg", {}], ["cg", "dg", {}], ["dg", "ht", {}], ["ht", "it", {"dash": 1, "l": "⚡", "c": "inv"}], ["cg", "hy", {"f": "b", "t": "l", "l": "Hủy", "c": "na"}]]}, "deploy": {"id": "deploy", "folder": "05-GIAO-LAP-DAT", "title": "Giao & lắp đặt", "note": "Sơ đồ chi tiết luồng nghiệp vụ Giao & lắp đặt: 13 bước, bắt đầu từ Đơn hàng → kết thúc ở Không có phiếu, Hóa đơn thiết bị. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Giao & lắp đặt gồm phiếu thi công, phiếu giao tại quầy, phiếu giao hàng NCC hoặc không phiếu, theo hình thức triển khai.\nMục đích: Đưa dịch vụ, thiết bị tới khách; hoàn tất phiếu là tín hiệu xuất hóa đơn thiết bị.\nLuồng chính: Thanh toán khi triển khai: gen phiếu ngay khi tạo đơn · Online: gen sau khi Đã TT → hoàn tất phiếu → hóa đơn thiết bị.", "nodes": [["od", 0, 1.5, "Đơn hàng", "Tạo đơn trên kênh bán", "SPF", "st", "order"], ["pt", 1, 1.5, "PTTT?", "", "", "d"], ["g1", 2.6, 0.9, "Gen ngay khi tạo đơn", "Cùng khoản thu Chưa TT", "SPF", "A"], ["g2", 2.6, 2.1, "Gen sau khi Đã TT", "Khoản thu Đã thanh toán", "SPF", "B"], ["ht", 3.6, 1.5, "Hình thức triển khai?", "", "", "d"], ["p1", 5.1, 0, "Phiếu thi công", "Triển khai · giao hàng · combo Internet–TH, Triple: chỉ có PTC", "SPF", "dep", "ptc"], ["p2", 5.1, 1, "Phiếu giao tại quầy", "Chỉ gen khi đơn Đã TT", "Tool quầy", "dep", "counter"], ["p3", 5.1, 2, "Phiếu giao hàng NCC", "Chỉ khi đơn có Smart TV · gen khi đơn Đã TT", "M-Vendor", "dep", "vendor"], ["p4", 5.1, 3, "Không có phiếu", "BBĐT auto ký", "SPF", "dep", "nophieu"], ["h1", 6.1, 0, "Hoàn tất PTC", "Kỹ thuật xử lý trên MobiX", "SPF Web admin · MobiX", "done"], ["h2", 6.1, 1, "Hoàn tất phiếu quầy", "Có hoặc không shipper", "Tool quầy", "done"], ["h3", 6.1, 2, "Hoàn tất phiếu giao hàng NCC", "Phiếu giao hàng + mã vận đơn", "Fox ERP · M-Vendor", "done", "how:vendor-done"], ["it", 7.1, 1, "Hóa đơn thiết bị", "Tín hiệu giao hàng hoàn tất", "INVOICE", "inv", "invoice"]], "edges": [["od", "pt", {}], ["pt", "g1", {"l": "TT khi TK", "c": "A"}], ["pt", "g2", {"l": "Online", "c": "B"}], ["g1", "ht", {"mx": "ht"}], ["g2", "ht", {"mx": "ht"}], ["ht", "p1", {"l": "TIN/PNC, FTI", "c": "dep"}], ["ht", "p2", {"l": "Quầy, Sale", "c": "dep"}], ["ht", "p3", {"l": "NCC · có Smart TV", "c": "dep"}], ["ht", "p4", {"l": "Không", "c": "dep"}], ["p1", "h1", {}], ["p2", "h2", {}], ["p3", "h3", {}], ["h1", "it", {"mx": "it", "dash": 1, "c": "inv"}], ["h2", "it", {"dash": 1, "l": "⚡", "c": "inv"}], ["h3", "it", {"mx": "it", "dash": 1, "c": "inv"}]]}, "minutes": {"id": "minutes", "folder": "06-BIEN-BAN-DIEN-TU", "title": "Biên bản điện tử", "note": "Sơ đồ chi tiết luồng nghiệp vụ Biên bản điện tử: 7 bước, bắt đầu từ Đơn hàng → kết thúc ở Kích hoạt FPT Play. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Biên bản điện tử (BBĐT) của đơn trên SPF, độc lập với phiếu thi công.\nMục đích: Khách xác nhận dịch vụ đã đăng ký; đơn có FPT Play ký xong mới kích hoạt.\nLuồng chính: Có đơn / hợp đồng → gen BBĐT (không chờ thanh toán) → auto ký hoặc ký tay (SPF Web admin, app HiFPT).", "nodes": [["od", 0, 1, "Đơn hàng", "Tạo đơn trên kênh bán", "SPF", "st", "order"], ["gn", 1, 1, "Gen BBĐT", "Khi có đơn · SOP mới: sau Tạo hợp đồng · SOP thêm: sau Gen BBĐT/PLHD", "SPF", "B"], ["lo", 2, 1, "Loại BBĐT?", "", "", "d"], ["au", 3.6, 0.4, "Auto ký", "13 dịch vụ · đơn Vendor", "SPF", "done"], ["ma", 3.6, 1.6, "Ký trên SPF Web admin", "Internet, Camera B2B, Camera Combo, Oncall, Ultra Fast, FPT Play", "SPF Web admin", "A"], ["sg", 4.6, 1, "BBĐT đã ký", "Hoàn tất biên bản", "SPF", "done"], ["fp", 5.6, 1, "Kích hoạt FPT Play", "Tài khoản FPT Play active sau khi ký", "Inside", "B", "contract"]], "edges": [["od", "gn", {}], ["gn", "lo", {}], ["lo", "au", {"l": "Auto ký", "c": "done"}], ["lo", "ma", {"l": "Không auto", "c": "A"}], ["au", "sg", {"mx": "sg"}], ["ma", "sg", {"mx": "sg"}], ["sg", "fp", {"c": "B"}]]}, "invoice": {"id": "invoice", "folder": "07-XUAT-HOA-DON", "title": "Xuất hóa đơn", "note": "Sơ đồ chi tiết luồng nghiệp vụ Xuất hóa đơn: 14 bước, bắt đầu từ Khoản thu Đã TT, Giao hàng hoàn tất, Hợp đồng, Thông tin DV, TB, Tạo đề nghị → kết thúc ở Gạch nợ & hậu kỳ, Phân bổ doanh thu. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: INVOICE + Billing System, hệ thống tự chạy.\nMục đích: Tự xuất hóa đơn: dịch vụ khi Đã thanh toán, thiết bị khi giao xong.\nLuồng chính: Nhận tín hiệu → kiểm tra đơn hợp lệ → worker theo đợt (gộp) hoặc realtime → Billing phát hành → sang gạch nợ, hậu kỳ.\nThay thế / điều chỉnh giảm: tạo đề nghị rồi duyệt đề nghị trên Fox ERP › Quản lý hóa đơn.", "nodes": [["kt", 0, 0, "Khoản thu Đã TT", "Tín hiệu đã thanh toán → DV", "SPF", "B", "receipt"], ["gh", 0, 2, "Giao hàng hoàn tất", "Tín hiệu của phiếu → TB", "Tool theo phiếu", "dep", "deploy"], ["dk", 1.3, 1, "Đơn hợp lệ?", "", "", "d"], ["hd", 1.3, 3, "Hợp đồng", "Thông tin KH · còn hiệu lực", "Inside", "done", "contract"], ["ko", 2.9, 2.2, "Không xuất", "Đơn hủy, HĐ hết hiệu lực… · ghi log", "INVOICE", "na", "cancel"], ["lc", 2.9, 1, "Trước giờ chốt?", "", "", "d"], ["wk", 4.5, 0.4, "Worker theo đợt", "12:05 · 18:05 · FPL 2h/lần · gộp DV/TB", "INVOICE", "inv"], ["rt", 4.5, 1.6, "Realtime", "Sau giờ chốt cuối · mỗi tín hiệu 1 HĐ", "INVOICE", "inv"], ["ph", 5.5, 1, "Phát hành", "BillNumber, BillDate · chi nhánh HĐ", "Billing", "inv"], ["cs", 5.5, 2.6, "Thông tin DV, TB", "Load từ SPF (dữ liệu QLCS)", "SPF", "st", "policy"], ["gn", 6.5, 1, "Gạch nợ & hậu kỳ", "Gạch nợ theo cọc · HĐĐT", "INVOICE", "gn", "postproc"], ["pb", 6.5, 2.2, "Phân bổ doanh thu", "Chia vào các tháng dùng dịch vụ", "Master doanh thu", "pb", "revenue"], ["tn", 3.2, 3.6, "Tạo đề nghị", "Thay thế · điều chỉnh giảm hóa đơn", "Fox ERP · Quản lý hóa đơn", "st"], ["dn", 4.7, 3.6, "Duyệt đề nghị", "Hóa đơn & khoản thu › Duyệt đề nghị", "Fox ERP · Quản lý hóa đơn", "A"]], "edges": [["kt", "dk", {"mx": "dk", "c": "B"}], ["gh", "dk", {"mx": "dk", "c": "dep"}], ["hd", "dk", {"f": "t", "t": "b", "c": "done"}], ["dk", "lc", {"l": "Hợp lệ", "c": "inv"}], ["dk", "ko", {"l": "Không", "c": "na"}], ["lc", "wk", {"l": "Có", "c": "inv"}], ["lc", "rt", {"l": "Không", "c": "inv"}], ["wk", "ph", {"mx": "ph"}], ["rt", "ph", {"mx": "ph"}], ["cs", "ph", {"f": "t", "t": "b", "c": "st"}], ["ph", "gn", {"l": "Phát hành xong", "c": "gn"}], ["ph", "pb", {"f": "b", "t": "l", "c": "pb"}], ["tn", "dn", {"c": "A"}], ["dn", "pb", {"f": "r", "t": "b", "l": "Ghi âm", "c": "pb"}]]}, "postproc": {"id": "postproc", "folder": "08-GACH-NO-HAU-KY", "title": "Gạch nợ & hậu kỳ", "note": "Sơ đồ chi tiết luồng nghiệp vụ Gạch nợ & hậu kỳ: 10 bước, bắt đầu từ Đồng bộ Paid, Phát hành hóa đơn → kết thúc ở Đẩy hóa đơn điện tử, Hợp đồng. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: INVOICE tự chạy sau khi hóa đơn phát hành.\nMục đích: Gạch nợ hóa đơn, rồi đẩy hóa đơn điện tử và tiền trả trước.\nLuồng chính: Có Paid hoặc cọc → gạch nợ → hóa đơn Đã gạch nợ → add tiền trả trước.", "nodes": [["pd", 0, 0.4, "Đồng bộ Paid", "Từ kênh thanh toán, luôn ghi nhận", "INVOICE", "B", "receipt"], ["ph", 0, 1.6, "Phát hành hóa đơn", "Billing", "INVOICE", "inv", "invoice"], ["dc", 1.3, 1, "Điểm chạm gạch nợ", "Paid xong · sau xuất HĐ · worker 30 phút", "INVOICE", "gn"], ["lu", 2.5, 1, "Paid hay Cọc?", "", "", "d"], ["pa", 3.8, 0.4, "Gạch nợ bằng Paid", "Đơn sàn: gạch tạm → gỡ tạm → gạch thật", "INVOICE · đội EVC", "gn", "tmdt"], ["co", 3.8, 1.6, "Gạch nợ bằng Cọc", "Đủ cọc mới trừ · không gạch tạm", "INVOICE · đội EVC", "gn"], ["xg", 5, 1, "Đã gạch nợ", "Tổng Payment = tổng tiền HĐ", "INVOICE", "done"], ["hd", 1.3, 2.8, "Đẩy hóa đơn điện tử", "Đẩy ngay phần vừa xuất, tách theo đơn · đủ thông tin mới đẩy", "INVOICE · HĐĐT", "gn"], ["tt", 5, 2.4, "Add tiền trả trước", "Chỉ khi Đã gạch nợ · mỗi đơn 1 lần", "INVOICE · hệ thống DV", "gn"], ["ct", 6.2, 2.4, "Hợp đồng", "Nhận tiền trả trước", "Inside", "done", "contract"]], "edges": [["pd", "dc", {"mx": "dc", "c": "B"}], ["ph", "dc", {"mx": "dc", "dash": 1, "c": "inv"}], ["dc", "lu", {}], ["lu", "pa", {"l": "Paid", "c": "gn"}], ["lu", "co", {"l": "Cọc", "c": "gn"}], ["pa", "xg", {"mx": "xg"}], ["co", "xg", {"mx": "xg"}], ["ph", "hd", {"f": "b", "t": "l", "l": "Phát hành xong", "c": "gn"}], ["xg", "tt", {"f": "b", "t": "t", "l": "Gạch nợ xong", "c": "gn"}], ["tt", "ct", {"c": "done"}]]}, "cancel": {"id": "cancel", "folder": "09-HUY-DON-HANG", "title": "Hủy đơn hàng", "note": "Sơ đồ chi tiết luồng nghiệp vụ Hủy đơn hàng: 13 bước, bắt đầu từ Đơn hàng → kết thúc ở Không xuất hóa đơn, Hủy PTC, Giữ PTC, Đề nghị hoàn tiền. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Inside › Quản lý hợp đồng › Hợp đồng NOT OK V3 › tab Trước sử dụng.\nMục đích: Hủy đơn hàng; xử lý khác nhau theo đơn đã hay chưa thanh toán.\nLuồng chính: Chưa thanh toán: hủy ngay PTC, khoản thu, đơn Đã hủy · Đã thanh toán: TPKD duyệt → ghi nhận hủy → PTC chưa hoàn tất thì hủy.", "nodes": [["od", 0, 1.2, "Đơn hàng", "Tạo đơn trên kênh bán", "SPF", "st", "order"], ["hy", 1.15, 1.2, "Thao tác hủy đơn", "HĐ NOT OK V3 › tab Trước sử dụng", "Inside", "A"], ["tt", 2.3, 1.2, "Đã thanh toán?", "", "", "d"], ["n1", 3.4, 0, "Hủy phiếu thi công", "Hệ thống tự hủy ngay", "SPF", "dep", "ptc"], ["n2", 4.6, 0, "Hủy khoản thu", "Hệ thống tự hủy", "SPF", "B", "receipt"], ["n3", 5.8, 0, "Đơn Đã hủy", "Cập nhật trạng thái đơn", "SPF", "A"], ["iv", 5.8, 1.2, "Không xuất hóa đơn", "SPF gửi sự kiện hủy về INVOICE", "INVOICE", "inv", "invoice"], ["y1", 3.4, 2.4, "TPKD duyệt", "BGĐCN, CUSX chưa thấy", "Inside", "A"], ["y2", 4.6, 2.4, "Ghi nhận hủy", "Đơn hàng ghi nhận hủy", "SPF", "A"], ["pc", 5.8, 2.4, "PTC đã hoàn tất?", "", "", "d"], ["y3", 4.6, 3.6, "Hủy PTC", "PTC chưa hoàn tất", "SPF", "dep", "ptc"], ["y4", 5.8, 3.6, "Giữ PTC", "Không chuyển trạng thái hủy", "SPF", "dep", "ptc"], ["rf", 3.4, 3.6, "Đề nghị hoàn tiền", "Đơn đã thanh toán", "Inside", "B", "receipt"]], "edges": [["od", "hy", {}], ["hy", "tt", {}], ["tt", "n1", {"l": "Chưa TT", "c": "A"}], ["tt", "y1", {"l": "Đã TT", "c": "B"}], ["n1", "n2", {}], ["n2", "n3", {}], ["n3", "iv", {"f": "b", "t": "t", "dash": 1, "c": "inv"}], ["y1", "y2", {}], ["y2", "pc", {}], ["pc", "y4", {"f": "b", "t": "t", "l": "Rồi", "c": "dep"}], ["pc", "y3", {"f": "b", "t": "t", "l": "Chưa", "c": "dep"}], ["y1", "rf", {"f": "b", "t": "t", "c": "B"}]]}, "mat-ptc": {"id": "mat-ptc", "folder": "10-QUAN-LY-VAT-TU", "title": "Tool Quản lý vật tư", "note": "Sơ đồ chi tiết luồng nghiệp vụ Tool Quản lý vật tư: 15 bước, bắt đầu từ Khai báo, phân quyền → kết thúc ở SPF, Chuyển vật tư, Hoàn ứng điều chỉnh, Nhập vật tư, Bồi thường vật tư, Đối soát, báo cáo. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Tool Quản lý vật tư trên Fox ERP; nhân sự thao tác trên app MobiX.\nMục đích: Cấp vật tư cho TIN/PNC triển khai, bảo trì.\nLuồng chính: Khai báo, định mức → đề nghị tạm ứng → FMD xác nhận trên SCM → vật tư vào kho tạm của KTV → phiếu triển khai / bảo trì chọn MAC từ kho tạm → hoàn ứng (FAF xác nhận) → Dataload ORC ERP.", "nodes": [["kb", 0, 0, "Khai báo, phân quyền", "Vật tư · kho – đối tác · định mức · khóa chuyển vật tư", "Inside · FTQ, FAF", "st"], ["cs", 0, 1.3, "Quản lý chính sách", "Bán thiết bị: lấy dữ liệu vật tư", "Tool QLCS (BP)", "st", "policy"], ["sp", 1.2, 1.3, "SPF", "QLCS trả dữ liệu thiết bị ra SPF", "SPF Web admin", "o", "order"], ["tu", 1.2, 0, "Đề nghị tạm ứng", "Đội trưởng, NVKT/KTV", "MobiX · Inside", "o", "mobix#Vật tư"], ["xn", 2.4, 0, "Xác nhận tạm ứng", "FMD tạo phiếu nhập hàng hóa, xác nhận tạm ứng", "FTELSCM", "o", "scm"], ["kt", 3.6, 0, "Kho tạm của KTV", "Vật tư đã xác nhận tạm ứng · MAC theo ngày nhận", "MobiX", "o", "mobix#Vật tư"], ["cv", 3.6, 1.3, "Chuyển vật tư", "Chỉ khi chuyển cho NV cùng chi nhánh", "MobiX", "o", "mobix#Vật tư"], ["tk", 4.8, 0, "Triển khai / bảo trì", "Phiếu chọn MAC từ kho tạm KTV", "Inside/MobiX", "dep", "ptc"], ["hu", 6, 0, "Đề nghị hoàn ứng", "Triển khai · bảo trì", "MobiX · Inside", "o", "mobix#Vật tư"], ["xh", 7.2, 0, "Xác nhận hoàn ứng", "Tổng hợp phiếu xuất · FAF", "Inside", "done"], ["orc", 8.4, 0, "Dataload ORC ERP", "FAF xác nhận", "ORC ERP", "inv"], ["dc", 7.2, 1.2, "Hoàn ứng điều chỉnh", "TP/PP kỹ thuật duyệt · BGĐ CN xác nhận sử dụng vật tư", "Inside", "A"], ["nh", 6, 1.2, "Nhập vật tư", "FMD xác nhận", "MobiX · Inside", "o", "mobix#Vật tư"], ["bt", 6, 2.2, "Bồi thường vật tư", "FAF xác nhận", "Inside", "A"], ["ds", 8.4, 1.2, "Đối soát, báo cáo", "Kho tạm ↔ FTELSCM", "Inside · FTELSCM", "o", "scm"]], "edges": [["kb", "tu", {}], ["kb", "cs", {"f": "b", "t": "t", "dash": 1, "l": "Bán thiết bị", "c": "st"}], ["cs", "sp", {"dash": 1, "c": "st"}], ["tu", "xn", {}], ["xn", "kt", {"l": "Lưu kho tạm"}], ["kt", "tk", {"c": "dep"}], ["kt", "cv", {"f": "b", "t": "t", "dash": 1, "l": "Tùy chọn"}], ["tk", "hu", {}], ["hu", "xh", {}], ["xh", "orc", {"c": "inv"}], ["xh", "dc", {"f": "b", "t": "t", "c": "A"}], ["tk", "nh", {"f": "b", "t": "l", "l": "Trả lại"}], ["tk", "bt", {"f": "b", "t": "l", "l": "Mất", "c": "A"}], ["orc", "ds", {"f": "b", "t": "t"}]]}, "mat-counter": {"id": "mat-counter", "folder": "11-QUAN-LY-VAT-TU-QUAY", "title": "Tool Quản lý vật tư quầy", "note": "Sơ đồ chi tiết luồng nghiệp vụ Tool Quản lý vật tư quầy: 12 bước, bắt đầu từ Khai báo, phân quyền, Đơn hàng → kết thúc ở Hoàn ứng điều chỉnh · nhập · bồi thường, Đối soát kho tạm, báo cáo. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Tool Quản lý vật tư quầy trên Fox ERP (Inside – Vật tư quầy); xác nhận tạm ứng trên FTELSCM.\nMục đích: Cấp vật tư cho giao dịch thiết bị tại quầy.\nLuồng chính: Khai báo, phân quyền, định mức → giao dịch viên đề nghị tạm ứng → FMD tạo phiếu nhập, xác nhận tạm ứng trên SCM → vật tư về tool vật tư quầy → trưởng đơn vị bàn giao → phiếu giao dịch thiết bị load vật tư → hóa đơn, hoàn tất phiếu → hoàn ứng (FAF xác nhận) → ORC ERP, đối soát.", "nodes": [["kb", 0, 0, "Khai báo, phân quyền", "Vật tư · đối tác – kho (giao dịch viên, kế toán, thủ kho) · định mức", "Inside · FTQ, FAF", "st"], ["tu", 1.2, 0, "Đề nghị tạm ứng", "Giao dịch viên · chọn đối tác, tổ, vật tư, số lượng", "Vật tư quầy", "o"], ["xn", 2.4, 0, "Xác nhận tạm ứng", "FMD tạo phiếu nhập hàng hóa, xác nhận tạm ứng", "FTELSCM", "o", "scm"], ["kt", 3.6, 0, "Vật tư về tool vật tư quầy", "Tạm ứng xong · có MAC", "Vật tư quầy", "o"], ["bg", 4.8, 0, "Bàn giao vật tư", "Trưởng đơn vị", "Vật tư quầy", "o"], ["od", 6, 1.3, "Đơn hàng", "Saleclub, đại lý, kênh chuỗi, SPF", "Kênh bán", "st", "order"], ["gd", 6, 0, "Giao dịch thiết bị", "Phiếu load vật tư · bán, thuê có / không thu hồi, đổi bảo hành…", "Tool quầy", "dep", "counter"], ["hd", 7.2, 0, "Hóa đơn, hoàn tất phiếu", "Cập nhật thông tin hóa đơn", "Inside – Hóa đơn", "inv", "invoice"], ["hu", 8.4, 0, "Hoàn ứng", "Đề nghị hoàn ứng · FAF xác nhận, tổng hợp phiếu xuất", "Vật tư quầy", "done"], ["orc", 9.6, 0, "Xác nhận ORC ERP", "FAF", "ORC ERP", "inv"], ["nh", 8.4, 1.3, "Hoàn ứng điều chỉnh · nhập · bồi thường", "FMD / FAF xác nhận", "Vật tư quầy", "A"], ["ds", 9.6, 1.3, "Đối soát kho tạm, báo cáo", "FAF, FMD", "Vật tư quầy · FTELSCM", "o", "scm"]], "edges": [["kb", "tu", {}], ["tu", "xn", {}], ["xn", "kt", {}], ["kt", "bg", {}], ["bg", "gd", {"c": "dep"}], ["od", "gd", {"f": "t", "t": "b", "c": "st"}], ["gd", "hd", {"c": "inv"}], ["hd", "hu", {}], ["hu", "orc", {"c": "inv"}], ["hd", "nh", {"f": "b", "t": "l", "dash": 1, "l": "Khi cần", "c": "A"}], ["orc", "ds", {"f": "b", "t": "t"}]]}, "scm": {"id": "scm", "folder": "12-TOOL-SCM", "title": "Tool SCM", "note": "Sơ đồ chi tiết luồng nghiệp vụ Tool SCM: 18 bước, bắt đầu từ Tool vật tư (Fox ERP) → kết thúc ở Dataload ORC ERP. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Kho FTELSCM (cần host), nối với tool vật tư trên Fox ERP.\nMục đích: Cấp, nhận lại và đối soát vật tư cho TIN/PNC và quầy.\nLuồng chính: Tạm ứng (thủ kho FMD xác nhận) → dùng vật tư → hoàn ứng (FAF xác nhận) → trả, bồi thường, thu hồi → đối soát kho tạm → Dataload ORC ERP.", "nodes": [["src", 0, 2, "Tool vật tư (Fox ERP)", "Quản lý vật tư (MobiX) · vật tư quầy", "Fox ERP", "st", "mat-ptc"], ["tu", 1.3, 0, "Đề nghị tạm ứng", "NVKT / giao dịch viên", "Fox ERP", "o"], ["xt", 2.5, 0, "Xác nhận tạm ứng", "FMD · Xác nhận tạm ứng từ Inside", "FTELSCM · cần host", "A"], ["kt", 3.7, 0, "Vật tư về kho tạm", "NV, đối tác, quầy", "FTELSCM → Fox ERP", "done"], ["hu", 1.3, 1, "Đề nghị hoàn ứng", "Sau triển khai, bảo trì, giao dịch", "Fox ERP", "o"], ["xh", 2.5, 1, "Xác nhận hoàn ứng", "FAF · xác nhận tổng hợp", "Fox ERP", "A"], ["sh", 3.7, 1, "Hoàn ứng trên SCM", "Tổng hợp phiếu xuất", "FTELSCM", "done"], ["tr", 1.3, 2, "Đề nghị trả vật tư", "Vật tư không dùng", "Fox ERP", "o"], ["xn", 2.5, 2, "Xác nhận nhập", "FMD (thủ kho)", "FTELSCM", "A"], ["nk", 3.7, 2, "Nhập kho", "Tồn cộng lại", "FTELSCM", "done"], ["bt", 1.3, 3, "Đề nghị bồi thường", "Vật tư mất", "Fox ERP", "o"], ["xb", 2.5, 3, "Xác nhận bồi thường", "FAF", "Fox ERP", "A"], ["sb", 3.7, 3, "Ghi nhận trên SCM", "Tài liệu chưa nêu", "FTELSCM", "na"], ["th", 1.3, 4, "Phiếu thu hồi", "Quản lý vật tư thu hồi", "Quản lý chuỗi cung ứng", "o"], ["ct", 2.5, 4, "Cập nhật thu hồi", "Kết quả thu hồi", "Fox ERP", "o"], ["nh", 3.7, 4, "Nhập kho thu hồi", "", "FTELSCM", "done"], ["ds", 5, 2, "Đối soát kho tạm", "Fox ERP ↔ FTELSCM · FAF, FMD", "Fox ERP · FTELSCM", "o"], ["orc", 6.2, 2, "Dataload ORC ERP", "FAF xác nhận", "ORC ERP", "inv"]], "edges": [["src", "tu", {}], ["src", "hu", {}], ["src", "tr", {}], ["src", "bt", {}], ["src", "th", {}], ["tu", "xt", {}], ["xt", "kt", {}], ["hu", "xh", {}], ["xh", "sh", {}], ["tr", "xn", {}], ["xn", "nk", {}], ["bt", "xb", {}], ["xb", "sb", {"dash": 1}], ["th", "ct", {}], ["ct", "nh", {}], ["kt", "ds", {"mx": "ds"}], ["sh", "ds", {"mx": "ds"}], ["nk", "ds", {"mx": "ds"}], ["nh", "ds", {"mx": "ds"}], ["ds", "orc", {"c": "inv"}]]}, "revenue": {"id": "revenue", "folder": "13-PHAN-BO-DOANH-THU", "title": "Phân bổ doanh thu", "note": "Sơ đồ chi tiết luồng nghiệp vụ Phân bổ doanh thu: 11 bước, bắt đầu từ Xuất hóa đơn, Điều chỉnh giảm → kết thúc ở Báo cáo. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Phân bổ doanh thu tự chạy, xem ở Inside › Quản lý kế toán › Master doanh thu.\nMục đích: Chia doanh thu của hóa đơn vào các tháng khách dùng dịch vụ.\nLuồng chính: Hóa đơn phát hành → có kỳ hạn thì chia như cũ · chưa có: đã active thì chia từ ngày active, chưa active thì treo → hóa đơn giảm thì trừ hoặc treo khoản giảm.", "nodes": [["inv", 0, 1, "Xuất hóa đơn", "Giao hàng / thanh toán hoàn tất", "INVOICE", "inv", "invoice"], ["dm", 1.2, 1, "Trong danh mục?", "", "", "d"], ["ko", 1.2, 2.4, "Không phân bổ", "DV ngoài danh mục · HĐ FTI (CN 90)", "Hệ thống", "na"], ["kh", 2.4, 1, "Có kỳ hạn lúc xuất?", "", "", "d"], ["cu", 3.6, 0, "Chia theo kỳ hạn", "Như hiện nay · không treo", "Hệ thống", "pb"], ["ac", 3.6, 1, "Đã active?", "", "", "d"], ["tr", 4.8, 2.2, "Treo", "Danh sách chờ · báo cáo treo", "Hệ thống", "o"], ["pd", 6, 1, "Phân bổ dương", "Từ ngày active · Đã phân bổ", "Hệ thống", "pb"], ["dc", 4.8, 3.4, "Điều chỉnh giảm", "Hóa đơn ĐCG · tối đa 3 lần", "Fox ERP · Quản lý hóa đơn", "A", "invoice"], ["pa", 6, 3.4, "Phân bổ âm", "Gốc đã chia: trừ tháng xa nhất · gốc treo: treo", "Hệ thống", "pb"], ["bc", 7.2, 1, "Báo cáo", "Báo cáo treo · Báo cáo DT phân bổ", "Inside · Master doanh thu", "st"]], "edges": [["inv", "dm", {"c": "inv"}], ["dm", "ko", {"l": "Không", "f": "b", "t": "t", "c": "na"}], ["dm", "kh", {"l": "Có"}], ["kh", "cu", {"l": "Có", "f": "t", "t": "l", "c": "pb"}], ["kh", "ac", {"l": "Chưa"}], ["ac", "pd", {"l": "Rồi", "c": "pb"}], ["ac", "tr", {"l": "Chưa", "f": "b", "t": "l"}], ["tr", "pd", {"l": "Active", "f": "r", "t": "b", "dash": 1, "c": "pb"}], ["dc", "pa", {"c": "A"}], ["pd", "bc", {"mx": "bc"}], ["cu", "bc", {"f": "r", "t": "t"}], ["pa", "bc", {"f": "r", "t": "b"}]]}, "sr-ttkh": {"id": "sr-ttkh", "folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "title": "SR thay đổi thông tin khách hàng", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR thay đổi thông tin khách hàng: 9 bước, bắt đầu từ Tạo SR đổi thông tin KH → kết thúc ở Hóa đơn lần sau. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR thay đổi thông tin khách hàng trên tool SR.\nMục đích: Đổi thông tin khách trên hợp đồng, gồm chuyển chủ sở hữu.\nLuồng chính: Tạo SR → nhập thông tin mới → biên bản điện tử (khách ký trên HiFPT) → cập nhật hợp đồng.\nĐiều kiện tạo: Hợp đồng khác Đã chấm dứt · không có SR đổi thông tin khách hàng đang mở · đổi PTTT: không còn hóa đơn chưa thanh toán", "nodes": [["tao", 0, 1, "Tạo SR đổi thông tin KH", "HĐ chưa chấm dứt · không có SR đổi TT đang mở", "Hệ thống SR", "A"], ["lh", 1.2, 1, "Liên hệ, tư vấn KH", "Không đồng ý → không thành công", "Hệ thống SR", "A", "contract-sr"], ["lo", 2.3, 1, "Chuyển chủ sở hữu?", "", "", "d"], ["gd", 3.4, 0.2, "Nhập thông tin mới", "Liên lạc, địa chỉ, PTTT, SĐT, chủ HĐ", "Hệ thống SR", "A"], ["cs", 3.4, 1.8, "Nhập chủ hợp đồng mới", "Ngày hiệu lực · hủy thanh toán auto", "Hệ thống SR", "A"], ["tt", 4.6, 1.8, "Miễn giảm, thu tiền", "Tiền chốt cước · bằng 0 thì không thu", "SR · Inside", "B", "receipt"], ["bb", 4.6, 0.2, "Biên bản điện tử", "Thông báo hoặc KH ký trên HiFPT · chuyển CSH: 2 bên ký", "Econtract · HiFPT", "A", "minutes"], ["cn", 5.8, 0.2, "Cập nhật HĐ: thông tin KH", "Chủ HĐ, liên lạc, địa chỉ, PTTT, SĐT mới", "Quản lý hợp đồng", "done", "contract-customer"], ["hd", 5.8, 1.5, "Hóa đơn lần sau", "Dùng thông tin mới nhất · không tự phát hành", "INVOICE", "inv", "invoice"]], "edges": [["tao", "lh", {}], ["lh", "lo", {}], ["lo", "gd", {"l": "Không", "c": "A"}], ["lo", "cs", {"l": "Có", "c": "A"}], ["cs", "tt", {"c": "B"}], ["gd", "bb", {}], ["tt", "bb", {"f": "t", "t": "b", "c": "A"}], ["bb", "cn", {"c": "done"}], ["cn", "hd", {"f": "b", "t": "t", "dash": 1, "c": "inv"}]]}, "sr-cdd": {"id": "sr-cdd", "folder": "14-SR/02-CHUYEN-DIA-DIEM", "title": "SR chuyển địa điểm cùng tỉnh", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR chuyển địa điểm cùng tỉnh: 9 bước, bắt đầu từ Tạo SR chuyển địa điểm → kết thúc ở Cập nhật HĐ: địa chỉ. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR chuyển địa điểm cùng tỉnh (CDD) trên tool SR.\nMục đích: Chuyển nơi lắp đặt của cả hợp đồng sang địa chỉ mới cùng tỉnh.\nLuồng chính: Tạo SR → (chuyển chủ sở hữu dưới 6 tháng thì duyệt) → thu tiền → hóa đơn, ký kết, phiếu thi công → cập nhật địa chỉ.\nĐiều kiện tạo: Hợp đồng Bình thường · chọn cả hợp đồng · địa chỉ mới cùng tỉnh", "nodes": [["tao", 0, 1, "Tạo SR chuyển địa điểm", "HĐ Bình thường · cả HĐ · địa chỉ cùng tỉnh", "Hệ thống SR", "A"], ["ch", 1.2, 1, "Chuyển CSH dưới 6 tháng?", "", "", "d"], ["dy", 1.2, 2.3, "Duyệt CSH dưới 6 tháng", "TP DVKH chi nhánh · NOT OK: dừng", "Hệ thống SR", "A"], ["lh", 2.4, 1, "Liên hệ, tư vấn KH", "Đồng ý → xử lý giao dịch", "SR → Inside", "A", "contract-sr"], ["tt", 3.6, 1, "Thu tiền", "Tạo khoản thu · có thể kèm miễn giảm", "Inside", "B", "receipt"], ["ph", 4.8, 0.1, "Phát hành hóa đơn", "Khoản thu Đã thanh toán → Inside tự phát hành", "Inside", "inv", "invoice"], ["kk", 4.8, 1.2, "Ký kết", "KH ký trên app HiFPT · COD: cùng lúc thu tiền", "App HiFPT", "A", "minutes"], ["tk", 4.8, 2.3, "Triển khai", "Phiếu thi công trên Inside", "Inside", "dep", "ptc"], ["xl", 6.1, 1.2, "Cập nhật HĐ: địa chỉ", "Địa chỉ lắp đặt, xuất hóa đơn, thanh toán mới", "Hệ thống quản trị DV", "done", "contract-customer"]], "edges": [["tao", "ch", {}], ["ch", "lh", {"l": "Không", "c": "A"}], ["ch", "dy", {"f": "b", "t": "t", "l": "Có", "c": "A"}], ["dy", "lh", {"f": "r", "t": "b", "l": "Duyệt OK", "c": "A"}], ["lh", "tt", {"c": "B"}], ["tt", "ph", {"c": "inv"}], ["tt", "kk", {}], ["kk", "tk", {"f": "b", "t": "t", "c": "dep"}], ["ph", "xl", {"mx": "xl"}], ["kk", "xl", {"mx": "xl"}], ["tk", "xl", {"f": "r", "t": "b", "c": "done"}]]}, "sr-cdv": {"id": "sr-cdv", "folder": "14-SR/03-CHUYEN-DICH-VU", "title": "SR chuyển dịch vụ", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR chuyển dịch vụ: 9 bước, bắt đầu từ Tạo SR chuyển dịch vụ → kết thúc ở Cập nhật HĐ: dịch vụ. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR chuyển dịch vụ (CDV) trên tool SR.\nMục đích: Đổi gói, gói tính cước, câu lệnh giá của dịch vụ đang dùng.\nLuồng chính: Tạo SR → (câu lệnh giá mới rẻ hơn thì duyệt 2 cấp) → thu tiền → hóa đơn, ký kết → cập nhật dịch vụ.\nĐiều kiện tạo: Hợp đồng Bình thường · chỉ chọn dịch vụ đang Bình thường", "nodes": [["tao", 0, 1, "Tạo SR chuyển dịch vụ", "HĐ Bình thường · dịch vụ Bình thường", "Hệ thống SR", "A"], ["lh", 1.2, 1, "Liên hệ, tư vấn KH", "Đồng ý → xử lý giao dịch", "SR → Inside", "A", "contract-sr"], ["ss", 2.4, 1, "CLG mới rẻ hơn?", "", "", "d"], ["dy", 2.4, 2.3, "Duyệt thay đổi CLG", "2 cấp · NOT OK: dừng", "Hệ thống SR", "A"], ["tt", 3.6, 1, "Thu tiền", "Tạo khoản thu · có thể kèm miễn giảm", "Inside", "B", "receipt"], ["ph", 4.8, 0.1, "Phát hành hóa đơn", "Khoản thu Đã thanh toán → Inside tự phát hành", "Inside", "inv", "invoice"], ["kk", 4.8, 1.2, "Ký kết", "KH ký trên app HiFPT · COD: cùng lúc thu tiền", "App HiFPT", "A", "minutes"], ["tk", 4.8, 2.3, "Triển khai", "Chỉ khi đổi thiết bị · phiếu thi công", "Inside", "dep", "ptc"], ["xl", 6.1, 1.2, "Cập nhật HĐ: dịch vụ", "Gói, gói tính cước, câu lệnh giá mới", "Hệ thống quản trị DV", "done", "contract-service"]], "edges": [["tao", "lh", {}], ["lh", "ss", {}], ["ss", "tt", {"l": "Không", "c": "B"}], ["ss", "dy", {"f": "b", "t": "t", "l": "Có", "c": "A"}], ["dy", "tt", {"f": "r", "t": "b", "l": "Duyệt OK", "c": "B"}], ["tt", "ph", {"c": "inv"}], ["tt", "kk", {}], ["kk", "tk", {"f": "b", "t": "t", "dash": 1, "c": "dep"}], ["ph", "xl", {"mx": "xl"}], ["kk", "xl", {"mx": "xl"}], ["tk", "xl", {"f": "r", "t": "b", "c": "done"}]]}, "sr-tltn": {"id": "sr-tltn", "folder": "14-SR/04-THANH-LY-TAM-NGUNG", "title": "SR thanh lý / tạm ngưng", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR thanh lý / tạm ngưng: 8 bước, bắt đầu từ Tạo SR thanh lý / tạm ngưng → kết thúc ở Cập nhật HĐ: trạng thái. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR thanh lý / tạm ngưng (TL/TN) trên tool SR.\nMục đích: Thanh lý hoặc tạm ngưng hợp đồng (tạm ngưng 1–6 tháng).\nLuồng chính: Tư vấn giữ khách → không dùng tiếp: miễn giảm, thu tiền, thu hồi thiết bị, ký kết → cập nhật trạng thái hợp đồng.\nĐiều kiện tạo: Hợp đồng Bình thường / Ngưng vì lý do thanh toán / Chủ thuê bao đi vắng · chỉ chọn dịch vụ Bình thường · tạm ngưng 1–6 tháng", "nodes": [["tao", 0, 1, "Tạo SR thanh lý / tạm ngưng", "HĐ Bình thường / Ngưng TT / CTBĐV · TN 1–6 tháng", "Hệ thống SR", "A"], ["lh", 1.2, 1, "Liên hệ, tư vấn giữ khách", "SR Đang xử lý", "SR → Inside", "A", "contract-sr"], ["kq", 2.4, 1, "KH dùng tiếp?", "", "", "d"], ["ko", 2.4, 2.3, "Xử lý không thành công", "Không cần liên hệ · KH không hợp tác", "Hệ thống SR", "na"], ["ht", 3.6, 0, "Hỗ trợ giữ khách", "Kỹ thuật, bồi hoàn, hóa đơn, sub SR CDD/CDV", "Hệ thống SR", "A", "sr-cdv"], ["tt", 3.6, 1.4, "Miễn giảm, thu tiền", "Khoản thu lớn hơn 0 mới thu · thu hồi thiết bị", "SR · Inside", "B", "receipt"], ["kk", 4.8, 1.4, "Ký kết", "Đã thanh toán → KH ký trên app HiFPT", "App HiFPT", "A", "minutes"], ["xl", 6, 1, "Cập nhật HĐ: trạng thái", "Thanh lý: Đã chấm dứt · tạm ngưng: Tạm ngưng", "Owner dịch vụ", "done", "contract-status"]], "edges": [["tao", "lh", {}], ["lh", "kq", {}], ["kq", "ht", {"l": "Dùng tiếp", "c": "A"}], ["kq", "tt", {"l": "Không dùng", "c": "B"}], ["kq", "ko", {"f": "b", "t": "t", "dash": 1, "c": "na"}], ["tt", "kk", {}], ["kk", "xl", {"mx": "xl", "c": "done"}], ["ht", "xl", {"mx": "xl", "l": "Phương án OK", "c": "done"}]]}, "sr-kpdv": {"id": "sr-kpdv", "folder": "14-SR/05-KHOI-PHUC-DICH-VU", "title": "SR khôi phục dịch vụ", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR khôi phục dịch vụ: 9 bước, bắt đầu từ Tạo SR khôi phục dịch vụ → kết thúc ở Cập nhật HĐ: trạng thái. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR khôi phục dịch vụ (KPDV) trên tool SR.\nMục đích: Bật lại dịch vụ đang Chủ thuê bao đi vắng hoặc Đã chấm dứt.\nLuồng chính: Tạo SR → chọn gói, câu lệnh giá → đơn hàng SPF thu tiền → cấu hình từ xa, phát hành hóa đơn → hợp đồng về Bình thường.\nĐiều kiện tạo: Có dịch vụ Chủ thuê bao đi vắng / Đã chấm dứt, hoặc hợp đồng Đã chấm dứt", "nodes": [["tao", 0, 1, "Tạo SR khôi phục dịch vụ", "Dịch vụ CTBĐV hoặc Đã chấm dứt HĐ", "Hệ thống SR", "A"], ["lh", 1.2, 1, "Liên hệ, tư vấn KH", "Không đồng ý → không thành công", "Hệ thống SR", "A", "contract-sr"], ["gd", 2.4, 1, "Xử lý giao dịch", "Gói, CLG cũ nếu còn hiệu lực, cước cũ", "Hệ thống SR", "A"], ["dy", 3.6, 0, "Ticket duyệt nếu cần", "Thiết bị · thay đổi CLG · miễn giảm", "Hệ thống SR", "A"], ["dh", 3.6, 1.4, "Đơn hàng SPF", "Sinh đơn và thu tiền", "SPF", "o", "order-entity"], ["ok", 4.7, 1.4, "Đơn OK?", "", "", "d"], ["ch", 5.8, 0, "Cấu hình từ xa, hóa đơn", "Bật lại dịch vụ · phát hành hóa đơn", "SR · Inside", "inv", "invoice"], ["xl", 5.8, 1.2, "Cập nhật HĐ: trạng thái", "Dịch vụ, hợp đồng về Bình thường", "SR · Inside", "done", "contract-status"], ["ko", 5.8, 2.4, "Xử lý không thành công", "Hủy phiếu mua hàng nếu có", "Hệ thống SR", "na"]], "edges": [["tao", "lh", {}], ["lh", "gd", {}], ["gd", "dy", {}], ["gd", "dh", {"c": "o"}], ["dy", "dh", {"f": "b", "t": "t", "dash": 1}], ["dh", "ok", {}], ["ok", "ch", {"l": "OK", "c": "inv"}], ["ok", "ko", {"l": "NOT OK", "c": "na"}], ["ch", "xl", {"f": "b", "t": "t", "c": "done"}]]}, "sr-tltsd": {"id": "sr-tltsd", "folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "title": "SR thanh lý trước sử dụng", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR thanh lý trước sử dụng: 12 bước, bắt đầu từ Tạo SR thanh lý trước SD → kết thúc ở Chuyển thi công, SPF trả kết quả từng mục. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "⚠ Chỉ áp dụng cho đơn hàng CHƯA THANH TOÁN.\nTổng quan: SR thanh lý trước sử dụng (TL TSD), tạo trên tool SR hoặc tự động từ SPF.\nMục đích: Hủy toàn phần đơn chưa thanh toán khi dịch vụ chưa active.\nLuồng chính: Tạo SR → tư vấn → CBQL duyệt thanh lý → SPF hủy dịch vụ, sản phẩm, phiếu thi công, khoản thu.\nĐiều kiện tạo: Theo mã đơn: đơn Bình thường, chưa thanh toán · chưa có SR thanh lý trước sử dụng của đơn đó", "nodes": [["tao", 0, 1, "Tạo SR thanh lý trước SD", "Đơn Bình thường, CHƯA thanh toán · chưa có SR", "Hệ thống SR", "A", "order-entity"], ["pc", 1.2, 1, "Phân công tự động", "NV bán → AU → rổ đơn vị", "Hệ thống SR", "A"], ["ac", 2.4, 1, "Có dịch vụ active?", "", "", "d"], ["hu", 2.4, 2.3, "Hủy – KH đã active", "Kết thúc SR", "Hệ thống SR", "na"], ["kq", 3.6, 1, "Tư vấn: KH muốn?", "", "", "d"], ["tc", 4.8, 0.2, "Chuyển thi công", "Kiểm tra PTC · đề xuất hạ tầng nếu cần", "Inside", "dep", "ptc"], ["dy", 4.8, 1.8, "Duyệt thanh lý", "CBQL · NOT OK: quay lại dùng tiếp", "Hệ thống SR", "A"], ["hd", 6, 1.8, "Hủy đơn hàng SPF", "SR gửi yêu cầu hủy toàn phần sang SPF", "SR → SPF", "x", "cancel"], ["sp", 3.6, 3.1, "Hủy toàn bộ DV, sản phẩm", "Mọi dịch vụ + thiết bị của đơn, gồm giá trị PMH", "SPF", "x"], ["x1", 4.8, 3.1, "Hủy phiếu thi công", "SPF hủy PTC của đơn", "SPF", "dep", "ptc"], ["x2", 6, 3.1, "Hủy khoản thu", "SPF hủy khoản thu của đơn", "SPF", "B", "receipt"], ["rs", 6, 4.3, "SPF trả kết quả từng mục", "SR Đã xử lý · báo Fchat cho NV bán, NV xử lý", "SPF → SR", "done"]], "edges": [["tao", "pc", {}], ["pc", "ac", {}], ["ac", "kq", {"l": "Không", "c": "A"}], ["ac", "hu", {"f": "b", "t": "t", "l": "Có", "c": "na"}], ["kq", "tc", {"l": "Dùng tiếp", "c": "dep"}], ["kq", "dy", {"l": "Thanh lý", "c": "A"}], ["dy", "hd", {"c": "x"}], ["hd", "sp", {"f": "b", "t": "t", "c": "x"}], ["sp", "x1", {"c": "dep"}], ["x1", "x2", {"c": "B"}], ["x2", "rs", {"f": "b", "t": "t", "c": "done"}]]}, "sr-fplock": {"id": "sr-fplock", "folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "title": "SR khóa ứng dụng FPT Play", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR khóa ứng dụng FPT Play: 6 bước, bắt đầu từ Tạo SR khóa ứng dụng → kết thúc ở Cập nhật HĐ: FPT Play. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR khóa ứng dụng FPT Play trên tool SR.\nMục đích: Khóa / mở khóa ứng dụng hoặc đăng ký dịch vụ FPT Play theo yêu cầu khách.\nLuồng chính: Tạo SR → chọn loại khóa / mở → biên bản tự ký → SR gọi FLI khóa / mở.\nĐiều kiện tạo: Hợp đồng khác Đã chấm dứt · không có SR khóa ứng dụng đang mở · có FPT Play Bình thường", "nodes": [["tao", 0, 1, "Tạo SR khóa ứng dụng", "HĐ chưa chấm dứt · có FPT Play Bình thường", "Hệ thống SR", "A"], ["lh", 1.2, 1, "Liên hệ, tư vấn KH", "3 lần không liên lạc được → dừng", "Hệ thống SR", "A", "contract-sr"], ["gd", 2.4, 1, "Chọn loại giao dịch", "Khóa / mở ứng dụng · khóa / mở đăng ký DV", "Hệ thống SR", "A"], ["bb", 3.6, 1, "Biên bản điện tử", "Auto ký, dạng thông báo", "Econtract", "A", "minutes"], ["fl", 4.7, 1, "Khóa / mở trên FPT Play", "SR gọi FLI, FLI trả kết quả", "FLI", "A"], ["xl", 5.8, 1, "Cập nhật HĐ: FPT Play", "Ứng dụng / đăng ký DV FPT Play bị khóa hoặc mở", "FLI", "done", "contract-service"]], "edges": [["tao", "lh", {}], ["lh", "gd", {}], ["gd", "bb", {}], ["bb", "fl", {}], ["fl", "xl", {"c": "done"}]]}, "sr-pay": {"id": "sr-pay", "folder": "14-SR/08-THU-TUC-THANH-TOAN", "title": "SR thủ tục thanh toán", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR thủ tục thanh toán: 9 bước, bắt đầu từ Tạo SR thủ tục thanh toán → kết thúc ở Cập nhật HĐ: thanh toán. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR thủ tục thanh toán trên tool SR.\nMục đích: Xử lý yêu cầu thanh toán: thu tại nhà, đổi ngày thanh toán, mở dịch vụ bị khóa, kích thanh toán, nộp tại quầy.\nLuồng chính: Tạo SR → tạo giao dịch → xử lý theo loại → thu tiền, gạch nợ → hợp đồng về Bình thường.\nĐiều kiện tạo: Loại yêu cầu theo tình trạng hợp đồng: thu tại nhà (khác Đã chấm dứt), đổi ngày thanh toán (Billing, Bình thường), mở dịch vụ (Billing, Ngưng vì lý do thanh toán), kích thanh toán (Bình thường), nộp tại quầy (mọi tình trạng)", "nodes": [["tao", 0, 1.5, "Tạo SR thủ tục thanh toán", "Chọn loại yêu cầu theo tình trạng HĐ", "Hệ thống SR", "A"], ["gd", 1.2, 1.5, "Tạo giao dịch", "Chọn hóa đơn, khoản thu nợ · lịch hẹn TT", "Hệ thống SR", "A"], ["lo", 2.3, 1.5, "Loại yêu cầu?", "", "", "d"], ["nd", 3.4, 0, "Đổi ngày thanh toán", "Đổi ngày khóa cước", "Hệ thống SR", "A"], ["gh", 3.4, 1, "Gia hạn thanh toán", "Thu tại nhà, mở DV · miễn phí gia hạn phải duyệt", "Hệ thống SR", "A"], ["ds", 3.4, 2, "Đối soát giao dịch", "Đã trả chưa ghi nhận: Merchant view, sổ phụ", "SR · Inside", "A"], ["qy", 3.4, 3, "Kích thanh toán tại quầy", "Hóa đơn, khoản thu tự Đã TT", "Inside", "B", "receipt"], ["tt", 4.6, 1, "Thu tiền, gạch nợ", "NV thu tại nhà · gạch nợ online, chuyển khoản", "SR · Inside", "gn", "postproc"], ["xl", 5.8, 1.5, "Cập nhật HĐ: thanh toán", "Hóa đơn, khoản thu Đã TT · ngày khóa cước · về Bình thường", "SR · Inside", "done", "contract-status"]], "edges": [["tao", "gd", {}], ["gd", "lo", {}], ["lo", "nd", {"l": "Đổi ngày", "c": "A"}], ["lo", "gh", {"l": "Mở DV", "c": "A"}], ["lo", "ds", {"l": "Kích TT", "c": "A"}], ["lo", "qy", {"l": "Tại quầy", "c": "B"}], ["nd", "tt", {"l": "Có tiền phải thu", "c": "gn"}], ["gh", "tt", {"c": "gn"}], ["ds", "tt", {"c": "gn"}], ["tt", "xl", {"c": "done"}], ["qy", "xl", {"f": "r", "t": "b", "c": "done"}]]}, "sr-refund": {"id": "sr-refund", "folder": "14-SR/09-HOAN-TIEN", "title": "SR hoàn tiền", "note": "Sơ đồ chi tiết luồng nghiệp vụ SR hoàn tiền: 9 bước, bắt đầu từ Tạo SR hoàn tiền → kết thúc ở Cập nhật HĐ: tiền cọc. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: SR hoàn tiền trên tool SR, tạo từ SR cha.\nMục đích: Hoàn tiền cho khách (thanh lý, khiếu nại).\nLuồng chính: Chọn giao dịch cần hoàn, trừ cọc → chuyển khoản qua ePayment hoặc hoàn online qua HO.\nĐiều kiện tạo: SR cha thanh lý trước / sau sử dụng, khiếu nại, đang Đang xử lý / Đã xử lý / Đã hoàn tất · hợp đồng chưa có SR hoàn tiền đang mở", "nodes": [["tao", 0, 1, "Tạo SR hoàn tiền", "SR cha TL TSD / SSD, khiếu nại · chưa có SR hoàn tiền mở", "Hệ thống SR", "A", "sr-tltsd"], ["gd", 1.2, 1, "Xử lý giao dịch", "Chọn giao dịch cần hoàn · âm cọc", "Hệ thống SR", "B", "receipt"], ["pt", 2.3, 1, "Phương thức hoàn?", "", "", "d"], ["gc", 3.4, 0, "GĐCN duyệt", "Chỉ khi chủ TK khác chủ HĐ", "Hệ thống SR", "A"], ["ck", 4.6, 0, "Đề nghị chuyển khoản", "Tạo lệnh, nhận kết quả duyệt", "ePayment · cần host", "A"], ["ho", 3.4, 2, "HO duyệt hoàn online", "Duyệt đề nghị, chọn kênh hoàn", "DVKH HO", "A"], ["dt", 4.6, 2, "Kết quả từ đối tác", "Import trạng thái hoàn tiền", "Hệ thống SR", "A"], ["ok", 5.8, 0.4, "Cập nhật HĐ: tiền cọc", "Cọc trừ theo số tiền đã hoàn · SMS cho KH", "Hệ thống SR", "done", "receipt"], ["ko", 5.8, 1.6, "Hoàn tất không thành công", "ePayment NOT OK quá 3 lần → hoàn cọc", "Hệ thống SR", "na"]], "edges": [["tao", "gd", {}], ["gd", "pt", {}], ["pt", "gc", {"l": "Chuyển khoản", "c": "A"}], ["pt", "ho", {"l": "Online", "c": "A"}], ["gc", "ck", {"l": "Duyệt OK", "c": "A"}], ["ck", "ok", {"l": "OK", "c": "done"}], ["ck", "ko", {"l": "NOT OK", "dash": 1, "c": "na"}], ["ho", "dt", {}], ["dt", "ok", {"l": "OK", "c": "done"}], ["dt", "ko", {"l": "NOT OK", "dash": 1, "c": "na"}]]}, "contract-sr": {"id": "contract-sr", "folder": "14-SR", "title": "Tool SR", "note": "Sơ đồ chi tiết luồng nghiệp vụ Tool SR: 8 bước, bắt đầu từ Tạo SR, phân công → kết thúc ở Đã hoàn tất. Mỗi ô là 1 bước (tên, mô tả ngắn, ◉ hệ thống / tool thực hiện); ô viền đứt là dừng hoặc chưa có thông tin.", "desc": "Tổng quan: Tool SR (Fox ERP › Service Request); mỗi SR gắn 1 hợp đồng.\nMục đích: Ghi nhận yêu cầu của khách sau bán và điều phối ticket để cập nhật hợp đồng.\nLuồng chính: Tạo SR → phân công → liên hệ, tư vấn → khách đồng ý → xử lý giao dịch, ticket → cập nhật hợp đồng → khách đánh giá.", "nodes": [["tao", 0, 1, "Tạo SR, phân công", "Chọn hợp đồng → loại yêu cầu → dịch vụ", "Hệ thống SR", "A"], ["lh", 1.2, 1, "Liên hệ, tư vấn KH", "SR Đang xử lý", "Hệ thống SR", "A"], ["kq", 2.3, 1, "KH đồng ý?", "", "", "d"], ["ko", 2.3, 2.3, "Xử lý không thành công", "Ticket còn mở tự Đã hủy", "Hệ thống SR", "na"], ["gd", 3.4, 1, "Xử lý giao dịch", "Nhập thông tin mới · sinh ticket", "Inside", "A"], ["tk", 4.6, 1, "Các ticket", "Miễn giảm, thu tiền, hóa đơn, ký kết, triển khai", "SR · Inside", "B", "receipt"], ["xl", 5.8, 1, "Cập nhật hợp đồng", "Thông tin KH, dịch vụ hoặc trạng thái theo loại SR", "Hệ thống quản trị DV", "done", "contract"], ["ht", 5.8, 2.3, "Đã hoàn tất", "KH đánh giá OK hoặc không đánh giá", "HiFPT · SR", "done"]], "edges": [["tao", "lh", {}], ["lh", "kq", {}], ["kq", "gd", {"l": "Đồng ý", "c": "A"}], ["kq", "ko", {"f": "b", "t": "t", "l": "Không", "c": "na"}], ["gd", "tk", {}], ["tk", "xl", {"c": "done"}], ["xl", "ht", {"f": "b", "t": "t", "c": "done"}]]}};
+/* FLOWS:END */
 SUBJECT_FLOW.order = SUBJECT_FLOW['order-entity'];
 /* Popup chủ thể có nhiều tab sơ đồ (khai báo sau khi có đủ SUBJECT_FLOW, xem cuối khối SR) */
 const SUBJECT_TABS = {};
-/* SR (Service Request) — 6 URD trong nghiep-vu/14-SR/input (tổng quan) */
-const SR_TICKETS = (pre, after, last) => ({
-  nodes: [
-    ...pre,
-    ['tt', 3.6, 1, 'Thu tiền', 'Tạo khoản thu · có thể kèm miễn giảm', 'Inside', 'B', 'receipt'],
-    ['ph', 4.8, 0.1, 'Phát hành hóa đơn', 'Khoản thu Đã thanh toán → Inside tự phát hành', 'Inside', 'inv', 'invoice'],
-    ['kk', 4.8, 1.2, 'Ký kết', 'KH ký trên app HiFPT · COD: cùng lúc thu tiền', 'App HiFPT', 'A', 'minutes'],
-    after,
-    ['xl', 6.1, 1.2, ...last]
-  ]
-});
-Object.assign(SUBJECT_FLOW, {
-  'contract-sr': {
-    desc: 'Tổng quan: Tool SR (Fox ERP › Service Request); mỗi SR gắn 1 hợp đồng.\nMục đích: Ghi nhận yêu cầu của khách sau bán và điều phối ticket để cập nhật hợp đồng.\nLuồng chính: Tạo SR → phân công → liên hệ, tư vấn → khách đồng ý → xử lý giao dịch, ticket → cập nhật hợp đồng → khách đánh giá.',
-    nodes: [
-      ['tao', 0, 1, 'Tạo SR, phân công', 'Chọn hợp đồng → loại yêu cầu → dịch vụ', 'Hệ thống SR', 'A'],
-      ['lh', 1.2, 1, 'Liên hệ, tư vấn KH', 'SR Đang xử lý', 'Hệ thống SR', 'A'],
-      ['kq', 2.3, 1, 'KH đồng ý?', '', '', 'd'],
-      ['ko', 2.3, 2.3, 'Xử lý không thành công', 'Ticket còn mở tự Đã hủy', 'Hệ thống SR', 'na'],
-      ['gd', 3.4, 1, 'Xử lý giao dịch', 'Nhập thông tin mới · sinh ticket', 'Inside', 'A'],
-      ['tk', 4.6, 1, 'Các ticket', 'Miễn giảm, thu tiền, hóa đơn, ký kết, triển khai', 'SR · Inside', 'B', 'receipt'],
-      ['xl', 5.8, 1, 'Cập nhật hợp đồng', 'Thông tin KH, dịch vụ hoặc trạng thái theo loại SR', 'Hệ thống quản trị DV', 'done', 'contract'],
-      ['ht', 5.8, 2.3, 'Đã hoàn tất', 'KH đánh giá OK hoặc không đánh giá', 'HiFPT · SR', 'done']
-    ],
-    edges: [
-      ['tao', 'lh', {}], ['lh', 'kq', {}], ['kq', 'gd', { l: 'Đồng ý', c: 'A' }],
-      ['kq', 'ko', { f: 'b', t: 't', l: 'Không', c: 'na' }], ['gd', 'tk', {}], ['tk', 'xl', { c: 'done' }], ['xl', 'ht', { f: 'b', t: 't', c: 'done' }]
-    ]
-  },
-  'sr-ttkh': {
-    desc: 'Tổng quan: SR thay đổi thông tin khách hàng trên tool SR.\nMục đích: Đổi thông tin khách trên hợp đồng, gồm chuyển chủ sở hữu.\nLuồng chính: Tạo SR → nhập thông tin mới → biên bản điện tử (khách ký trên HiFPT) → cập nhật hợp đồng.\nĐiều kiện tạo: Hợp đồng khác Đã chấm dứt · không có SR đổi thông tin khách hàng đang mở · đổi PTTT: không còn hóa đơn chưa thanh toán',
-    nodes: [
-      ['tao', 0, 1, 'Tạo SR đổi thông tin KH', 'HĐ chưa chấm dứt · không có SR đổi TT đang mở', 'Hệ thống SR', 'A'],
-      ['lh', 1.2, 1, 'Liên hệ, tư vấn KH', 'Không đồng ý → không thành công', 'Hệ thống SR', 'A', 'contract-sr'],
-      ['lo', 2.3, 1, 'Chuyển chủ sở hữu?', '', '', 'd'],
-      ['gd', 3.4, 0.2, 'Nhập thông tin mới', 'Liên lạc, địa chỉ, PTTT, SĐT, chủ HĐ', 'Hệ thống SR', 'A'],
-      ['cs', 3.4, 1.8, 'Nhập chủ hợp đồng mới', 'Ngày hiệu lực · hủy thanh toán auto', 'Hệ thống SR', 'A'],
-      ['tt', 4.6, 1.8, 'Miễn giảm, thu tiền', 'Tiền chốt cước · bằng 0 thì không thu', 'SR · Inside', 'B', 'receipt'],
-      ['bb', 4.6, 0.2, 'Biên bản điện tử', 'Thông báo hoặc KH ký trên HiFPT · chuyển CSH: 2 bên ký', 'Econtract · HiFPT', 'A', 'minutes'],
-      ['cn', 5.8, 0.2, 'Cập nhật HĐ: thông tin KH', 'Chủ HĐ, liên lạc, địa chỉ, PTTT, SĐT mới', 'Quản lý hợp đồng', 'done', 'contract-customer'],
-      ['hd', 5.8, 1.5, 'Hóa đơn lần sau', 'Dùng thông tin mới nhất · không tự phát hành', 'INVOICE', 'inv', 'invoice']
-    ],
-    edges: [
-      ['tao', 'lh', {}], ['lh', 'lo', {}], ['lo', 'gd', { l: 'Không', c: 'A' }], ['lo', 'cs', { l: 'Có', c: 'A' }], ['cs', 'tt', { c: 'B' }],
-      ['gd', 'bb', {}], ['tt', 'bb', { f: 't', t: 'b', c: 'A' }], ['bb', 'cn', { c: 'done' }], ['cn', 'hd', { f: 'b', t: 't', dash: 1, c: 'inv' }]
-    ]
-  },
-  'sr-cdd': {
-    desc: 'Tổng quan: SR chuyển địa điểm cùng tỉnh (CDD) trên tool SR.\nMục đích: Chuyển nơi lắp đặt của cả hợp đồng sang địa chỉ mới cùng tỉnh.\nLuồng chính: Tạo SR → (chuyển chủ sở hữu dưới 6 tháng thì duyệt) → thu tiền → hóa đơn, ký kết, phiếu thi công → cập nhật địa chỉ.\nĐiều kiện tạo: Hợp đồng Bình thường · chọn cả hợp đồng · địa chỉ mới cùng tỉnh',
-    ...SR_TICKETS([
-      ['tao', 0, 1, 'Tạo SR chuyển địa điểm', 'HĐ Bình thường · cả HĐ · địa chỉ cùng tỉnh', 'Hệ thống SR', 'A'],
-      ['ch', 1.2, 1, 'Chuyển CSH dưới 6 tháng?', '', '', 'd'],
-      ['dy', 1.2, 2.3, 'Duyệt CSH dưới 6 tháng', 'TP DVKH chi nhánh · NOT OK: dừng', 'Hệ thống SR', 'A'],
-      ['lh', 2.4, 1, 'Liên hệ, tư vấn KH', 'Đồng ý → xử lý giao dịch', 'SR → Inside', 'A', 'contract-sr']
-    ], ['tk', 4.8, 2.3, 'Triển khai', 'Phiếu thi công trên Inside', 'Inside', 'dep', 'ptc'],
-      ['Cập nhật HĐ: địa chỉ', 'Địa chỉ lắp đặt, xuất hóa đơn, thanh toán mới', 'Hệ thống quản trị DV', 'done', 'contract-customer']),
-    edges: [
-      ['tao', 'ch', {}], ['ch', 'lh', { l: 'Không', c: 'A' }], ['ch', 'dy', { f: 'b', t: 't', l: 'Có', c: 'A' }], ['dy', 'lh', { f: 'r', t: 'b', l: 'Duyệt OK', c: 'A' }],
-      ['lh', 'tt', { c: 'B' }], ['tt', 'ph', { c: 'inv' }], ['tt', 'kk', {}], ['kk', 'tk', { f: 'b', t: 't', c: 'dep' }],
-      ['ph', 'xl', { mx: 'xl' }], ['kk', 'xl', { mx: 'xl' }], ['tk', 'xl', { f: 'r', t: 'b', c: 'done' }]
-    ]
-  },
-  'sr-cdv': {
-    desc: 'Tổng quan: SR chuyển dịch vụ (CDV) trên tool SR.\nMục đích: Đổi gói, gói tính cước, câu lệnh giá của dịch vụ đang dùng.\nLuồng chính: Tạo SR → (câu lệnh giá mới rẻ hơn thì duyệt 2 cấp) → thu tiền → hóa đơn, ký kết → cập nhật dịch vụ.\nĐiều kiện tạo: Hợp đồng Bình thường · chỉ chọn dịch vụ đang Bình thường',
-    ...SR_TICKETS([
-      ['tao', 0, 1, 'Tạo SR chuyển dịch vụ', 'HĐ Bình thường · dịch vụ Bình thường', 'Hệ thống SR', 'A'],
-      ['lh', 1.2, 1, 'Liên hệ, tư vấn KH', 'Đồng ý → xử lý giao dịch', 'SR → Inside', 'A', 'contract-sr'],
-      ['ss', 2.4, 1, 'CLG mới rẻ hơn?', '', '', 'd'],
-      ['dy', 2.4, 2.3, 'Duyệt thay đổi CLG', '2 cấp · NOT OK: dừng', 'Hệ thống SR', 'A']
-    ], ['tk', 4.8, 2.3, 'Triển khai', 'Chỉ khi đổi thiết bị · phiếu thi công', 'Inside', 'dep', 'ptc'],
-      ['Cập nhật HĐ: dịch vụ', 'Gói, gói tính cước, câu lệnh giá mới', 'Hệ thống quản trị DV', 'done', 'contract-service']),
-    edges: [
-      ['tao', 'lh', {}], ['lh', 'ss', {}], ['ss', 'tt', { l: 'Không', c: 'B' }], ['ss', 'dy', { f: 'b', t: 't', l: 'Có', c: 'A' }], ['dy', 'tt', { f: 'r', t: 'b', l: 'Duyệt OK', c: 'B' }],
-      ['tt', 'ph', { c: 'inv' }], ['tt', 'kk', {}], ['kk', 'tk', { f: 'b', t: 't', dash: 1, c: 'dep' }],
-      ['ph', 'xl', { mx: 'xl' }], ['kk', 'xl', { mx: 'xl' }], ['tk', 'xl', { f: 'r', t: 'b', c: 'done' }]
-    ]
-  },
-  'sr-tltn': {
-    desc: 'Tổng quan: SR thanh lý / tạm ngưng (TL/TN) trên tool SR.\nMục đích: Thanh lý hoặc tạm ngưng hợp đồng (tạm ngưng 1–6 tháng).\nLuồng chính: Tư vấn giữ khách → không dùng tiếp: miễn giảm, thu tiền, thu hồi thiết bị, ký kết → cập nhật trạng thái hợp đồng.\nĐiều kiện tạo: Hợp đồng Bình thường / Ngưng vì lý do thanh toán / Chủ thuê bao đi vắng · chỉ chọn dịch vụ Bình thường · tạm ngưng 1–6 tháng',
-    nodes: [
-      ['tao', 0, 1, 'Tạo SR thanh lý / tạm ngưng', 'HĐ Bình thường / Ngưng TT / CTBĐV · TN 1–6 tháng', 'Hệ thống SR', 'A'],
-      ['lh', 1.2, 1, 'Liên hệ, tư vấn giữ khách', 'SR Đang xử lý', 'SR → Inside', 'A', 'contract-sr'],
-      ['kq', 2.4, 1, 'KH dùng tiếp?', '', '', 'd'],
-      ['ko', 2.4, 2.3, 'Xử lý không thành công', 'Không cần liên hệ · KH không hợp tác', 'Hệ thống SR', 'na'],
-      ['ht', 3.6, 0, 'Hỗ trợ giữ khách', 'Kỹ thuật, bồi hoàn, hóa đơn, sub SR CDD/CDV', 'Hệ thống SR', 'A', 'sr-cdv'],
-      ['tt', 3.6, 1.4, 'Miễn giảm, thu tiền', 'Khoản thu lớn hơn 0 mới thu · thu hồi thiết bị', 'SR · Inside', 'B', 'receipt'],
-      ['kk', 4.8, 1.4, 'Ký kết', 'Đã thanh toán → KH ký trên app HiFPT', 'App HiFPT', 'A', 'minutes'],
-      ['xl', 6, 1, 'Cập nhật HĐ: trạng thái', 'Thanh lý: Đã chấm dứt · tạm ngưng: Tạm ngưng', 'Owner dịch vụ', 'done', 'contract-status']
-    ],
-    edges: [
-      ['tao', 'lh', {}], ['lh', 'kq', {}], ['kq', 'ht', { l: 'Dùng tiếp', c: 'A' }], ['kq', 'tt', { l: 'Không dùng', c: 'B' }],
-      ['kq', 'ko', { f: 'b', t: 't', dash: 1, c: 'na' }], ['tt', 'kk', {}], ['kk', 'xl', { mx: 'xl', c: 'done' }], ['ht', 'xl', { mx: 'xl', l: 'Phương án OK', c: 'done' }]
-    ]
-  },
-  'sr-kpdv': {
-    desc: 'Tổng quan: SR khôi phục dịch vụ (KPDV) trên tool SR.\nMục đích: Bật lại dịch vụ đang Chủ thuê bao đi vắng hoặc Đã chấm dứt.\nLuồng chính: Tạo SR → chọn gói, câu lệnh giá → đơn hàng SPF thu tiền → cấu hình từ xa, phát hành hóa đơn → hợp đồng về Bình thường.\nĐiều kiện tạo: Có dịch vụ Chủ thuê bao đi vắng / Đã chấm dứt, hoặc hợp đồng Đã chấm dứt',
-    nodes: [
-      ['tao', 0, 1, 'Tạo SR khôi phục dịch vụ', 'Dịch vụ CTBĐV hoặc Đã chấm dứt HĐ', 'Hệ thống SR', 'A'],
-      ['lh', 1.2, 1, 'Liên hệ, tư vấn KH', 'Không đồng ý → không thành công', 'Hệ thống SR', 'A', 'contract-sr'],
-      ['gd', 2.4, 1, 'Xử lý giao dịch', 'Gói, CLG cũ nếu còn hiệu lực, cước cũ', 'Hệ thống SR', 'A'],
-      ['dy', 3.6, 0, 'Ticket duyệt nếu cần', 'Thiết bị · thay đổi CLG · miễn giảm', 'Hệ thống SR', 'A'],
-      ['dh', 3.6, 1.4, 'Đơn hàng SPF', 'Sinh đơn và thu tiền', 'SPF', 'o', 'order-entity'],
-      ['ok', 4.7, 1.4, 'Đơn OK?', '', '', 'd'],
-      ['ch', 5.8, 0, 'Cấu hình từ xa, hóa đơn', 'Bật lại dịch vụ · phát hành hóa đơn', 'SR · Inside', 'inv', 'invoice'],
-      ['xl', 5.8, 1.2, 'Cập nhật HĐ: trạng thái', 'Dịch vụ, hợp đồng về Bình thường', 'SR · Inside', 'done', 'contract-status'],
-      ['ko', 5.8, 2.4, 'Xử lý không thành công', 'Hủy phiếu mua hàng nếu có', 'Hệ thống SR', 'na']
-    ],
-    edges: [
-      ['tao', 'lh', {}], ['lh', 'gd', {}], ['gd', 'dy', {}], ['gd', 'dh', { c: 'o' }], ['dy', 'dh', { f: 'b', t: 't', dash: 1 }],
-      ['dh', 'ok', {}], ['ok', 'ch', { l: 'OK', c: 'inv' }], ['ok', 'ko', { l: 'NOT OK', c: 'na' }], ['ch', 'xl', { f: 'b', t: 't', c: 'done' }]
-    ]
-  },
-  'sr-tltsd': {
-    desc: '⚠ Chỉ áp dụng cho đơn hàng CHƯA THANH TOÁN.\nTổng quan: SR thanh lý trước sử dụng (TL TSD), tạo trên tool SR hoặc tự động từ SPF.\nMục đích: Hủy toàn phần đơn chưa thanh toán khi dịch vụ chưa active.\nLuồng chính: Tạo SR → tư vấn → CBQL duyệt thanh lý → SPF hủy dịch vụ, sản phẩm, phiếu thi công, khoản thu.\nĐiều kiện tạo: Theo mã đơn: đơn Bình thường, chưa thanh toán · chưa có SR thanh lý trước sử dụng của đơn đó',
-    nodes: [
-      ['tao', 0, 1, 'Tạo SR thanh lý trước SD', 'Đơn Bình thường, CHƯA thanh toán · chưa có SR', 'Hệ thống SR', 'A', 'order-entity'],
-      ['pc', 1.2, 1, 'Phân công tự động', 'NV bán → AU → rổ đơn vị', 'Hệ thống SR', 'A'],
-      ['ac', 2.4, 1, 'Có dịch vụ active?', '', '', 'd'],
-      ['hu', 2.4, 2.3, 'Hủy – KH đã active', 'Kết thúc SR', 'Hệ thống SR', 'na'],
-      ['kq', 3.6, 1, 'Tư vấn: KH muốn?', '', '', 'd'],
-      ['tc', 4.8, 0.2, 'Chuyển thi công', 'Kiểm tra PTC · đề xuất hạ tầng nếu cần', 'Inside', 'dep', 'ptc'],
-      ['dy', 4.8, 1.8, 'Duyệt thanh lý', 'CBQL · NOT OK: quay lại dùng tiếp', 'Hệ thống SR', 'A'],
-      ['hd', 6, 1.8, 'Hủy đơn hàng SPF', 'SR gửi yêu cầu hủy toàn phần sang SPF', 'SR → SPF', 'x', 'cancel'],
-      ['sp', 3.6, 3.1, 'Hủy toàn bộ DV, sản phẩm', 'Mọi dịch vụ + thiết bị của đơn, gồm giá trị PMH', 'SPF', 'x'],
-      ['x1', 4.8, 3.1, 'Hủy phiếu thi công', 'SPF hủy PTC của đơn', 'SPF', 'dep', 'ptc'],
-      ['x2', 6, 3.1, 'Hủy khoản thu', 'SPF hủy khoản thu của đơn', 'SPF', 'B', 'receipt'],
-      ['rs', 6, 4.3, 'SPF trả kết quả từng mục', 'SR Đã xử lý · báo Fchat cho NV bán, NV xử lý', 'SPF → SR', 'done']
-    ],
-    edges: [
-      ['tao', 'pc', {}], ['pc', 'ac', {}], ['ac', 'kq', { l: 'Không', c: 'A' }], ['ac', 'hu', { f: 'b', t: 't', l: 'Có', c: 'na' }],
-      ['kq', 'tc', { l: 'Dùng tiếp', c: 'dep' }], ['kq', 'dy', { l: 'Thanh lý', c: 'A' }], ['dy', 'hd', { c: 'x' }],
-      ['hd', 'sp', { f: 'b', t: 't', c: 'x' }], ['sp', 'x1', { c: 'dep' }], ['x1', 'x2', { c: 'B' }], ['x2', 'rs', { f: 'b', t: 't', c: 'done' }]
-    ]
-  },
-  'sr-fplock': {
-    desc: 'Tổng quan: SR khóa ứng dụng FPT Play trên tool SR.\nMục đích: Khóa / mở khóa ứng dụng hoặc đăng ký dịch vụ FPT Play theo yêu cầu khách.\nLuồng chính: Tạo SR → chọn loại khóa / mở → biên bản tự ký → SR gọi FLI khóa / mở.\nĐiều kiện tạo: Hợp đồng khác Đã chấm dứt · không có SR khóa ứng dụng đang mở · có FPT Play Bình thường',
-    nodes: [
-      ['tao', 0, 1, 'Tạo SR khóa ứng dụng', 'HĐ chưa chấm dứt · có FPT Play Bình thường', 'Hệ thống SR', 'A'],
-      ['lh', 1.2, 1, 'Liên hệ, tư vấn KH', '3 lần không liên lạc được → dừng', 'Hệ thống SR', 'A', 'contract-sr'],
-      ['gd', 2.4, 1, 'Chọn loại giao dịch', 'Khóa / mở ứng dụng · khóa / mở đăng ký DV', 'Hệ thống SR', 'A'],
-      ['bb', 3.6, 1, 'Biên bản điện tử', 'Auto ký, dạng thông báo', 'Econtract', 'A', 'minutes'],
-      ['fl', 4.7, 1, 'Khóa / mở trên FPT Play', 'SR gọi FLI, FLI trả kết quả', 'FLI', 'A'],
-      ['xl', 5.8, 1, 'Cập nhật HĐ: FPT Play', 'Ứng dụng / đăng ký DV FPT Play bị khóa hoặc mở', 'FLI', 'done', 'contract-service']
-    ],
-    edges: [['tao', 'lh', {}], ['lh', 'gd', {}], ['gd', 'bb', {}], ['bb', 'fl', {}], ['fl', 'xl', { c: 'done' }]]
-  },
-  'sr-pay': {
-    desc: 'Tổng quan: SR thủ tục thanh toán trên tool SR.\nMục đích: Xử lý yêu cầu thanh toán: thu tại nhà, đổi ngày thanh toán, mở dịch vụ bị khóa, kích thanh toán, nộp tại quầy.\nLuồng chính: Tạo SR → tạo giao dịch → xử lý theo loại → thu tiền, gạch nợ → hợp đồng về Bình thường.\nĐiều kiện tạo: Loại yêu cầu theo tình trạng hợp đồng: thu tại nhà (khác Đã chấm dứt), đổi ngày thanh toán (Billing, Bình thường), mở dịch vụ (Billing, Ngưng vì lý do thanh toán), kích thanh toán (Bình thường), nộp tại quầy (mọi tình trạng)',
-    nodes: [
-      ['tao', 0, 1.5, 'Tạo SR thủ tục thanh toán', 'Chọn loại yêu cầu theo tình trạng HĐ', 'Hệ thống SR', 'A'],
-      ['gd', 1.2, 1.5, 'Tạo giao dịch', 'Chọn hóa đơn, khoản thu nợ · lịch hẹn TT', 'Hệ thống SR', 'A'],
-      ['lo', 2.3, 1.5, 'Loại yêu cầu?', '', '', 'd'],
-      ['nd', 3.4, 0, 'Đổi ngày thanh toán', 'Đổi ngày khóa cước', 'Hệ thống SR', 'A'],
-      ['gh', 3.4, 1, 'Gia hạn thanh toán', 'Thu tại nhà, mở DV · miễn phí gia hạn phải duyệt', 'Hệ thống SR', 'A'],
-      ['ds', 3.4, 2, 'Đối soát giao dịch', 'Đã trả chưa ghi nhận: Merchant view, sổ phụ', 'SR · Inside', 'A'],
-      ['qy', 3.4, 3, 'Kích thanh toán tại quầy', 'Hóa đơn, khoản thu tự Đã TT', 'Inside', 'B', 'receipt'],
-      ['tt', 4.6, 1, 'Thu tiền, gạch nợ', 'NV thu tại nhà · gạch nợ online, chuyển khoản', 'SR · Inside', 'gn', 'postproc'],
-      ['xl', 5.8, 1.5, 'Cập nhật HĐ: thanh toán', 'Hóa đơn, khoản thu Đã TT · ngày khóa cước · về Bình thường', 'SR · Inside', 'done', 'contract-status']
-    ],
-    edges: [
-      ['tao', 'gd', {}], ['gd', 'lo', {}],
-      ['lo', 'nd', { l: 'Đổi ngày', c: 'A' }], ['lo', 'gh', { l: 'Mở DV', c: 'A' }], ['lo', 'ds', { l: 'Kích TT', c: 'A' }], ['lo', 'qy', { l: 'Tại quầy', c: 'B' }],
-      ['nd', 'tt', { l: 'Có tiền phải thu', c: 'gn' }], ['gh', 'tt', { c: 'gn' }], ['ds', 'tt', { c: 'gn' }],
-      ['tt', 'xl', { c: 'done' }], ['qy', 'xl', { f: 'r', t: 'b', c: 'done' }]
-    ]
-  },
-  'sr-refund': {
-    desc: 'Tổng quan: SR hoàn tiền trên tool SR, tạo từ SR cha.\nMục đích: Hoàn tiền cho khách (thanh lý, khiếu nại).\nLuồng chính: Chọn giao dịch cần hoàn, trừ cọc → chuyển khoản qua ePayment hoặc hoàn online qua HO.\nĐiều kiện tạo: SR cha thanh lý trước / sau sử dụng, khiếu nại, đang Đang xử lý / Đã xử lý / Đã hoàn tất · hợp đồng chưa có SR hoàn tiền đang mở',
-    nodes: [
-      ['tao', 0, 1, 'Tạo SR hoàn tiền', 'SR cha TL TSD / SSD, khiếu nại · chưa có SR hoàn tiền mở', 'Hệ thống SR', 'A', 'sr-tltsd'],
-      ['gd', 1.2, 1, 'Xử lý giao dịch', 'Chọn giao dịch cần hoàn · âm cọc', 'Hệ thống SR', 'B', 'receipt'],
-      ['pt', 2.3, 1, 'Phương thức hoàn?', '', '', 'd'],
-      ['gc', 3.4, 0, 'GĐCN duyệt', 'Chỉ khi chủ TK khác chủ HĐ', 'Hệ thống SR', 'A'],
-      ['ck', 4.6, 0, 'Đề nghị chuyển khoản', 'Tạo lệnh, nhận kết quả duyệt', 'ePayment · cần host', 'A'],
-      ['ho', 3.4, 2, 'HO duyệt hoàn online', 'Duyệt đề nghị, chọn kênh hoàn', 'DVKH HO', 'A'],
-      ['dt', 4.6, 2, 'Kết quả từ đối tác', 'Import trạng thái hoàn tiền', 'Hệ thống SR', 'A'],
-      ['ok', 5.8, 0.4, 'Cập nhật HĐ: tiền cọc', 'Cọc trừ theo số tiền đã hoàn · SMS cho KH', 'Hệ thống SR', 'done', 'receipt'],
-      ['ko', 5.8, 1.6, 'Hoàn tất không thành công', 'ePayment NOT OK quá 3 lần → hoàn cọc', 'Hệ thống SR', 'na']
-    ],
-    edges: [
-      ['tao', 'gd', {}], ['gd', 'pt', {}], ['pt', 'gc', { l: 'Chuyển khoản', c: 'A' }], ['pt', 'ho', { l: 'Online', c: 'A' }],
-      ['gc', 'ck', { l: 'Duyệt OK', c: 'A' }], ['ck', 'ok', { l: 'OK', c: 'done' }], ['ck', 'ko', { l: 'NOT OK', dash: 1, c: 'na' }],
-      ['ho', 'dt', {}], ['dt', 'ok', { l: 'OK', c: 'done' }], ['dt', 'ko', { l: 'NOT OK', dash: 1, c: 'na' }]
-    ]
-  }
-});
-/* App MobiX — 1 tab / chức năng (nghiep-vu/05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX) */
-Object.assign(SUBJECT_FLOW, {
-  'mobix-bt': {
-    desc: 'Tổng quan: Hoàn tất bảo trì trên MobiX (ticket bảo trì tạo theo quy trình SR hỗ trợ kỹ thuật).\nMục đích: KTV xử lý sự cố, đổi thiết bị cho khách đang dùng dịch vụ.\nLuồng chính: Ticket bảo trì → phân công → Ca tồn tab Bảo trì → nhận ca → check-in (trừ ca xử lý từ xa) → xử lý checklist → hoàn tất hoặc Chờ xác minh.',
-    nodes: [
-      ['tk', 0, 1.2, 'Ticket bảo trì', 'Theo quy trình SR hỗ trợ kỹ thuật', 'Hệ thống SR', 'st', 'contract-sr'],
-      ['pc', 1.2, 1.2, 'Phân công', 'Phân tuyến → nhân sự', 'Inside new v5', 'dep'],
-      ['ct', 2.4, 1.2, 'Ca tồn · tab Bảo trì', 'Trên MobiX của nhân sự được phân công', 'MobiX', 'o'],
-      ['nc', 3.6, 1.2, 'Nhận ca · check-in', 'Ca xử lý từ xa không cần check-in', 'MobiX', 'o'],
-      ['xl', 4.8, 1.2, 'Xử lý checklist bảo trì', 'Đổi thiết bị: MAC thu hồi lấy từ thiết bị đã hoàn ứng', 'MobiX', 'o', 'mat-ptc'],
-      ['dk', 6, 1.2, 'Xử lý được?', '', '', 'd'],
-      ['ht', 7.2, 1.2, 'Hoàn tất bảo trì', 'Đã xử lý hoàn tất', 'MobiX · Inside', 'done'],
-      ['cx', 6, 2.6, 'Chờ xác minh', 'Đơn vị liên quan xử lý trong 24 giờ', 'MobiX · Inside', 'A'],
-      ['nt', 3.6, 0, 'Nhả tuyến', 'Chọn nguyên nhân', 'MobiX', 'A']
-    ],
-    edges: [
-      ['tk', 'pc', {}], ['pc', 'ct', {}], ['ct', 'nc', {}], ['nc', 'xl', {}], ['xl', 'dk', {}],
-      ['dk', 'ht', { l: 'Có' }], ['dk', 'cx', { l: 'Không', f: 'b', t: 't', c: 'A' }],
-      ['nc', 'nt', { f: 't', t: 'b', dash: 1, l: 'Không làm được', c: 'A' }]
-    ]
-  },
-  'mobix-sr': {
-    desc: 'Tổng quan: Quản lý SR ngay trên MobiX (tạo SR, xem SR đã tạo), không phải chuyển sang SR mobile.\nMục đích: Gông việc tạo SR: ca có hướng xử lý cần SR phải tạo SR thành công mới hoàn tất được phiếu.\nLuồng chính: Ca vụ cần SR → tạo SR trên MobiX → SR tạo thành công → hoàn tất phiếu.',
-    nodes: [
-      ['cv', 0, 1, 'Ca vụ triển khai / bảo trì', 'Hướng xử lý cần tạo SR', 'MobiX', 'st'],
-      ['tao', 1.2, 1, 'Tạo SR', 'Chức năng Quản lý SR', 'MobiX', 'o', 'contract-sr'],
-      ['dk', 2.4, 1, 'Tạo SR thành công?', '', '', 'd'],
-      ['ht', 3.6, 1, 'Hoàn tất phiếu', 'PTC / bảo trì', 'MobiX', 'done'],
-      ['ch', 2.4, 2.4, 'Chưa hoàn tất được phiếu', 'Tạo lại SR', 'MobiX', 'A'],
-      ['xem', 1.2, 2.4, 'Xem SR đã tạo', 'Theo dõi trạng thái SR', 'MobiX', 'o']
-    ],
-    edges: [
-      ['cv', 'tao', {}], ['tao', 'dk', {}], ['dk', 'ht', { l: 'Có' }], ['dk', 'ch', { l: 'Không', f: 'b', t: 't', c: 'A' }],
-      ['tao', 'xem', { f: 'b', t: 't', dash: 1 }]
-    ]
-  },
-  'mobix-tt': {
-    desc: 'Tổng quan: Thanh toán hóa đơn, khoản thu của hợp đồng trên MobiX (SDK thanh toán dùng chung cho Sale, TIN/PNC, thu cước).\nMục đích: KTV thu tiền tại nhà khách; tài khoản TIN/PNC bắt buộc thanh toán khoản thu của PTC.\nLuồng chính: Chọn hóa đơn / khoản thu → kiểm tra điều kiện → chọn hình thức → thanh toán thành công → hóa đơn: gạch nợ hóa đơn · khoản thu: Đã thanh toán, tiền vào cọc → xuất hóa đơn → gạch nợ theo cọc.\nTiền mặt tạm: gạch nợ tạm, đẩy thông tin lên Inside › Quản lý thu cước › Gạch nợ bổ sung → KTV nộp tiền → gạch nợ bổ sung.',
-    nodes: [
-      ['hd', 0, 1.2, 'Hợp đồng có hóa đơn, khoản thu', 'Chưa thanh toán', 'Billing', 'st'],
-      ['ch', 1.2, 1.2, 'Chọn hóa đơn, khoản thu', 'Xa nhất trước · tối đa 6 · khoản thu PTC tự chọn, bắt buộc', 'MobiX', 'o'],
-      ['kt', 2.4, 1.2, 'Đủ điều kiện?', '', '', 'd'],
-      ['cn', 2.4, 3.8, 'Chặn thanh toán', 'Chưa ký HĐĐT / PLHĐ / BBĐT · tồn tạm · vượt hạn mức', 'MobiX', 'A'],
-      ['tm', 3.6, 0, 'Tiền mặt tạm', 'Trừ hạn mức · gạch nợ tạm qua Billing Hub', 'MobiX', 'o'],
-      ['vi', 3.6, 1.2, 'Ví FPT Pay', 'Ví nhân viên đã liên kết', 'MobiX · Foxpay', 'o'],
-      ['qr', 3.6, 2.4, 'QR VNPay', 'Khách quét mã QR', 'MobiX · VNPay', 'o'],
-      ['qt', 4.8, 0, 'Quản lý thu cước / Gạch nợ bổ sung', 'Nhận thông tin gạch nợ tạm · Chưa nộp tiền', 'Inside · Quản lý thu cước', 'o'],
-      ['np', 6, 0, 'Nộp tiền về công ty', 'Trước 10 giờ ngày làm việc kế tiếp; quá hạn khóa thu tiền', 'KTV', 'A'],
-      ['bs', 7.2, 0, 'Gạch nợ bổ sung', 'DVKH HO · Đã nộp tiền', 'Inside · Quản lý thu cước', 'gn'],
-      ['ok', 4.8, 1.2, 'Thanh toán thành công', 'Gửi xác nhận qua HiFPT / Zalo / SMS', 'MobiX', 'done'],
-      ['lo', 6, 1.2, 'Hóa đơn hay khoản thu?', '', '', 'd'],
-      ['gn', 7.2, 1.2, 'Gạch nợ hóa đơn', 'Qua Billing Hub', 'Billing Hub', 'gn', 'postproc'],
-      ['dt', 7.2, 2.4, 'Khoản thu Đã thanh toán', 'Tiền vào cọc của hợp đồng', 'Inside', 'done', 'receipt'],
-      ['xh', 8.4, 2.4, 'Xuất hóa đơn', 'Dịch vụ: khi khoản thu Đã thanh toán', 'INVOICE', 'inv', 'invoice'],
-      ['gc', 9.6, 2.4, 'Gạch nợ theo cọc', 'Hóa đơn → Đã thanh toán', 'INVOICE', 'gn', 'postproc']
-    ],
-    edges: [
-      ['hd', 'ch', {}], ['ch', 'kt', {}], ['kt', 'cn', { l: 'Không', f: 'b', t: 't', c: 'A' }],
-      ['kt', 'tm', { l: 'Đạt' }], ['kt', 'vi', {}], ['kt', 'qr', {}],
-      ['tm', 'ok', {}], ['vi', 'ok', {}], ['qr', 'ok', {}],
-      ['tm', 'qt', { dash: 1, l: 'Gạch nợ tạm', c: 'A' }], ['qt', 'np', { c: 'A' }], ['np', 'bs', { c: 'gn' }],
-      ['ok', 'lo', {}], ['lo', 'gn', { l: 'Hóa đơn', c: 'gn' }], ['lo', 'dt', { l: 'Khoản thu', f: 'b', t: 'l' }],
-      ['dt', 'xh', { c: 'inv' }], ['xh', 'gc', { c: 'gn' }]
-    ]
-  },
-  'mobix-vt': {
-    desc: 'Tổng quan: Vật tư của KTV trên MobiX, nối với Tool Quản lý vật tư (Fox ERP) và kho FTELSCM.\nMục đích: KTV có vật tư trong kho tạm để bàn giao cho khách khi triển khai, bảo trì.\nLuồng chính: Đề nghị tạm ứng → FMD xác nhận → kho tạm KTV → dùng trên PTC / bảo trì → hoàn ứng tự động khi hoàn tất.',
-    nodes: [
-      ['tu', 0, 1.2, 'Đề nghị tạm ứng', 'Kho chi nhánh đang trực thuộc · theo quota', 'MobiX', 'st', 'mat-ptc'],
-      ['xn', 1.2, 1.2, 'Xác nhận tạm ứng', 'FMD (thủ kho)', 'FTELSCM', 'o', 'scm'],
-      ['kt', 2.4, 1.2, 'Kho tạm KTV', 'Quản lý MAC theo ngày nhận', 'MobiX', 'o'],
-      ['dg', 3.6, 1.2, 'Dùng trên PTC / bảo trì', 'MAC bàn giao chọn từ kho tạm', 'MobiX', 'o', 'ptc'],
-      ['hu', 4.8, 1.2, 'Hoàn ứng tự động', 'Khi hoàn tất phiếu', 'Fox ERP', 'done', 'mat-ptc'],
-      ['cv', 2.4, 0, 'Chuyển / nhận vật tư', 'Nhân sự cùng chi nhánh', 'MobiX', 'o'],
-      ['tr', 1.2, 2.6, 'Nhập trả về kho', 'Không dùng hoặc kiểm kê cuối tháng', 'MobiX', 'o'],
-      ['cb', 2.4, 2.6, 'Giữ MAC quá lâu', 'Quá 15 ngày cảnh báo · từ 30 ngày khóa, chỉ nhập trả', 'MobiX', 'A']
-    ],
-    edges: [
-      ['tu', 'xn', {}], ['xn', 'kt', {}], ['kt', 'dg', {}], ['dg', 'hu', {}],
-      ['kt', 'cv', { f: 't', t: 'b', dash: 1 }], ['kt', 'cb', { f: 'b', t: 't', dash: 1, c: 'A' }], ['cb', 'tr', { f: 'l', t: 'r', dash: 1 }]
-    ]
-  },
-  'mobix-th': {
-    desc: 'Tổng quan: Thu hồi thiết bị trên MobiX (Ca tồn › loại ca vụ Thu hồi), nối với kho để nhập trả thiết bị thu hồi.\nMục đích: KTV thu hồi thiết bị của khách khi bùng cước, thanh lý hợp đồng, hoặc khi phiếu triển khai / bảo trì có khai báo vật tư thu hồi.\nLuồng chính: Phiếu thu hồi → tab Cần thu hồi → cập nhật tình trạng từng thiết bị → Đã thu hồi – chưa nhập kho → kho xác nhận nhập trả → Đã thu hồi – đã nhập kho.',
-    nodes: [
-      ['s1', 0, 1.6, 'Phiếu thu hồi từ Inside', 'Bùng cước · thanh lý HĐ tại nhà / tại quầy', 'Inside', 'st'],
-      ['ch', 1.3, 1.6, 'Tab Cần thu hồi', 'Ca tồn › Thu hồi', 'MobiX', 'o'],
-      ['cn', 2.6, 1.6, 'Cập nhật phiếu thu hồi', 'Tình trạng thu hồi từng thiết bị', 'MobiX', 'o'],
-      ['dk', 3.9, 1.6, 'Thu hồi được?', '', '', 'd'],
-      ['kt', 3.9, 0, 'Thu hồi không thành công', 'Chọn nguyên nhân (vd không liên hệ được khách)', 'MobiX', 'A'],
-      ['dt', 5.2, 1.6, 'Đã thu hồi – chưa nhập kho', 'Tab Đã thu hồi & chưa nhập kho', 'MobiX', 'o'],
-      ['nk', 6.5, 1.6, 'Nhập trả về kho', 'Kho xác nhận nhập vật tư thu hồi', 'Fox ERP · FTELSCM', 'o', 'mat-ptc'],
-      ['ok', 7.8, 1.6, 'Đã thu hồi – đã nhập kho', 'Phiếu thu hồi hoàn tất', 'MobiX · Inside', 'done'],
-      ['s2', 5.2, 3, 'Phiếu triển khai / bảo trì có vật tư thu hồi', 'Hoàn tất phiếu ⇒ tự tạo phiếu thu hồi', 'MobiX', 'st', 'ptc'],
-      ['tc', 2.6, 3, 'Tra cứu thiết bị', 'Nhập MAC / số HĐ hoặc quét QR → Thu hồi, nhập kho', 'MobiX', 'o']
-    ],
-    edges: [
-      ['s1', 'ch', {}], ['ch', 'cn', {}], ['cn', 'dk', {}], ['dk', 'dt', { l: 'Có' }], ['dk', 'kt', { l: 'Không', f: 't', t: 'b', c: 'A' }],
-      ['dt', 'nk', {}], ['nk', 'ok', {}],
-      ['s2', 'dt', { f: 't', t: 'b', l: 'Tự tạo' }], ['tc', 'cn', { f: 't', t: 'b', dash: 1 }]
-    ]
-  },
-  'mobix-ccdc': {
-    desc: 'Tổng quan: Công cụ dụng cụ (CCDC) của nhân viên kỹ thuật trên app (tài liệu gốc ghi My PT); dữ liệu CCDC lấy từ SCM.\nMục đích: Nhân viên tự xem CCDC được cấp, hạn dùng, và gửi yêu cầu cấp mới / cấp đổi qua tool chính thống thay cho chat, mail.\nLuồng chính: Xem danh sách CCDC → tạo yêu cầu cấp mới / cấp đổi → Mới → đội trưởng xử lý trên HO My PT → Hoàn thành hoặc Từ chối → thông báo về app.',
-    nodes: [
-      ['ds', 0, 1.2, 'Danh sách CCDC', 'Tổng · sắp hết hạn · hết hạn', 'MobiX · SCM', 'st', 'scm'],
-      ['tao', 1.3, 1.2, 'Tạo yêu cầu hỗ trợ', 'Cấp mới (chưa có) · cấp đổi (CCDC đang có)', 'MobiX', 'o'],
-      ['moi', 2.6, 1.2, 'Mới', 'Chờ tiếp nhận', 'MobiX', 'o'],
-      ['dx', 3.9, 1.2, 'Đang xử lý', 'Đội trưởng cập nhật', 'HO My PT', 'o'],
-      ['dk', 5.2, 1.2, 'Đồng ý cấp?', '', '', 'd'],
-      ['ht', 6.5, 1.2, 'Hoàn thành', 'Nhân viên được cấp CCDC', 'HO My PT', 'done'],
-      ['tc', 5.2, 2.6, 'Từ chối', '', 'HO My PT', 'A'],
-      ['tb', 3.9, 2.6, 'Thông báo về app', 'Mỗi lần đổi trạng thái', 'MobiX', 'o']
-    ],
-    edges: [
-      ['ds', 'tao', {}], ['tao', 'moi', {}], ['moi', 'dx', {}], ['dx', 'dk', {}],
-      ['dk', 'ht', { l: 'Có' }], ['dk', 'tc', { l: 'Không', f: 'b', t: 't', c: 'A' }],
-      ['dx', 'tb', { f: 'b', t: 't', dash: 1 }]
-    ]
-  }
-});
 const MOBIX_TAB = re => k => re.test(k.t || '');
 SUBJECT_TABS.mobix = [
   { t: 'Hoàn tất PTC', def: SUBJECT_FLOW.mobix, keep: MOBIX_TAB(/PTC|ticket triển khai/), links: 1 },
@@ -2815,198 +2326,19 @@ FLOW_TABS['ch-dkol'] = [
 FLOWCHART['grp-tmdt'] = FLOWCHART['ch-shopee'];
 
 /* Ghi chữ vào ô theo độ rộng đo thật: xuống dòng theo từ, tối đa maxLines dòng, dòng cuối cắt "…". Trả true nếu phải cắt */
-function fitText(g, el1, text, maxW, maxLines, mk) {
-  if (!text) return false;
-  const make = i => (i === 0 && el1) ? el1 : mk(i);
-  const words = text.split(' ');
-  let line = 0, cur = make(0), cut = false;
-  g.append(cur);
-  const fits = t => { cur.textContent = t; return cur.getComputedTextLength() <= maxW; };
-  let buf = '';
-  for (let wi = 0; wi < words.length; wi++) {
-    const w = words[wi], tryT = buf ? buf + ' ' + w : w;
-    if (fits(tryT)) { buf = tryT; continue; }
-    if (buf && line < maxLines - 1) { cur.textContent = buf; line++; cur = make(line); g.append(cur); buf = ''; wi--; continue; }
-    // dòng cuối: cắt ký tự cho vừa rồi thêm …
-    let t = tryT; cut = true;
-    while (t.length > 1 && !fits(t + '…')) t = t.slice(0, -1);
-    cur.textContent = t.trimEnd() + '…';
-    return true;
-  }
-  cur.textContent = buf;
-  return cut;
-}
-
-function drawFlowChart(node, def, svg) {
-  const CW = 228, BW = 182, RH = 112, BH = 88, X0 = 16, Y0 = 34, DW = 116, DH = 68;
-  const N = {};
-  def.nodes.forEach(([id, c, r, t, s, sys, k, go0]) => {
-    const d = k === 'd';
-    // go 'mobix#Vật tư': mở popup mobix ở đúng tab "Vật tư"
-    const [go, gtab] = (go0 || '').split('#');
-    N[id] = { id, t, s, sys, k, go: go || undefined, gtab, d, x: X0 + c * CW + (d ? (BW - DW) / 2 : 0), y: Y0 + r * RH + (d ? (BH - DH) / 2 : 0), w: d ? DW : BW, h: d ? DH : BH };
-  });
-  const VW = Math.max(...Object.values(N).map(n => n.x + n.w)) + 24;
-  const VH = Math.max(...Object.values(N).map(n => n.y + n.h)) + 18;
-  svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
-  // Mọi sơ đồ cùng 1 tỉ lệ (1 đơn vị = 1px): không co giãn theo bề rộng popup; rộng hơn thì cuộn ngang, hẹp thì nằm giữa
-  svg.style.width = VW + 'px'; svg.style.height = VH + 'px'; svg.style.minWidth = VW + 'px'; svg.style.maxWidth = 'none'; svg.style.margin = '0 auto';
-  svg.setAttribute('aria-label', 'Sơ đồ luồng bán hàng ' + node.t);
-  svg.replaceChildren();
-  const defs = sv('defs');
-  const mk = sv('marker', { id: 'fcarr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
-  mk.append(sv('path', { d: 'M0,0 L10,5 L0,10 z', style: 'fill: context-stroke' }));
-  defs.append(mk); svg.append(defs);
-  // Dải nền theo nhánh nghiệp vụ: chỉ bao các bước cùng nhóm màu với ghi chú nhánh (A, B…), nằm từ hàng / cột của ghi chú tới ghi chú kế tiếp
-  const notesSorted = [...(def.notes || [])].sort((p, q) => p[1] - q[1]);
-  notesSorted.forEach(([c, r, t, k], i) => {
-    const nextR = i + 1 < notesSorted.length ? notesSorted[i + 1][1] : Infinity;
-    const mem = Object.values(N).filter(n => !n.d && n.k === k && n.x >= X0 + c * CW - 1 && n.y >= Y0 + r * RH - 1 && n.y < Y0 + nextR * RH - 1);
-    if (!mem.length) return;
-    const x1 = Math.min(...mem.map(n => n.x)) - 12, x2 = Math.max(...mem.map(n => n.x + n.w)) + 12;
-    const y1 = Y0 + r * RH - 24, y2 = Math.max(...mem.map(n => n.y + n.h)) + 12;
-    svg.append(sv('rect', { class: 'fc-band', x: x1, y: y1, width: x2 - x1, height: y2 - y1, rx: 12, style: `fill: color-mix(in srgb, var(--b${FK[k]}) 5%, transparent); stroke: color-mix(in srgb, var(--b${FK[k]}) 22%, transparent)` }));
-  });
-  (def.notes || []).forEach(([c, r, t, k]) => svg.append(sv('text', { class: 'fcn', x: X0 + c * CW, y: Y0 + r * RH - 9, style: `fill: var(--b${FK[k]})` }, t)));
-  const P = (n, side) => side === 'r' ? [n.x + n.w, n.y + n.h / 2] : side === 'l' ? [n.x, n.y + n.h / 2] : side === 't' ? [n.x + n.w / 2, n.y] : [n.x + n.w / 2, n.y + n.h];
-  // Tách điểm ra: nhiều cạnh ra cùng một mặt của ô thì rải đều dọc mặt đó (hình thoi giữ đỉnh). Cạnh vào cùng một ô thì gom chung 1 điểm
-  const ES = def.edges.map(([a, b, o]) => ({ a, b, o, f: o.f || 'r', t: o.t || 'l' }));
-  // BA: điểm bắt đầu (không có cạnh vào), kết thúc (không có cạnh ra)
-  Object.values(N).forEach(n => {
-    if (n.d) return;
-    n.start = !ES.some(e => e.b === n.id);
-    n.end = !ES.some(e => e.a === n.id) && n.k !== 'na';
-  });
-  drawLegend(def, ES, !FLOWCHART[node.id] && def.nodes.some(n => { const g = n[7] && n[7].split('#')[0]; return g && NODES[g] && (g !== node.id || n[7].includes('#')) && g !== 'nophieu'; }));
-  const spread = (key, list, n, side, other) => {
-    if (n.d || list.length < 2) return;
-    const vert = side === 'l' || side === 'r';
-    list.sort((p, q) => vert ? other(p)[1] - other(q)[1] : other(p)[0] - other(q)[0]);
-    list.forEach((e, i) => { const k = (i + 1) / (list.length + 1); e[key] = vert ? [P(n, side)[0], n.y + 8 + (n.h - 16) * k] : [n.x + 14 + (n.w - 28) * k, P(n, side)[1]]; });
-  };
-  const grp = (fn) => { const m = {}; ES.forEach(e => (m[fn(e)] = m[fn(e)] || []).push(e)); return Object.values(m); };
-  // Rẽ nhánh sang phải tới nhiều hàng: chung 1 điểm ra + 1 thân dọc giữa khe cột (không đè lên ô cột sau)
-  const fan = e => e.f === 'r' && e.t === 'l' && !N[e.a].d;
-  grp(e => e.a + '|' + e.f).forEach(l => {
-    if (l.length > 1 && l.every(fan)) { l.forEach(e => { e.p1 = P(N[e.a], 'r'); e.trunk = 1; }); return; }
-    spread('p1', l, N[l[0].a], l[0].f, e => P(N[e.b], e.t));
-  });
-  ES.forEach(e => { e.p1 = e.p1 || P(N[e.a], e.f); e.p2 = e.p2 || P(N[e.b], e.t); });
-  // Làn dọc riêng cho từng cạnh gấp khúc
-  grp(e => e.f === 'r' && e.t === 'l' && !e.o.mx && Math.abs(e.p1[1] - e.p2[1]) >= 1 ? 'src|' + e.a : '-').forEach(l => {
-    if (!(l[0].f === 'r' && l[0].t === 'l' && !l[0].o.mx && Math.abs(l[0].p1[1] - l[0].p2[1]) >= 1)) return;
-    if (N[l[0].a].d) { l.forEach(e => { e.lane = e.p1[0] + 22; e.tree = 1; }); return; }
-    if (l[0].trunk) { l.forEach(e => { e.lane = e.p1[0] + (CW - BW) / 2; }); return; }
-    l.sort((p, q) => p.p2[1] - q.p2[1]).forEach((e, i) => { e.lane = e.p1[0] + 12 + i * 10; });
-  });
-  // Các cạnh gom về cùng một ô (mx) chạy chung một làn dọc rồi vào ô ở một điểm
-  ES.forEach(e => { if (e.o.mx) e.lane = N[e.o.mx].x - 18; });
-  // Mọi nhánh ra từ hình thoi: nhãn thẳng hàng sau thân dọc
-  ES.forEach(e => { if (N[e.a].d && e.f === 'r' && e.t === 'l') { e.tree = 1; e.lane = e.p1[0] + 22; } });
-  const edges = [];
-  ES.forEach(e => {
-    const { a, b, o, f, t } = e;
-    const [x1, y1] = e.p1, [x2r, y2r] = e.p2;
-    const x2 = t === 'l' ? x2r - 2 : x2r, y2 = t === 't' ? y2r - 2 : t === 'b' ? y2r + 2 : y2r;
-    let d, lx, ly, anchor = 'end';
-    if (f === 'r' && t === 'l') {
-      if (Math.abs(y1 - y2) < 1) { d = `M${x1},${y1} H${x2}`; lx = e.tree ? x1 + 30 : x2 - 6; ly = y2 - 6; if (e.tree) anchor = 'start'; }
-      else { const mx = e.lane ?? x1 + 12; d = `M${x1},${y1} H${mx} V${y2} H${x2}`; lx = e.tree ? mx + 8 : x2 - 6; ly = y2 - 6; if (e.tree) anchor = 'start'; }
-    } else if ((f === 'b' || f === 't') && t === 'l') { d = `M${x1},${y1} V${y2} H${x2}`; lx = x1 + 8; ly = y2 - 6; anchor = 'start'; }
-    else if (f === 'r' && (t === 't' || t === 'b')) { d = `M${x1},${y1} H${x2} V${y2}`; lx = x2 - 6; ly = y1 - 6; }
-    else { const my = (y1 + y2) / 2; d = `M${x1},${y1} V${my} H${x2} V${y2}`; lx = x2 + 8; ly = my + (y2 - my) / 2 + 4; anchor = 'start'; }
-    const g = sv('g', { class: 'fce' + (o.dash ? ' dash' : '') });
-    const col = o.c ? `var(--b${FK[o.c]})` : 'var(--muted)';
-    g.append(sv('path', { d, 'marker-end': 'url(#fcarr)', style: `stroke: ${col}` }));
-    if (o.l) g.append(sv('text', { x: lx, y: ly, 'text-anchor': anchor, style: `fill: ${col}` }, o.l));
-    svg.append(g); edges.push({ g, a, b });
-  });
-  // Sơ đồ luồng bán hàng (kênh): ô không bấm mở chủ thể khác; sơ đồ của chủ thể (vd Khoản thu) thì bấm được
-  // Không có phiếu: không có chi tiết riêng nên ô không bấm được
-  const NO_DETAIL = new Set(['nophieu']);
-  const canGo = n => !FLOWCHART[node.id] && n.go && NODES[n.go] && (n.go !== node.id || n.gtab) && !NO_DETAIL.has(n.go);  // gtab: chuyển sang tab khác của chính popup
-  // Ô có hướng dẫn thao tác + tool (vd Hoàn tất phiếu quầy, Hoàn tất đơn Vendor): bấm được ở mọi sơ đồ
-  const howKey = n => n.go && n.go.startsWith('how:') && HOW[n.go.slice(4)] ? n.go.slice(4) : null;
-  const wrap = (t, n) => { const out = []; let cur = ''; (t || '').split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > n && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur); return out; };
-  Object.values(N).forEach(n => {
-    const col = `var(--b${FK[n.k] || 10})`, root = n.k === 'st' && false;
-    const g = sv('g', { 'data-id': n.id, class: 'fcb' + (n.k === 'na' ? ' na' : '') + (canGo(n) || howKey(n) ? ' go' : ''), tabindex: 0, role: canGo(n) || howKey(n) ? 'button' : 'img', 'aria-label': [n.t, n.s, n.sys].filter(Boolean).join(' · ') });
-    if (n.d) {
-      const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
-      g.append(sv('polygon', { points: `${cx},${n.y} ${n.x + n.w},${cy} ${cx},${n.y + n.h} ${n.x},${cy}`, style: `fill: color-mix(in srgb, var(--b16) 12%, var(--surface)); stroke: var(--b16)` }));
-      const lines = wrap(n.t, 13);
-      lines.forEach((l, i) => g.append(sv('text', { class: 'fct', x: cx, y: cy + 4 + (i - (lines.length - 1) / 2) * 13, 'text-anchor': 'middle' }, l)));
-    } else {
-      g.append(sv('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: n.start ? 16 : 7, class: n.end ? 'fc-end' : '', style: `fill: color-mix(in srgb, ${col} ${n.start ? 18 : 10}%, var(--surface)); stroke: ${col}` }));
-      svg.append(g);
-      if (n.end) g.append(sv('text', { class: 'fc-endflag', x: n.x + n.w - 6, y: n.y + 13, 'text-anchor': 'end', style: `fill: ${col}` }, '⏹'));
-      if (howKey(n)) g.append(sv('text', { class: 'fc-tool', x: n.x + n.w - (n.end ? 18 : 6), y: n.y + 14, 'text-anchor': 'end' }, '🛠'));
-      // Ô mở được sơ đồ con: icon ↗ ở góc dưới phải
-      else if (canGo(n)) g.append(sv('text', { class: 'fc-sub', x: n.x + n.w - 6, y: n.y + n.h - 5, 'text-anchor': 'end', style: `fill: ${col}` }, '↗'));
-
-      const maxW = n.w - 16;
-      // Tiêu đề tối đa 2 dòng; mô tả dùng phần còn lại (3 dòng nếu tiêu đề 1 dòng, 2 dòng nếu tiêu đề 2 dòng)
-      let tLines = 1;
-      const tt = fitText(g, null, n.t, maxW - (n.end ? 14 : 0) - (howKey(n) ? 16 : 0), 2, (i) => { tLines = i + 1; return sv('text', { class: 'fct', x: n.x + 9, y: n.y + 17 + i * 14 }); });
-      const sTop = n.y + 17 + tLines * 14;
-      const ss = fitText(g, null, n.s, maxW, tLines > 1 ? 2 : 3, (i) => sv('text', { class: 'fcs', x: n.x + 9, y: sTop + i * 12 }));
-      const sy = n.sys ? fitText(g, sv('text', { class: 'fcy', x: n.x + 9, y: n.y + n.h - 7, style: `fill: ${col}` }), '◉ ' + n.sys, maxW, 1) : false;
-      if (tt || ss || sy) g.append(sv('title', null, [n.t, n.s, n.sys].filter(Boolean).join(' · ')));
-    }
-    const on = v => edges.forEach(e => { if (e.a === n.id || e.b === n.id) e.g.classList.toggle('on', v); });
-    g.addEventListener('mouseenter', () => on(true)); g.addEventListener('mouseleave', () => on(false));
-    g.addEventListener('focus', () => on(true)); g.addEventListener('blur', () => on(false));
-    if (canGo(n)) {
-      g.addEventListener('click', () => openPopup(n.go, n.gtab));
-      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openPopup(n.go, n.gtab); } });
-    } else if (howKey(n)) {
-      const k = howKey(n);
-      g.addEventListener('click', () => openHowKey(k));
-      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openHowKey(k); } });
-      g.append(sv('title', null, 'Bấm để xem cách thao tác và tải tool'));
-    }
-    svg.append(g);
-  });
-}
-
-/* Chú giải dưới phần mô tả popup: hình dạng ô và kiểu đường có trong sơ đồ đang xem */
-function drawLegend(def, ES, hasSub) {
-  const box = document.getElementById('fcmLegend'); if (!box) return;
-  box.replaceChildren();
-  const ic = (svgInner, w = 26) => { const x = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); x.setAttribute('viewBox', `0 0 ${w} 16`); x.setAttribute('width', w); x.setAttribute('height', 16); x.innerHTML = svgInner; return x; };
-  const item = (icon, label) => { const s = el('span', 'lg-it'); s.append(icon, el('span', null, label)); box.append(s); };
-  item(ic('<rect x="1" y="2" width="24" height="12" rx="6" class="lg-start"/>'), 'Bắt đầu');
-  item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box"/>'), 'Bước');
-  if (def.nodes.some(n => n[6] === 'd')) item(ic('<polygon points="13,1 25,8 13,15 1,8" class="lg-dia"/>'), 'Quyết định');
-  item(ic('<rect x="1.5" y="2.5" width="23" height="11" rx="2.5" class="lg-end"/>'), 'Kết thúc ⏹');
-  item(ic('<path d="M1,8 H21" class="lg-line"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Luồng xử lý');
-  // Nét đứt có 3 nghĩa: tín hiệu (màu hóa đơn) · nhánh dừng / không thành công (xám) · nhánh phụ có điều kiện (màu khác)
-  const dashSig = e => e.o.dash && e.o.c === 'inv', dashStop = e => e.o.dash && e.o.c === 'na';
-  if (ES.some(dashSig)) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr lg-sig"/>'), '⚡ Tín hiệu, sự kiện (vd tín hiệu xuất hóa đơn)');
-  if (ES.some(dashStop)) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Nhánh dừng / không thành công');
-  if (ES.some(e => e.o.dash && !dashSig(e) && !dashStop(e))) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Nhánh phụ, có điều kiện');
-  if (ES.some(e => e.o.mx)) item(ic('<path d="M1,3 H12 V8 H21 M1,13 H12 V8" class="lg-line"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Gom về 1 bước');
-  // Ô nét đứt: kết thúc không thành công / dừng, hoặc chưa có thông tin
-  const naStop = n => n[6] === 'na' && /không thành công|Hủy|dừng|NOT OK/i.test(n[3] + ' ' + n[4]);
-  if (def.nodes.some(naStop)) item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box lg-na"/>'), 'Kết thúc không thành công / dừng');
-  if (def.nodes.some(n => n[6] === 'na' && !naStop(n))) item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box lg-na"/>'), 'Chưa có thông tin');
-  item(el('span', 'lg-sys', '◉'), 'Hệ thống / tool thực hiện');
-  if (hasSub) item(el('span', 'lg-sub', '↗'), 'Bấm để mở sơ đồ con');
-  if (def.notes && def.notes.length) item(ic('<rect x="1" y="2" width="24" height="12" rx="4" class="lg-band"/>'), 'Dải nhánh nghiệp vụ');
-  box.hidden = false;
-}
 /* Popup: ô kênh → sơ đồ luồng bán hàng; ô khác → sơ đồ liên kết của chủ thể. Có nút Quay lại theo lịch sử trong popup */
 let FCM_ID = null, FCM_BACK = null, FCM_HIST = [];
-/* Mô tả popup: nhiều dòng "Tổng quan: … / Mục đích: … / Luồng chính: …" thì hiện từng dòng, nhãn in đậm */
-function setDesc(box, text) {
-  box.replaceChildren();
-  const lines = String(text || '').split('\n').filter(Boolean);
-  if (lines.length < 2 && !/^(Tổng quan|Mục đích|Luồng chính):/.test(lines[0] || '')) { box.textContent = text || ''; return; }
-  lines.forEach(l => {
-    const m = /^(Tổng quan|Mục đích|Luồng chính):\s*(.*)$/.exec(l), row = el('div', 'desc-row' + (m ? '' : ' desc-warn'));
-    if (m) { row.append(el('b', null, m[1] + ': '), m[2]); } else row.textContent = l;
-    box.append(row);
-  });
+/* Tham số cho drawFlowChart (ve-so-do.js): sơ đồ kênh không bấm được ô; Không có phiếu không có chi tiết riêng */
+const flowHooks = node => ({ noLinks: !!FLOWCHART[node.id], canGo: g => !!NODES[g] && g !== 'nophieu', go: openPopup, howKey: k => (HOW[k] ? k : null), how: openHowKey });
+/* Ghi chú sơ đồ thể hiện gì + file nguồn + nút mở trang riêng (sơ đồ chi tiết lấy từ nghiep-vu/<thư mục>/so-do-chi-tiet.html) */
+function setFlowNote(def) {
+  const box = document.getElementById('fcmNote'); box.replaceChildren();
+  if (!def || !def.folder) return;
+  const src = el('span', 'doc-src', 'Nguồn: nghiep-vu/' + def.folder + '/so-do-chi-tiet.html ');
+  const a = el('a', null, '↗ Mở trang sơ đồ + tài liệu'); a.href = 'nghiep-vu/' + def.folder + '/so-do-chi-tiet.html' + (def.tab ? '#' + encodeURIComponent(def.tab) : ''); a.target = '_blank'; a.rel = 'noopener';
+  // Trang riêng chỉ mở được khi mindmap nằm cạnh thư mục nghiep-vu/ (mở từ repo hoặc GitHub Pages); bản artifact 1 file thì chỉ ghi nguồn
+  if (/^(file:|https?:\/\/[^/]*github\.io\/)/.test(location.href)) src.append(a);
+  box.append(def.note || '', src);
 }
 function showPopup(id, tab) {
   const node = NODES[id]; if (!node) return false;
@@ -3023,7 +2355,7 @@ function showPopup(id, tab) {
     const pick = i => {
       [...tabBar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
       setDesc(desc, tabs[i].def.desc);
-      drawFlowChart(node, tabs[i].def, svg);
+      drawFlowChart(node, tabs[i].def, svg, flowHooks(node));
       fillServices(node, tabs[i]);
       document.querySelector('.fcm-body').scrollTo(0, 0);
     };
@@ -3031,24 +2363,26 @@ function showPopup(id, tab) {
     if (tabs.length > 1) tabs.forEach((x, i) => { const b = el('button', null, x.t); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); tabBar.append(b); });
     pick(0);
     document.getElementById('fcmDetail').replaceChildren(); // popup flow bán hàng: không kèm các case chi tiết
+    setFlowNote(null);
   } else {
     document.getElementById('fcmTabs').hidden = true;
     document.getElementById('fcmSvc').hidden = true;
     // Chủ thể không có sơ đồ riêng (vd Phiếu thi công, Voucher): dùng sơ đồ của chủ thể cha gần nhất
     let sf = SUBJECT_FLOW[id];
     for (let a = PARENT.get(node); !sf && a; a = PARENT.get(a)) sf = (a.id && SUBJECT_FLOW[a.id]) || null;
-    if (sf) { svg.style.maxWidth = ''; svg.style.margin = ''; render(id); drawFlowChart(node, sf, svg); svg.setAttribute('aria-label', 'Sơ đồ luồng ' + node.t); }
+    if (sf) { svg.style.maxWidth = ''; svg.style.margin = ''; render(id); drawFlowChart(node, sf, svg, flowHooks(node)); svg.setAttribute('aria-label', 'Sơ đồ chi tiết ' + node.t); }
     else { EG_TARGET = 'fcmSvg'; render(id); EG_TARGET = 'egsvg'; document.getElementById('fcmLegend').hidden = true; }
     title.textContent = 'Chi tiết · ' + node.t;
     const legend = 'Sơ đồ liên kết: bên trái là thực thể nhắc tới ' + node.t + ', bên phải là thực thể ' + node.t + ' nhắc tới (mũi tên 2 đầu: liên kết 2 chiều). Bấm một ô để mở chủ thể đó.';
     if (!EG && !sf) { svg.replaceChildren(); svg.setAttribute('viewBox', '0 0 10 1'); }
     setDesc(desc, sf ? sf.desc : (node.n ? node.n + '. ' : '') + (EG ? legend : ''));
+    setFlowNote(sf);
     fillPopupDetail(node);
     const stabs = SUBJECT_TABS[id], sBar = document.getElementById('fcmTabs');
     if (stabs) {
       const pick = i => {
         [...sBar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
-        setDesc(desc, stabs[i].def.desc); drawFlowChart(node, stabs[i].def, svg);
+        setDesc(desc, stabs[i].def.desc); setFlowNote(stabs[i].def); drawFlowChart(node, stabs[i].def, svg, flowHooks(node));
         // Phần "Các case chi tiết" chỉ hiện các mục của tab đang chọn (giữ nhánh Liên kết)
         const vr = VIEW.root;
         if (stabs[i].keep && vr) VIEW.root = Object.assign(Object.create(Object.getPrototypeOf(vr)), vr, { c: (vr.c || []).filter(k => k.virtual ? stabs[i].links : stabs[i].keep(k)) });

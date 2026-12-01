@@ -1,7 +1,7 @@
-/* Thư viện dùng chung: vẽ sơ đồ chi tiết + hiển thị tài liệu Markdown.
-   Dùng ở: mọi file so-do-chi-tiet.html trong nghiep-vu (mở riêng) và mindmap-don-hang.html (scripts/embed-docs.py chép nguyên file vào giữa FLOWLIB:BEGIN / FLOWLIB:END).
+/* Thư viện dùng chung: vẽ sơ đồ chi tiết + hiển thị mô tả và tài liệu Markdown.
+   Dùng ở: mọi file so-do-chi-tiet.html trong nghiep-vu (mở riêng) và mindmap-don-hang-v2.html (scripts/embed-docs.py chép nguyên file vào giữa FLOWLIB:BEGIN / FLOWLIB:END).
    Cần sẵn 2 hàm el(tag, cls, text) và sv(tag, attrs, text). */
-const FK = { st: 1, A: 2, B: 4, dep: 5, done: 3, inv: 7, gn: 8, na: 10, d: 10, o: 12, pb: 14 };
+const FK = { st: 15, A: 2, B: 4, dep: 5, done: 3, inv: 7, gn: 8, na: 10, d: 10, o: 12, pb: 14, x: 9 };
 
 function fitText(g, el1, text, maxW, maxLines, mk) {
   if (!text) return false;
@@ -25,13 +25,19 @@ function fitText(g, el1, text, maxW, maxLines, mk) {
   return cut;
 }
 
-/* hooks (tùy chọn): canGo(n) → ô bấm được sang chủ thể khác · go(id) mở chủ thể đó · howKey(n) / how(k) mở hướng dẫn thao tác */
+/* hooks (nơi gọi truyền vào, đều tùy chọn):
+   noLinks  true ⇒ không ô nào bấm được (sơ đồ luồng bán hàng của kênh)
+   canGo(g) ⇒ mã chủ thể g có sơ đồ để mở · go(g, tab) mở sơ đồ đó (tab: phần sau dấu # trong mã, vd 'mobix#Vật tư')
+   howKey(k) ⇒ k nếu có hướng dẫn thao tác cho ô 'how:k' · how(k) mở hướng dẫn đó */
 function drawFlowChart(node, def, svg, hooks = {}) {
+  const linkable = g => !!(g && !hooks.noLinks && hooks.canGo && hooks.canGo(g));
   const CW = 228, BW = 182, RH = 112, BH = 88, X0 = 16, Y0 = 34, DW = 116, DH = 68;
   const N = {};
-  def.nodes.forEach(([id, c, r, t, s, sys, k, go]) => {
+  def.nodes.forEach(([id, c, r, t, s, sys, k, go0]) => {
     const d = k === 'd';
-    N[id] = { id, t, s, sys, k, go, d, x: X0 + c * CW + (d ? (BW - DW) / 2 : 0), y: Y0 + r * RH + (d ? (BH - DH) / 2 : 0), w: d ? DW : BW, h: d ? DH : BH };
+    // go 'mobix#Vật tư': mở popup mobix ở đúng tab "Vật tư"
+    const [go, gtab] = (go0 || '').split('#');
+    N[id] = { id, t, s, sys, k, go: go || undefined, gtab, d, x: X0 + c * CW + (d ? (BW - DW) / 2 : 0), y: Y0 + r * RH + (d ? (BH - DH) / 2 : 0), w: d ? DW : BW, h: d ? DH : BH };
   });
   const VW = Math.max(...Object.values(N).map(n => n.x + n.w)) + 24;
   const VH = Math.max(...Object.values(N).map(n => n.y + n.h)) + 18;
@@ -64,7 +70,7 @@ function drawFlowChart(node, def, svg, hooks = {}) {
     n.start = !ES.some(e => e.b === n.id);
     n.end = !ES.some(e => e.a === n.id) && n.k !== 'na';
   });
-  drawLegend(def, ES);
+  drawLegend(def, ES, def.nodes.some(n => { const g = n[7] && n[7].split('#')[0]; return linkable(g) && (g !== node.id || n[7].includes('#')); }));
   const spread = (key, list, n, side, other) => {
     if (n.d || list.length < 2) return;
     const vert = side === 'l' || side === 'r';
@@ -109,16 +115,16 @@ function drawFlowChart(node, def, svg, hooks = {}) {
     svg.append(g); edges.push({ g, a, b });
   });
   // Sơ đồ luồng bán hàng (kênh): ô không bấm mở chủ thể khác; sơ đồ của chủ thể (vd Khoản thu) thì bấm được
-  const canGo = n => !!(n.go && n.go !== node.id && hooks.canGo && hooks.canGo(n));
+  const canGo = n => linkable(n.go) && (n.go !== node.id || n.gtab);  // gtab: chuyển sang tab khác của chính popup
   // Ô có hướng dẫn thao tác + tool (vd Hoàn tất phiếu quầy, Hoàn tất đơn Vendor): bấm được ở mọi sơ đồ
-  const howKey = n => (hooks.howKey ? hooks.howKey(n) : null);
+  const howKey = n => n.go && n.go.startsWith('how:') && hooks.howKey ? hooks.howKey(n.go.slice(4)) : null;
   const wrap = (t, n) => { const out = []; let cur = ''; (t || '').split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > n && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur); return out; };
   Object.values(N).forEach(n => {
     const col = `var(--b${FK[n.k] || 10})`, root = n.k === 'st' && false;
     const g = sv('g', { 'data-id': n.id, class: 'fcb' + (n.k === 'na' ? ' na' : '') + (canGo(n) || howKey(n) ? ' go' : ''), tabindex: 0, role: canGo(n) || howKey(n) ? 'button' : 'img', 'aria-label': [n.t, n.s, n.sys].filter(Boolean).join(' · ') });
     if (n.d) {
       const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
-      g.append(sv('polygon', { points: `${cx},${n.y} ${n.x + n.w},${cy} ${cx},${n.y + n.h} ${n.x},${cy}`, style: `fill: color-mix(in srgb, var(--b5) 12%, var(--surface)); stroke: var(--b5)` }));
+      g.append(sv('polygon', { points: `${cx},${n.y} ${n.x + n.w},${cy} ${cx},${n.y + n.h} ${n.x},${cy}`, style: `fill: color-mix(in srgb, var(--b16) 12%, var(--surface)); stroke: var(--b16)` }));
       const lines = wrap(n.t, 13);
       lines.forEach((l, i) => g.append(sv('text', { class: 'fct', x: cx, y: cy + 4 + (i - (lines.length - 1) / 2) * 13, 'text-anchor': 'middle' }, l)));
     } else {
@@ -126,6 +132,8 @@ function drawFlowChart(node, def, svg, hooks = {}) {
       svg.append(g);
       if (n.end) g.append(sv('text', { class: 'fc-endflag', x: n.x + n.w - 6, y: n.y + 13, 'text-anchor': 'end', style: `fill: ${col}` }, '⏹'));
       if (howKey(n)) g.append(sv('text', { class: 'fc-tool', x: n.x + n.w - (n.end ? 18 : 6), y: n.y + 14, 'text-anchor': 'end' }, '🛠'));
+      // Ô mở được sơ đồ con: icon ↗ ở góc dưới phải
+      else if (canGo(n)) g.append(sv('text', { class: 'fc-sub', x: n.x + n.w - 6, y: n.y + n.h - 5, 'text-anchor': 'end', style: `fill: ${col}` }, '↗'));
 
       const maxW = n.w - 16;
       // Tiêu đề tối đa 2 dòng; mô tả dùng phần còn lại (3 dòng nếu tiêu đề 1 dòng, 2 dòng nếu tiêu đề 2 dòng)
@@ -140,8 +148,8 @@ function drawFlowChart(node, def, svg, hooks = {}) {
     g.addEventListener('mouseenter', () => on(true)); g.addEventListener('mouseleave', () => on(false));
     g.addEventListener('focus', () => on(true)); g.addEventListener('blur', () => on(false));
     if (canGo(n)) {
-      g.addEventListener('click', () => hooks.go(n.go));
-      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hooks.go(n.go); } });
+      g.addEventListener('click', () => hooks.go(n.go, n.gtab));
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hooks.go(n.go, n.gtab); } });
     } else if (howKey(n)) {
       const k = howKey(n);
       g.addEventListener('click', () => hooks.how(k));
@@ -153,7 +161,7 @@ function drawFlowChart(node, def, svg, hooks = {}) {
 }
 
 /* Chú giải dưới phần mô tả popup: hình dạng ô và kiểu đường có trong sơ đồ đang xem */
-function drawLegend(def, ES) {
+function drawLegend(def, ES, hasSub) {
   const box = document.getElementById('fcmLegend'); if (!box) return;
   box.replaceChildren();
   const ic = (svgInner, w = 26) => { const x = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); x.setAttribute('viewBox', `0 0 ${w} 16`); x.setAttribute('width', w); x.setAttribute('height', 16); x.innerHTML = svgInner; return x; };
@@ -163,14 +171,33 @@ function drawLegend(def, ES) {
   if (def.nodes.some(n => n[6] === 'd')) item(ic('<polygon points="13,1 25,8 13,15 1,8" class="lg-dia"/>'), 'Quyết định');
   item(ic('<rect x="1.5" y="2.5" width="23" height="11" rx="2.5" class="lg-end"/>'), 'Kết thúc ⏹');
   item(ic('<path d="M1,8 H21" class="lg-line"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Luồng xử lý');
-  if (ES.some(e => e.o.dash)) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr lg-sig"/>'), '⚡ Tín hiệu / sự kiện');
+  // Nét đứt có 3 nghĩa: tín hiệu (màu hóa đơn) · nhánh dừng / không thành công (xám) · nhánh phụ có điều kiện (màu khác)
+  const dashSig = e => e.o.dash && e.o.c === 'inv', dashStop = e => e.o.dash && e.o.c === 'na';
+  if (ES.some(dashSig)) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr lg-sig"/>'), '⚡ Tín hiệu, sự kiện (vd tín hiệu xuất hóa đơn)');
+  if (ES.some(dashStop)) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Nhánh dừng / không thành công');
+  if (ES.some(e => e.o.dash && !dashSig(e) && !dashStop(e))) item(ic('<path d="M1,8 H21" class="lg-line lg-dash"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Nhánh phụ, có điều kiện');
   if (ES.some(e => e.o.mx)) item(ic('<path d="M1,3 H12 V8 H21 M1,13 H12 V8" class="lg-line"/><path d="M19,4 L25,8 L19,12 z" class="lg-arr"/>'), 'Gom về 1 bước');
-  if (def.nodes.some(n => n[6] === 'na')) item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box lg-na"/>'), 'Chưa có thông tin');
+  // Ô nét đứt: kết thúc không thành công / dừng, hoặc chưa có thông tin
+  const naStop = n => n[6] === 'na' && /không thành công|Hủy|dừng|NOT OK/i.test(n[3] + ' ' + n[4]);
+  if (def.nodes.some(naStop)) item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box lg-na"/>'), 'Kết thúc không thành công / dừng');
+  if (def.nodes.some(n => n[6] === 'na' && !naStop(n))) item(ic('<rect x="1" y="2" width="24" height="12" rx="2.5" class="lg-box lg-na"/>'), 'Chưa có thông tin');
   item(el('span', 'lg-sys', '◉'), 'Hệ thống / tool thực hiện');
+  if (hasSub) item(el('span', 'lg-sub', '↗'), 'Bấm để mở sơ đồ con');
   if (def.notes && def.notes.length) item(ic('<rect x="1" y="2" width="24" height="12" rx="4" class="lg-band"/>'), 'Dải nhánh nghiệp vụ');
   box.hidden = false;
 }
 
+/* Mô tả popup: nhiều dòng "Tổng quan: … / Mục đích: … / Luồng chính: …" thì hiện từng dòng, nhãn in đậm */
+function setDesc(box, text) {
+  box.replaceChildren();
+  const lines = String(text || '').split('\n').filter(Boolean);
+  if (lines.length < 2 && !/^(Tổng quan|Mục đích|Luồng chính):/.test(lines[0] || '')) { box.textContent = text || ''; return; }
+  lines.forEach(l => {
+    const m = /^(Tổng quan|Mục đích|Luồng chính):\s*(.*)$/.exec(l), row = el('div', 'desc-row' + (m ? '' : ' desc-warn'));
+    if (m) { row.append(el('b', null, m[1] + ': '), m[2]); } else row.textContent = l;
+    box.append(row);
+  });
+}
 
 // Markdown tối giản: tiêu đề, đoạn, danh sách (lồng theo thụt lề), bảng, trích dẫn, kẻ ngang, **đậm**, `code`, [link](…)
 // link(href) do nơi gọi truyền vào: trả hàm (bấm để mở) hoặc chuỗi URL; null ⇒ chỉ hiện chữ

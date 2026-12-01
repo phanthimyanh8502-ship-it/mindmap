@@ -5,20 +5,39 @@ function sv(tag, attrs, text) { const e = document.createElementNS(SVGNS, tag); 
 const readJson = id => { const x = document.getElementById(id); try { return x ? JSON.parse(x.textContent) : {}; } catch (e) { return {}; } };
 
 (function () {
-  const F = readJson('flowData'), DOCS = readJson('docsData'), INDEX = readJson('flowIndex');
+  const F = readJson('flowData'), DOCS = readJson('docsData'), INDEX = readJson('flowIndex'); // INDEX: mã sơ đồ → { folder, tab }
   const folder = F.folder || '';
   const up = '../'.repeat(folder.split('/').length + 1); // từ thư mục này về gốc repo
-  const pageOf = key => up + 'nghiep-vu/' + key + '/so-do-chi-tiet.html';
+  const pageOf = (key, tab) => up + 'nghiep-vu/' + key + '/so-do-chi-tiet.html' + (tab ? '#' + encodeURIComponent(tab) : '');
   document.getElementById('sdTitle').textContent = 'Sơ đồ chi tiết · ' + F.title;
-  document.getElementById('sdNote').textContent = F.note || '';
-  document.getElementById('sdDesc').textContent = F.desc || '';
-  document.getElementById('sdHome').href = up + 'mindmap-don-hang.html';
+  document.getElementById('sdHome').href = up + 'mindmap-don-hang-v2.html';
   const svg = document.getElementById('fcmSvg');
-  // Ô trỏ sang chủ thể khác có sơ đồ chi tiết: bấm mở trang của chủ thể đó
-  drawFlowChart({ id: F.id, t: F.title }, F, svg, { canGo: n => !!INDEX[n.go], go: id => { location.href = pageOf(INDEX[id]); } });
+  // Các tab: tab đầu là sơ đồ chính, sau đó là F.tabs
+  const tabs = [{ ...F, tab: F.tab || F.title }, ...(F.tabs || [])];
+  // Ô trỏ sang sơ đồ khác: cùng trang thì đổi tab, khác trang thì mở trang đó (đúng tab nếu có)
+  const go = (g, tab) => {
+    const t = INDEX[g]; if (!t) return;
+    const name = tab || t.tab;
+    if (t.folder === folder) { const i = tabs.findIndex(x => x.tab === name || x.id === g); if (i >= 0) { pick(i); return; } }
+    location.href = pageOf(t.folder, name);
+  };
+  const bar = document.getElementById('sdTabs');
+  const pick = i => {
+    [...bar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    const t = tabs[i];
+    document.getElementById('sdNote').textContent = t.note || '';
+    setDesc(document.getElementById('sdDesc'), t.desc);
+    drawFlowChart({ id: t.id, t: F.title }, t, svg, { canGo: g => !!INDEX[g], go });
+    svg.setAttribute('aria-label', 'Sơ đồ chi tiết ' + F.title + (tabs.length > 1 ? ' · ' + t.tab : ''));
+    if (tabs.length > 1) history.replaceState(null, '', '#' + encodeURIComponent(t.tab));
+  };
+  tabs.forEach((t, i) => { const b = el('button', 'btn', t.tab); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); bar.append(b); });
+  bar.hidden = tabs.length < 2;
+  const want = decodeURIComponent(location.hash.slice(1));
+  pick(Math.max(0, tabs.findIndex(t => t.tab === want)));
   // Tài liệu của thư mục (nội dung nút 📄 Tài liệu): quy trình nghiệp vụ + input/README.md
   const box = document.getElementById('sdDocs');
-  const folders = new Set(Object.values(INDEX));
+  const folders = new Set(Object.values(INDEX).map(x => x.folder));
   const link = href => { const k = docTargetFrom(folder, href); return folders.has(k) ? pageOf(k) : null; };
   [['quy-trinh-nghiep-vu.md', '📄 Quy trình nghiệp vụ', DOCS.flow], ['input/README.md', '📥 Tài liệu · Tool · Thao tác', DOCS.input]].forEach(([file, h, md]) => {
     if (!md) return;
