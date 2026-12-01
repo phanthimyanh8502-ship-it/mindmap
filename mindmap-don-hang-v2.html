@@ -1179,20 +1179,20 @@ const FCH = [
 ].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 39, w: 240, h: 35, col: 2, t, s, small: 1 }));   // 16 kênh: ô thấp, sát nhau cho vừa cột
 const FN = [
   ...FCH,
-  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo gói, giá, cách thanh toán, hình thức triển khai', minor: 1 },
-  { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Ghi nhận khách mua dịch vụ, thiết bị gì, qua kênh nào' },
-  { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Hủy đơn chưa hoàn tất; đơn đã trả tiền phải được duyệt', minor: 1 },
-  { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Hồ sơ khách: thông tin, dịch vụ đang dùng, trạng thái' },
-  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Số tiền khách phải trả cho đơn; theo dõi đã trả hay chưa' },
-  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Phiếu thi công, giao tại quầy hoặc giao qua nhà cung cấp' },
-  { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'BBĐT / PLHĐ', s: 'Biên bản điện tử, phụ lục hợp đồng khách ký xác nhận' },
-  { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Hệ thống tự xuất hóa đơn dịch vụ, thiết bị theo từng đợt' },
+  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo gói cước, giá để kênh bán chọn khi lên đơn', minor: 1 },
+  { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Khách chốt mua gì thì tạo đơn; từ đơn sinh các bước sau' },
+  { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Khách không mua nữa thì hủy đơn; đã trả tiền phải duyệt', minor: 1 },
+  { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Hồ sơ khách gắn với đơn; hóa đơn lấy thông tin từ đây' },
+  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Số tiền khách phải trả cho đơn; trả xong mới xuất hóa đơn' },
+  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp dịch vụ, thiết bị của đơn tại nhà khách hoặc quầy' },
+  { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'BBĐT / PLHĐ', s: 'Khách ký điện tử xác nhận dịch vụ trong đơn' },
+  { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Hóa đơn của đơn: xuất khi khách trả tiền hoặc giao xong' },
   { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu hóa đơn vào từng tháng khách dùng dịch vụ' },
-  { id: 'postproc', x: 1224, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu, tiền cọc vào hóa đơn; gửi hóa đơn điện tử' },
-  { id: 'prepaid',  x: 1224, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Cộng tiền gói trả trước vào hợp đồng, mỗi đơn một lần' },
-  { id: 'mat-ptc',  x: 950,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư của kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
-  { id: 'mat-counter', x: 950, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Vật tư cho giao dịch tại quầy: tạm ứng, sử dụng, thu hồi', minor: 1 },
-  { id: 'scm',      x: 1224, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho tổng: cấp, nhận lại, đối soát vật tư cho kỹ thuật, quầy', minor: 1 }
+  { id: 'postproc', x: 1224, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Dùng tiền khách đã trả trừ vào hóa đơn; gửi hóa đơn điện tử' },
+  { id: 'prepaid',  x: 1224, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Đơn có gói trả trước: cộng tiền gói vào hợp đồng của khách' },
+  { id: 'mat-ptc',  x: 950,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư kỹ thuật TIN/PNC dùng để lắp đặt cho đơn của khách', minor: 1 },
+  { id: 'mat-counter', x: 950, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Thiết bị, vật tư quầy giao cho khách khi đơn giao tại quầy', minor: 1 },
+  { id: 'scm',      x: 1224, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho tổng cấp vật tư cho kỹ thuật, quầy dùng cho đơn', minor: 1 }
 ];
 const FE = [
   // Cả khối Kênh bán tạo Đơn hàng: 1 mũi tên từ cạnh phải khung Kênh bán sang ô Đơn hàng (không nối từng kênh)
