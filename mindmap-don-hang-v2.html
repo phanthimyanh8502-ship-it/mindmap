@@ -2332,10 +2332,52 @@ let FCM_ID = null, FCM_BACK = null, FCM_HIST = [];
 const PAGES_BASE = 'https://phanthimyanh8502-ship-it.github.io/mindmap/';
 const flowHooks = node => ({ noLinks: !!FLOWCHART[node.id], canGo: g => !!NODES[g] && g !== 'nophieu', go: openPopup, howKey: k => (HOW[k] ? k : null), how: openHowKey });
 /* Ghi chú sơ đồ thể hiện gì + file nguồn + nút mở trang riêng (sơ đồ chi tiết lấy từ nghiep-vu/<thư mục>/so-do-chi-tiet.html) */
+/* Sơ đồ chi tiết tải lúc bấm xem từ nghiep-vu/<thư mục>/so-do-chi-tiet.html (khối flowData).
+   Nơi tải: mở từ GitHub Pages ⇒ cùng chỗ; nơi khác (vd artifact) ⇒ bản trên GitHub Pages; mở file:// ⇒ trình duyệt chặn, dùng bản nhúng sẵn.
+   Bản nhúng sẵn (SUBJECT_FLOW, scripts/embed-docs.py) luôn có để popup không bao giờ trống. */
+const FLOW_SRC = {};  // thư mục → 'loading' | 'file' | 'embed'
+const pageBase = () => location.protocol === 'file:' ? null : (/^https?:\/\/([^/]*github\.io|localhost|127\.0\.0\.1)(:\d+)?\//.test(location.href) ? '' : PAGES_BASE);
+function loadFolderFlow(folder) {
+  if (FLOW_SRC[folder]) return;
+  const base = pageBase();
+  if (base === null) { FLOW_SRC[folder] = 'embed'; return; }
+  FLOW_SRC[folder] = 'loading';
+  fetch(base + 'nghiep-vu/' + folder + '/so-do-chi-tiet.html', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(html => {
+      const m = /<script type="application\/json" id="flowData">([\s\S]*?)<\/script>/.exec(html);
+      if (!m) throw new Error('no flowData');
+      const f = JSON.parse(m[1]);
+      let changed = false;
+      // Cập nhật đúng object đang dùng (SUBJECT_TABS giữ tham chiếu tới chúng)
+      [f, ...(f.tabs || []).map(t => ({ ...t, folder: f.folder, title: f.title }))].forEach(d => {
+        const cur = SUBJECT_FLOW[d.id]; const next = { ...d }; delete next.tabs;
+        if (!cur) { SUBJECT_FLOW[d.id] = next; changed = true; return; }
+        if (JSON.stringify([cur.desc, cur.nodes, cur.edges, cur.note]) !== JSON.stringify([next.desc, next.nodes, next.edges, next.note])) changed = true;
+        Object.assign(cur, next);
+      });
+      FLOW_SRC[folder] = 'file';
+      refreshOpenFlow(folder, changed);
+    })
+    .catch(() => { FLOW_SRC[folder] = 'embed'; refreshOpenFlow(folder, false); });
+}
+/* Popup đang mở sơ đồ của thư mục vừa tải: vẽ lại nếu dữ liệu khác, luôn cập nhật dòng nguồn */
+function refreshOpenFlow(folder, changed) {
+  const m = document.getElementById('fcModal');
+  if (m.hidden || !FCM_ID) return;
+  const sel = document.querySelector('#fcmTabs [aria-selected="true"]'), tab = sel && !document.getElementById('fcmTabs').hidden ? sel.textContent : undefined;
+  const def = (SUBJECT_TABS[FCM_ID] || []).find(x => x.t === tab)?.def || SUBJECT_FLOW[FCM_ID];
+  if (!def || def.folder !== folder) return;
+  if (changed) { const y = document.querySelector('.fcm-body').scrollTop; showPopup(FCM_ID, tab); document.querySelector('.fcm-body').scrollTop = y; }
+  else setFlowNote(def);
+}
 function setFlowNote(def) {
   const box = document.getElementById('fcmNote'); box.replaceChildren();
   if (!def || !def.folder) return;
-  const src = el('span', 'doc-src', 'Nguồn: nghiep-vu/' + def.folder + '/so-do-chi-tiet.html ');
+  loadFolderFlow(def.folder);
+  const st = FLOW_SRC[def.folder];
+  const where = st === 'file' ? '✓ Đã tải từ ' : st === 'loading' ? '… Đang tải từ ' : 'Bản nhúng sẵn trong mindmap (không tải được file lúc xem) · nguồn: ';
+  const src = el('span', 'doc-src', where + 'nghiep-vu/' + def.folder + '/so-do-chi-tiet.html ');
   // Mở từ repo (file local) hoặc GitHub Pages: link tương đối; nơi khác (vd artifact 1 file): link tới bản trên GitHub Pages
   const rel = 'nghiep-vu/' + def.folder + '/so-do-chi-tiet.html' + (def.tab ? '#' + encodeURIComponent(def.tab) : '');
   const near = /^(file:|https?:\/\/[^/]*github\.io\/)/.test(location.href);
