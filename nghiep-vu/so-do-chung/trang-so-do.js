@@ -64,18 +64,35 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     return m ? m[1].trim() : '';
   };
   const docLinkIn = base => href => { const k = docTargetFrom(base, href); return folders.has(k) ? pageOf(k, 'tai-lieu') : null; };
+  // Popup Tài liệu: bỏ mã BR / REQ / CL khi hiển thị (file .md gốc giữ nguyên mã)
+  function stripCodes(md) {
+    const C = '(?:BR|REQ|CL)-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*';
+    const LIST = C + '(?:\\s*(?:,|→|–|và)\\s*' + C + ')*';
+    return md.split('\n').map(line => {
+      let l = line;
+      l = l.replace(new RegExp('\\s*\\(\\s*' + LIST + '\\s*\\)', 'g'), '');                 // (BR-XHD-03) · (BR-13 → BR-17)
+      l = l.replace(new RegExp('\\(\\s*' + LIST + '\\s*:\\s*', 'g'), '(');                  // (BR-GH-11: … ) → ( … )
+      l = l.replace(new RegExp('([,;]\\s*)' + LIST + '(?=\\s*[),;.]|$)', 'g'), '');         // …, BR-03)
+      l = l.replace(new RegExp('^(\\s*(?:[-*]|\\d+\\.)\\s+)' + LIST + '\\s*:\\s*'), '$1');  // - BR-GH-01: …
+      l = l.replace(new RegExp('(^|[.;]\\s+)' + LIST + '\\s*:\\s*([a-zà-ỹđ]?)', 'g'), (m, a, c) => a + (/\./.test(a) ? c.toUpperCase() : c));  // . BR-GH-02: … (viết hoa sau dấu chấm)
+      l = l.replace(new RegExp('\\s*' + LIST, 'g'), '');                                   // còn sót: tiêu đề, giữa câu
+      l = l.replace(/\(\s*\)/g, '').replace(/\s+([,.;:)])/g, '$1').replace(/\(\s+/g, '(').replace(/ {2,}/g, ' ').replace(/[,;]\s*$/, '');
+      l = l.replace(/^(\s*(?:[-*]|\d+\.)\s+)([a-zà-ỹđ])/, (m, a, b) => a + b.toUpperCase());   // viết hoa đầu mục sau khi bỏ nhãn
+      return l;
+    }).join('\n');
+  }
   let docsBuilt = false;
   function docsView() {
     document.getElementById('sdTitle').textContent = 'Tài liệu · ' + (((/^#\s+(?:RULE (?:CHỦ THỂ )?— )?(.*)/m.exec(DOCS.flow || '') || [])[1]) || F.title);
     if (docsBuilt) return; docsBuilt = true;
-    const inp = DOCS.input || '', md = (box, txt) => box.append(mdRender(txt.replace(/^### /gm, '#### '), docLinkIn(folder + '/input')));
+    const inp = stripCodes(DOCS.input || ''), md = (box, txt) => box.append(mdRender(txt.replace(/^### /gm, '#### '), docLinkIn(folder + '/input')));
     const wrap = el('section', 'doc-md doc-sum sd-sum');
     wrap.append(el('p', 'doc-src', 'nghiep-vu/' + folder + '/'));
     const card = (icon, title, sub) => { const c = el('section', 'doc-card'); c.append(el('h3', null, icon + ' ' + title)); if (sub) c.append(el('p', 'doc-sub', sub)); wrap.append(c); return c; };
     const sTool = docSection(inp, 'Tool'), sOps = docSection(inp, 'Thao tác'), sMain = docSection(inp, 'Ý chính tài liệu'), sSrc = docSection(inp, 'Nguồn'), sBiz = docSection(inp, 'Nghiệp vụ chính');
     const c1 = card('🛠', 'Tool'); if (sTool) md(c1, sTool); else c1.append(el('p', 'doc-none', 'Chưa ghi menu / link tool cho chủ thể này.'));
     const c2 = card('▶', 'Thao tác'); if (sOps) md(c2, sOps); else c2.append(el('p', 'doc-none', 'Chưa có các bước thao tác.'));
-    const c3 = sMain || !sBiz ? card('📥', 'Tài liệu nhận được', sMain ? 'Ý chính, BR của từng tài liệu (không mô tả giao diện, trường)' : '') : card('📋', 'Nghiệp vụ chính', 'Theo thông tin QC cung cấp');
+    const c3 = sMain || !sBiz ? card('📥', 'Tài liệu nhận được', sMain ? 'Ý chính của từng tài liệu (không mô tả giao diện, trường)' : '') : card('📋', 'Nghiệp vụ chính', 'Theo thông tin QC cung cấp');
     if (sMain || sBiz) {
       md(c3, sMain || sBiz);
       // Nguồn: chỉ tên tài liệu (file gốc trong `…`; dòng không có file thì lấy phần tên trước ":" hoặc "(")

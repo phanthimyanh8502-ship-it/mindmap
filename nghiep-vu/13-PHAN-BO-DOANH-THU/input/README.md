@@ -38,7 +38,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 - Chia 4 module: PBD (phân bổ dương), PBA (phân bổ âm), BCT (báo cáo treo), BCPB (báo cáo doanh thu phân bổ).
 - PBD, PBA chạy tự động; BCT, BCPB là báo cáo trên menu Master doanh thu.
-- CL-PBD-01, CL-PBA-01 đã chốt 13/11/2026 (CL-PBA-01 chốt tạm theo PO); CL-BCT-02 (hóa đơn thay thế trên báo cáo treo) còn chờ BA.
+- 2 clarification đã chốt 13/11/2026 (CL-PBD-01, CL-PBA-01), trong đó 1 mục chốt tạm theo PO (CL-PBA-01). Còn chờ BA: hóa đơn thay thế trên báo cáo treo (CL-BCT-02).
 
 ## File trong thư mục này
 

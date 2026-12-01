@@ -1284,7 +1284,7 @@ function docButton(id) {
   b.addEventListener('click', e => { e.stopPropagation(); openDoc(key); });
   // Ghi chú ngay cạnh nút: tài liệu gồm những gì
   const hasMain = !!DOC_PAGES[key].main;
-  const hint = '🛠 Tool thao tác, cập nhật · Tool kiểm tra · ▶ Các bước thao tác · ' + (hasMain ? '📥 Ý chính, BR của tài liệu nhận được' : '📋 Nghiệp vụ chính (QC cung cấp)');
+  const hint = '🛠 Tool thao tác, cập nhật · Tool kiểm tra · ▶ Các bước thao tác · ' + (hasMain ? '📥 Ý chính tài liệu nhận được' : '📋 Nghiệp vụ chính (QC cung cấp)');
   b.title = 'Tài liệu gồm: ' + hint;
   const w = el('span', 'doc-wrap'); w.append(b, el('span', 'doc-hint', hint));
   return w;

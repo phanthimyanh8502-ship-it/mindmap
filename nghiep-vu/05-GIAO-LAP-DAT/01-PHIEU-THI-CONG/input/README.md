@@ -48,7 +48,7 @@ Phiếu thi công hoàn tất trên Inside new v5, SPF Web admin hoặc app Mobi
 - Điều kiện hoàn tất PTC chia 5 nhóm: tiên quyết, tác vụ, hợp đồng, đơn hàng, dịch vụ.
 - Tiên quyết: hợp đồng bình thường, PTC chưa Hoàn tất. Tác vụ: check-in / check-out lệch ≤ 50 m, đã phân công nhân sự chính.
 - Hợp đồng, đơn hàng, dịch vụ: khoản thu trên PTC, BBĐT, biên bản nghiệm thu, vật tư hợp lệ, dịch vụ active, MAC online = MAC trên PTC.
-- Điều kiện khoản thu mâu thuẫn với BR-PTK-05 (câu hỏi C1).
+- Điều kiện khoản thu mâu thuẫn với quy tắc hoàn tất PTC mới (BR-PTK-05) (câu hỏi C1).
 
 ### QC xác nhận 19/11/2026
 - PTC tạo từ đơn hàng, hoặc từ hợp đồng khi tạo SR chuyển dịch vụ / chuyển địa điểm / khôi phục dịch vụ.
