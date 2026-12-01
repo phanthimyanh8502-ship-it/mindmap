@@ -1195,7 +1195,8 @@ const FN = [
   { id: 'scm',      x: 1224, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, thu hồi, đối soát cho kỹ thuật và quầy', minor: 1 }
 ];
 const FE = [
-  ...FCH.map(c => ({ a: c.id, b: 'order', main: 1, lane: 283 })),   // làn gom ngoài khung Kênh bán
+  // Cả khối Kênh bán tạo Đơn hàng: 1 mũi tên từ cạnh phải khung Kênh bán sang ô Đơn hàng (không nối từng kênh)
+  { a: 'channels', b: 'order', main: 1, d: 'M270,326 H294' },
   // Chính sách cung cấp gói SPDV cho các kênh bán: từ đỉnh ô chính sách đi lên, sang trái, xuống đỉnh cột kênh
   { a: 'policy', b: 'channels', l: 'Cung cấp sản phẩm, dịch vụ', d: 'M340,108 V60 H200 V76', lx: 270, ly: 53, always: 1 },
   { a: 'mat-ptc', b: 'policy', l: 'Cung cấp danh sách vật tư', back: 1, fy: -12 },
@@ -2834,7 +2835,7 @@ function buildFlow() {
       w = Math.max(...ch.map(n => n.x + n.w)) + 6 - x, h = Math.max(...ch.map(n => n.y + n.h)) + 10 - y, t = 'KÊNH BÁN · ' + ch.reduce((k, n) => k + (n.t.split(',').length), 0) + ' kênh';
     const g = sv('g', { class: 'fgrp' }); g.append(sv('rect', { class: 'gb', x, y, width: w, height: h, rx: 12 }));
     g.append(sv('rect', { class: 'gt', x: x + 10, y: y - 8, width: t.length * 7.6 + 12, height: 16, rx: 4 })); g.append(sv('text', { x: x + 16, y: y + 4 }, t));
-    svg.append(g); pos.channels = { x, y, w, h }; }
+    svg.append(g); pos.channels = { x, y, w, h, col: 2 }; }
   const edges = [], labels = [], pills = [];
 
   FE.forEach(e => {
