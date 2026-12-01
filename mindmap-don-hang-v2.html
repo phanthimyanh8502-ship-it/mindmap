@@ -1134,7 +1134,7 @@ const FCH = [
 ].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 50, w: 220, h: 42, col: 2, t, s, small: 1 }));
 const FN = [
   ...FCH,
-  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo giá, gói, PTTT, hình thức triển khai dùng khi tạo đơn', minor: 1 },
+  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Cung cấp thông tin sản phẩm, dịch vụ cho các kênh bán', minor: 1 },
   { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Ghi nhận khách mua gì; từ đây sinh hợp đồng, khoản thu, phiếu' },
   { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Hủy đơn của khách; xử lý theo đơn đã hay chưa thanh toán', minor: 1 },
   { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Lưu thông tin khách, dịch vụ, trạng thái; căn cứ xuất hóa đơn' },
