@@ -80,6 +80,8 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fgrp rect.gt { fill: var(--surface); }
 .fgrp text { fill: var(--b1); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
 .fe.always text { opacity: 1; }
+/* Chữ trên đường nối đã rút gọn (QC 01/12/2026): luôn hiện, rê chuột vào ô thì chữ của ô đó đậm lên */
+.fe text { opacity: .9; }
 .flegend .lg-main { stroke: var(--b3); stroke-width: 2.8; }
 .flegend .lg-sub { stroke: var(--muted); stroke-width: 1.5; opacity: .9; stroke-dasharray: 1 4; stroke-linecap: round; }
 .flegend .lg-back { stroke: var(--b1); stroke-width: 1.4; opacity: .7; stroke-dasharray: 7 4; }
@@ -1185,32 +1187,32 @@ const FN = [
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp dịch vụ, thiết bị; xong thì xuất hóa đơn thiết bị' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Khách ký xác nhận dịch vụ' },
   { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
-  { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Gạch nợ xong thì chia doanh thu vào các tháng dùng dịch vụ' },
-  { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu hoặc cọc vào hóa đơn; đẩy HĐ điện tử' },
-  { id: 'prepaid',  x: 1196, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Gạch nợ xong thì cộng tiền gói trả trước vào hợp đồng' },
+  { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Gạch nợ xong thì chia doanh thu vào các tháng dùng dịch vụ' },
+  { id: 'postproc', x: 1224, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu hoặc cọc vào hóa đơn; đẩy HĐ điện tử' },
+  { id: 'prepaid',  x: 1224, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Gạch nợ xong thì cộng tiền gói trả trước vào hợp đồng' },
   { id: 'mat-ptc',  x: 950,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư của kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
   { id: 'mat-counter', x: 950, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Quản lý vật tư cho giao dịch tại quầy: tạm ứng, sử dụng, thu hồi', minor: 1 },
-  { id: 'scm',      x: 1196, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, thu hồi, đối soát cho kỹ thuật và quầy', minor: 1 }
+  { id: 'scm',      x: 1224, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, thu hồi, đối soát cho kỹ thuật và quầy', minor: 1 }
 ];
 const FE = [
   ...FCH.map(c => ({ a: c.id, b: 'order', main: 1, lane: 283 })),   // làn gom ngoài khung Kênh bán
   // Chính sách cung cấp gói SPDV cho các kênh bán: từ đỉnh ô chính sách đi lên, sang trái, xuống đỉnh cột kênh
-  { a: 'policy', b: 'channels', l: 'Cung cấp gói SPDV cho tất cả kênh bán', d: 'M340,108 V60 H200 V76', lx: 270, ly: 53, always: 1 },
-  { a: 'mat-ptc', b: 'policy', l: 'QLCS lấy dữ liệu từ Quản lý vật tư', back: 1, fy: -12 },
+  { a: 'policy', b: 'channels', l: 'Cung cấp sản phẩm, dịch vụ', d: 'M340,108 V60 H200 V76', lx: 270, ly: 53, always: 1 },
+  { a: 'mat-ptc', b: 'policy', l: 'Cung cấp danh sách vật tư', back: 1, fy: -12 },
   { a: 'order', b: 'contract', main: 1 },
   { a: 'order', b: 'receipt', main: 1 },
   { a: 'order', b: 'deploy', main: 1 },
-  { a: 'order', b: 'minutes', l: 'Sinh BBĐT', main: 1 },
-  { a: 'order', b: 'cancel', l: 'Hủy ở HĐ NOT OK V3' },
+  { a: 'order', b: 'minutes', l: 'Sinh biên bản', main: 1 },
+  { a: 'order', b: 'cancel', l: 'Khách hủy đơn' },
   // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho bước Thanh toán trên đường Khoản thu → Xuất hóa đơn
-  { a: 'contract', b: 'invoice', l: 'Thông tin KH · chi nhánh · hiệu lực', main: 1, lane: 937 },
+  { a: 'contract', b: 'invoice', l: 'Thông tin khách hàng', main: 1, lane: 937 },
   { a: 'receipt', b: 'invoice', main: 1, d: 'M816,256 H948', pill: 'Thanh toán', pillTip: 'Khách phải thanh toán khoản thu thì hệ thống mới xuất hóa đơn dịch vụ' },
-  { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1, lane: 937 },
-  { a: 'invoice', b: 'postproc', l: 'Phát hành xong', main: 1 },
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', main: 1, lane: 937 },
+  { a: 'invoice', b: 'postproc', l: 'Phát hành', main: 1, lx: 1192, anchor: 'middle' },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
-  { a: 'postproc', b: 'revenue', l: 'Đã gạch nợ', main: 1, lx: 1293, anchor: 'end' },
-  { a: 'deploy', b: 'mat-ptc', l: 'PTC load vật tư', fy: 18, lane: 846 },
-  { a: 'deploy', b: 'mat-counter', l: 'Phiếu quầy load vật tư', fy: 18, lane: 846 },
+  { a: 'postproc', b: 'revenue', l: 'Đã gạch nợ', main: 1, lx: 1321, anchor: 'end' },
+  { a: 'deploy', b: 'mat-ptc', l: 'Lấy vật tư', fy: 18, lane: 846 },
+  { a: 'deploy', b: 'mat-counter', l: 'Lấy vật tư', fy: 18, lane: 846 },
   { a: 'mat-ptc', b: 'scm', l: 'Tạm ứng' },
   { a: 'mat-counter', b: 'scm', l: 'Tạm ứng' }
 ];
@@ -2825,7 +2827,7 @@ function buildFlow() {
     item(x0 => g.append(sv('line', { class: 'lg-sub', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Liên kết phụ (nét chấm)');
     item(x0 => g.append(sv('line', { class: 'lg-back', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Dữ liệu ngược chiều');
     item(x0 => g.append(sv('rect', { class: 'lg-minor', x: x0 + 3, y: y - 8, width: 20, height: 16, rx: 4 })), 'Ô nhạt: chủ thể phụ');
-    g.append(sv('text', { class: 'lg-tip', x: 1428, y: y + 4, 'text-anchor': 'end' }, 'Rê chuột vào ô xem chữ trên đường · bấm ô mở chi tiết'));
+    g.append(sv('text', { class: 'lg-tip', x: 1428, y: y + 4, 'text-anchor': 'end' }, 'Rê chuột vào ô để làm nổi đường nối · bấm ô mở chi tiết'));
     svg.append(g); }
   // Khung nhóm Kênh bán bao cả cột kênh (ô đích của mũi tên từ Quản lý chính sách)
   { const ch = FN.filter(n => n.small), x = Math.min(...ch.map(n => n.x)) - 12, y = Math.min(...ch.map(n => n.y)) - 18,
