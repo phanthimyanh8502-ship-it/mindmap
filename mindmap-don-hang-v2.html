@@ -1195,6 +1195,8 @@ const FE = [
   { a: 'order', b: 'cancel', l: 'Hủy ở HĐ NOT OK V3' },
   { a: 'contract', b: 'invoice', l: 'Thông tin KH · chi nhánh · hiệu lực', main: 1 },
   { a: 'receipt', b: 'invoice', l: 'Đã TT → xuất DV', main: 1 },
+  // Tiền khách thanh toán (khoản thu) dùng để gạch nợ hóa đơn: đi từ đỉnh ô Khoản thu, vượt qua trên ô Xuất hóa đơn, xuống đỉnh ô Gạch nợ
+  { a: 'receipt', b: 'postproc', l: 'Thanh toán', main: 1, d: 'M790,215 V199 H1240 V213', lx: 1010, ly: 195 },
   { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1 },
   { a: 'invoice', b: 'postproc', l: 'Phát hành xong', main: 1 },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
