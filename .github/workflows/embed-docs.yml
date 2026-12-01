@@ -1,0 +1,50 @@
+# Tự chạy scripts/embed-docs.py mỗi khi có người push file nguồn (so-do-chi-tiet.html, quy-trinh-nghiep-vu.md, input/README.md…)
+# rồi commit phần sinh tự động: khối DOCS trong từng so-do-chi-tiet.html, bảng DETAIL_PAGES / DOC_PAGES và thư viện vẽ trong mindmap-don-hang-v2.html.
+# Nhờ vậy mọi người chỉ sửa file nguồn của thư mục mình, không ai phải chạy script hay commit phần sinh bằng tay ⇒ không conflict ở phần đó.
+name: Cập nhật phần sinh tự động (embed-docs)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nghiep-vu/**'
+      - 'scripts/embed-docs.py'
+      - 'mindmap-don-hang-v2.html'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: embed-docs
+  cancel-in-progress: false
+
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Chạy embed-docs.py
+        run: python3 scripts/embed-docs.py
+
+      - name: Commit phần sinh tự động (nếu có thay đổi)
+        id: commit
+        run: |
+          if git diff --quiet; then echo "Không có gì thay đổi"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(mindmap): cập nhật phần sinh tự động từ file nguồn [bot]"
+          git pull --rebase origin main
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Commit của bot (GITHUB_TOKEN) có thể không tự kích hoạt build GitHub Pages: yêu cầu build lại
+      - name: Build lại GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || echo "Không yêu cầu build được (Pages dùng workflow riêng?) — bỏ qua"

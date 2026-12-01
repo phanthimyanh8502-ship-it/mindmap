@@ -31,4 +31,4 @@ Mỗi file gốc chỉ để ở 1 chủ thể; chủ thể khác dùng chung th
 
 > ⚠️ File gốc là tài liệu nội bộ, repo GitHub đang công khai: `.gitignore` chặn `*.docx`, `*.xlsx`, `*.pdf` trong `nghiep-vu/**/input/`.
 
-Sửa `quy-trinh-nghiep-vu.md`, `input/README.md` hoặc `so-do-chi-tiet.html` xong thì chạy `python3 scripts/embed-docs.py` để cập nhật mindmap, rồi đăng lại artifact.
+**Nhiều người cùng sửa:** `git pull` → chỉ sửa file nguồn của thư mục mình (`so-do-chi-tiet.html` khối `flowData`, `quy-trinh-nghiep-vu.md`, `input/README.md`) → commit + push. Không cần sửa mindmap hay chạy script: GitHub Actions tự chạy `scripts/embed-docs.py` và commit phần sinh tự động; mindmap v2 (popup sơ đồ + nút 📄 Tài liệu) hiện thẳng trang của thư mục nên thấy thay đổi sau vài phút (GitHub Pages lưu tạm ~10 phút). Xem trước trên máy: chạy `python3 scripts/embed-docs.py` rồi mở `mindmap-don-hang-v2.html`.

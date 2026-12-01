@@ -2,7 +2,8 @@
 """Nhúng tài liệu + sơ đồ chi tiết. Chạy lại mỗi khi sửa quy-trinh-nghiep-vu.md, input/README.md hoặc so-do-chi-tiet.html:
     python3 scripts/embed-docs.py
 
-1. Mọi nghiep-vu/**/quy-trinh-nghiep-vu.md (+ input/README.md cùng thư mục) → mindmap-don-hang-v2.html, giữa 2 dấu DOCS:BEGIN / DOCS:END.
+1. v2 không giữ tài liệu: nút 📄 Tài liệu mở popup hiện trang so-do-chi-tiet.html#tai-lieu của thư mục.
+   Script sinh bảng DOC_PAGES (thư mục → tiêu đề, có mục "Ý chính tài liệu" không) cho các thư mục có tài liệu gốc.
 2. Sơ đồ chi tiết: mỗi thư mục chủ thể có nghiep-vu/<thư mục>/so-do-chi-tiet.html (khối flowData = nguồn sự thật của sơ đồ).
    - Kiểm flowData của từng trang, sinh bảng DETAIL_PAGES (mã chủ thể / tab → thư mục) trong mindmap-don-hang-v2.html (giữa FLOWS:BEGIN / FLOWS:END):
      v2 không giữ dữ liệu sơ đồ chi tiết, bấm xem chi tiết là popup hiện nguyên trang so-do-chi-tiet.html.
@@ -26,18 +27,13 @@ def safe(text):  # nhúng vào trong <script>: không được có '</'
     return text.replace('</', '<\\/')
 
 
-# ---- 1. Tài liệu → v2 ----
-# Khóa = đường dẫn thư mục trong nghiep-vu/ (vd 05-GIAO-LAP-DAT/01-PHIEU-THI-CONG)
+# ---- 1. Tài liệu của từng thư mục ----
+# Khóa = đường dẫn thư mục trong nghiep-vu/ (vd 05-GIAO-LAP-DAT/01-PHIEU-THI-CONG); "<thư mục>::input" = input/README.md
 docs = {p.parent.relative_to(ct).as_posix(): p.read_text(encoding='utf-8') for p in sorted(ct.rglob('quy-trinh-nghiep-vu.md'))}
-# Kèm input/README.md (danh sách tài liệu nhận được) với khóa "<thư mục>::input" — hiện ở khối 📥 của nút Tài liệu
 for k in list(docs):
     inp = ct / k / 'input' / 'README.md'
     if inp.exists():
         docs[k + '::input'] = inp.read_text(encoding='utf-8')
-block = '<!-- DOCS:BEGIN -->\n<script type="application/json" id="docsData">' + safe(json.dumps(docs, ensure_ascii=False)) + '</script>\n<!-- DOCS:END -->'
-s = sub_once(v2.read_text(encoding='utf-8'), r'<!-- DOCS:BEGIN -->.*?<!-- DOCS:END -->', block, v2.name)
-v2.write_text(s, encoding='utf-8')
-print(v2.name + ':', f'đã nhúng {len(docs)} file tài liệu')
 
 # ---- 2. Sơ đồ chi tiết ----
 flows, aliases = {}, {}
@@ -83,7 +79,21 @@ for folder in folders:
            '<script type="application/json" id="flowIndex">' + safe(json.dumps(index, ensure_ascii=False)) + '</script>\n<!-- DOCS:END -->')
     page.write_text(sub_once(page.read_text(encoding='utf-8'), r'<!-- DOCS:BEGIN -->.*?<!-- DOCS:END -->', blk, page.name), encoding='utf-8')
 
-# 2b. v2: thư viện vẽ + bảng mã → trang sơ đồ chi tiết
+# 2b. Bảng tài liệu: thư mục có quy trình + tài liệu gốc (input/README.md nhắc .docx/.xlsx/.pdf, URD/PRD hoặc có ## Tool) và có trang sơ đồ
+doc_pages = {}
+for k, md in docs.items():
+    if '::' in k:
+        continue
+    inp = docs.get(k + '::input', '')
+    if not re.search(r'\.(docx|xlsx|pdf)\b|\b(URD|PRD)\b|^##\s+Tool\b', inp, re.I | re.M):
+        continue
+    if k not in folders:
+        print(f'⚠ {k}: có tài liệu nhưng chưa có so-do-chi-tiet.html nên mindmap không hiện nút 📄 Tài liệu')
+        continue
+    m = re.search(r'^#\s+(?:RULE (?:CHỦ THỂ )?— )?(.*)', md, re.M)
+    doc_pages[k] = {'title': (m.group(1).strip() if m else k), 'main': bool(re.search(r'^##\s+Ý chính tài liệu', inp, re.M))}
+
+# 2c. v2: thư viện vẽ + bảng mã → trang sơ đồ chi tiết + bảng tài liệu
 lib = (ct / 'so-do-chung' / 've-so-do.js').read_text(encoding='utf-8')
 if '</' in lib:
     raise SystemExit('ve-so-do.js có chuỗi "</": không nhúng được vào <script>')
@@ -91,6 +101,6 @@ s = v2.read_text(encoding='utf-8')
 s = sub_once(s, r'/\* FLOWLIB:BEGIN.*?/\* FLOWLIB:END \*/',
              '/* FLOWLIB:BEGIN — chép từ nghiep-vu/so-do-chung/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */\n' + lib.rstrip() + '\n/* FLOWLIB:END */', v2.name)
 s = sub_once(s, r'/\* FLOWS:BEGIN \*/.*?/\* FLOWS:END \*/',
-             '/* FLOWS:BEGIN */\nconst DETAIL_PAGES = ' + safe(json.dumps(index, ensure_ascii=False)) + ';\n/* FLOWS:END */', v2.name)
+             '/* FLOWS:BEGIN */\nconst DETAIL_PAGES = ' + safe(json.dumps(index, ensure_ascii=False)) + ';\nconst DOC_PAGES = ' + safe(json.dumps(doc_pages, ensure_ascii=False)) + ';\n/* FLOWS:END */', v2.name)
 v2.write_text(s, encoding='utf-8')
-print(v2.name + ':', f'bảng {len(index)} mã → trang sơ đồ chi tiết ({len(flows)} sơ đồ) + thư viện vẽ; đã ghi tài liệu vào {len(folders)} file so-do-chi-tiet.html')
+print(v2.name + ':', f'bảng tài liệu {len(doc_pages)} thư mục; bảng {len(index)} mã → trang sơ đồ chi tiết ({len(flows)} sơ đồ) + thư viện vẽ; đã ghi tài liệu vào {len(folders)} file so-do-chi-tiet.html')

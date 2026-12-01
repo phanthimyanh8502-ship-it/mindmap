@@ -33,12 +33,19 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     setDesc(document.getElementById('sdDesc'), t.desc);
     drawFlowChart({ id: t.id, t: F.title }, t, svg, { canGo: g => !!INDEX[g], go });
     svg.setAttribute('aria-label', 'Sơ đồ chi tiết ' + F.title + (tabs.length > 1 ? ' · ' + t.tab : ''));
-    if (tabs.length > 1) history.replaceState(null, '', '#' + encodeURIComponent(t.tab));
+    if (tabs.length > 1 && location.hash !== '#' + encodeURIComponent(t.tab)) history.replaceState(null, '', '#' + encodeURIComponent(t.tab));
   };
   tabs.forEach((t, i) => { const b = el('button', 'btn', t.tab); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); bar.append(b); });
   bar.hidden = tabs.length < 2;
-  const want = decodeURIComponent(location.hash.slice(1));
-  pick(Math.max(0, tabs.findIndex(t => t.tab === want)));
+  const showView = () => {
+    const want = decodeURIComponent(location.hash.slice(1)), docsOnly = want === 'tai-lieu';
+    document.body.classList.toggle('docs-only', docsOnly);
+    if (docsOnly) { docsView(); return; }
+    document.getElementById('sdTitle').textContent = 'Sơ đồ chi tiết · ' + F.title;
+    pick(Math.max(0, tabs.findIndex(t => t.tab === want)));
+  };
+  // Popup của mindmap đổi tab / đổi sang tài liệu chỉ bằng phần sau dấu #: không tải lại trang
+  window.addEventListener('hashchange', showView);
   // Tài liệu của thư mục (nội dung nút 📄 Tài liệu): quy trình nghiệp vụ + input/README.md
   const box = document.getElementById('sdDocs');
   const folders = new Set(Object.values(INDEX).map(x => x.folder));
@@ -48,4 +55,46 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     box.append(el('h2', null, h), el('p', 'doc-src', 'nghiep-vu/' + folder + '/' + file), mdRender(md, link));
   });
   box.hidden = !box.children.length;
+
+  /* Chế độ #tai-lieu — giống nút 📄 Tài liệu: 3 thẻ Tool · Thao tác · Tài liệu nhận được (lấy từ input/README.md) + Nguồn.
+     Rule, luồng, các case chi tiết đã có ở sơ đồ và quy-trinh-nghiep-vu.md nên không lặp lại ở đây. */
+  const DOC_GH = 'https://github.com/phanthimyanh8502-ship-it/mindmap/blob/main/nghiep-vu/';
+  const docSection = (txt, name) => {
+    if (!txt) return '';
+    const m = new RegExp('^##\\s+' + name + '\\b[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))', 'mi').exec(txt);
+    return m ? m[1].trim() : '';
+  };
+  const docLinkIn = base => href => { const k = docTargetFrom(base, href); return folders.has(k) ? pageOf(k, 'tai-lieu') : null; };
+  let docsBuilt = false;
+  function docsView() {
+    document.getElementById('sdTitle').textContent = 'Tài liệu · ' + (((/^#\s+(?:RULE (?:CHỦ THỂ )?— )?(.*)/m.exec(DOCS.flow || '') || [])[1]) || F.title);
+    if (docsBuilt) return; docsBuilt = true;
+    const inp = DOCS.input || '', md = (box, txt) => box.append(mdRender(txt.replace(/^### /gm, '#### '), docLinkIn(folder + '/input')));
+    const wrap = el('section', 'doc-md doc-sum sd-sum');
+    wrap.append(el('p', 'doc-src', 'nghiep-vu/' + folder + '/'));
+    const card = (icon, title, sub) => { const c = el('section', 'doc-card'); c.append(el('h3', null, icon + ' ' + title)); if (sub) c.append(el('p', 'doc-sub', sub)); wrap.append(c); return c; };
+    const sTool = docSection(inp, 'Tool'), sOps = docSection(inp, 'Thao tác'), sMain = docSection(inp, 'Ý chính tài liệu'), sSrc = docSection(inp, 'Nguồn'), sBiz = docSection(inp, 'Nghiệp vụ chính');
+    const c1 = card('🛠', 'Tool'); if (sTool) md(c1, sTool); else c1.append(el('p', 'doc-none', 'Chưa ghi menu / link tool cho chủ thể này.'));
+    const c2 = card('▶', 'Thao tác'); if (sOps) md(c2, sOps); else c2.append(el('p', 'doc-none', 'Chưa có các bước thao tác.'));
+    const c3 = sMain || !sBiz ? card('📥', 'Tài liệu nhận được', sMain ? 'Ý chính, BR của từng tài liệu (không mô tả giao diện, trường)' : '') : card('📋', 'Nghiệp vụ chính', 'Theo thông tin QC cung cấp');
+    if (sMain || sBiz) {
+      md(c3, sMain || sBiz);
+      // Nguồn: chỉ tên tài liệu (file gốc trong `…`; dòng không có file thì lấy phần tên trước ":" hoặc "(")
+      const names = [];
+      (sSrc + '\n' + docSection(inp, 'File')).split('\n').forEach(l => {
+        const files = [...l.matchAll(/`([^`]+\.(?:docx|xlsx|pdf))`/gi)].map(x => x[1]);
+        if (files.length) files.forEach(f => names.push(f));
+        else if (/^\s*[-*]\s+/.test(l)) { const t = l.replace(/^\s*[-*]\s+/, '').split(/[:(]/)[0].replace(/[*`\[\]]/g, '').replace(/\s*\d{1,2}\/\d{1,2}\/\d{4}.*$/, '').trim(); if (t) names.push(t); }
+      });
+      const uniq = [...new Set(names)];
+      if (uniq.length) { c3.append(el('h4', null, 'Nguồn')); const ul = el('ul'); uniq.forEach(n => ul.append(el('li', null, n))); c3.append(ul); }
+    } else if (inp) {
+      c3.append(mdRender(inp.split('\n').filter(l => !/^#\s/.test(l) && !/^Tài liệu đầu vào/.test(l)).join('\n').replace(/^## /gm, '#### '), docLinkIn(folder + '/input')));
+    } else c3.append(el('p', 'doc-none', 'Chưa có input/README.md — nguồn ghi ngay trong tài liệu quy trình.'));
+    const foot = el('p', 'doc-foot'); foot.append('Rule, luồng và các case: xem sơ đồ chi tiết. Bản đầy đủ: ');
+    const a = el('a', null, 'quy-trinh-nghiep-vu.md trên GitHub'); a.href = DOC_GH + folder + '/quy-trinh-nghiep-vu.md'; a.target = '_blank'; a.rel = 'noopener'; foot.append(a);
+    wrap.append(foot);
+    document.querySelector('main.page').append(wrap);
+  }
+  showView();
 })();

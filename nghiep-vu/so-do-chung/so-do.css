@@ -108,3 +108,22 @@ body { margin: 0; }
 /* Trong popup của mindmap */
 body.in-frame .crumb, body.in-frame .page > h1 { display: none; }
 body.in-frame .page { padding-top: 6px; }
+/* Chế độ #tai-lieu (nút 📄 Tài liệu của mindmap): chỉ hiện 3 thẻ tài liệu */
+.doc-sum { display: grid; gap: 12px; }
+.doc-sum .doc-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--surface); }
+.doc-sum .doc-card h3 { margin: 0 0 6px; font-size: 14px; }
+.doc-sum .doc-sub, .doc-sum .doc-none { margin: 0 0 6px; color: var(--muted); font-size: 12.5px; }
+.doc-sum ul { margin: 0; padding-left: 18px; }
+.doc-sum li { margin: 4px 0; }
+.doc-sum .tag { margin-left: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.doc-sum .doc-menu { font-family: var(--font-mono); font-size: 12px; }
+.doc-sum .doc-n { font-size: 12.5px; color: var(--muted); word-break: break-word; }
+.doc-sum .doc-op { margin: 6px 0; }
+.doc-sum .doc-op ol { margin: 2px 0 0; padding-left: 20px; font-size: 13px; }
+.doc-sum .doc-foot { margin: 0; color: var(--muted); font-size: 12.5px; }
+body.docs-only #sdTabs, body.docs-only .sd-note, body.docs-only .sd-desc, body.docs-only .fcm-leg, body.docs-only .sd-chart, body.docs-only .sd-docs { display: none !important; }
+body:not(.docs-only) .sd-sum { display: none; }
+.sd-sum > .doc-src { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin: 0; }
+/* Trong popup: chỉ sơ đồ — nội dung tài liệu xem bằng nút 📄 Tài liệu của mindmap */
+body.in-frame:not(.docs-only) .sd-docs { display: none !important; }
+body.in-frame .sd-sum > .doc-src { display: none; }
