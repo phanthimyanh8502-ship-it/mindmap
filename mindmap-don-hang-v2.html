@@ -73,6 +73,8 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fe.on text { fill: var(--ec, var(--fg)); font-weight: 600; opacity: 1; }
 .fe.main path { stroke-width: 2.8; opacity: .95; stroke-dasharray: none; }
 .flegend text { fill: var(--muted); font-size: 12px; }
+.fpill rect { fill: color-mix(in srgb, var(--ec) 14%, var(--surface)); stroke: var(--ec); stroke-width: 1.4; }
+.fpill text { fill: var(--ec); font-size: 11px; font-weight: 700; }
 /* Khung nhóm Kênh bán: chính sách cung cấp gói SPDV cho cả nhóm, không cho riêng 1 kênh */
 .fgrp rect.gb { fill: color-mix(in srgb, var(--b1) 5%, transparent); stroke: var(--b1); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .8; }
 .fgrp rect.gt { fill: var(--surface); }
@@ -1179,15 +1181,15 @@ const FN = [
   { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Ghi nhận khách mua gì; từ đây sinh hợp đồng, khoản thu, phiếu' },
   { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Hủy đơn của khách; xử lý theo đơn đã hay chưa thanh toán', minor: 1 },
   { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Lưu thông tin khách, dịch vụ, trạng thái; căn cứ xuất hóa đơn' },
-  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Khoản thu → Thanh toán → hệ thống xuất hóa đơn dịch vụ' },
+  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Thu tiền khách; trả xong thì hệ thống xuất hóa đơn dịch vụ' },
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp dịch vụ, thiết bị; xong thì xuất hóa đơn thiết bị' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Khách ký xác nhận dịch vụ' },
-  { id: 'invoice',  x: 916,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
+  { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
   { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Gạch nợ xong thì chia doanh thu vào các tháng dùng dịch vụ' },
   { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu hoặc cọc vào hóa đơn; đẩy HĐ điện tử' },
   { id: 'prepaid',  x: 1196, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Gạch nợ xong thì cộng tiền gói trả trước vào hợp đồng' },
-  { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư của kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
-  { id: 'mat-counter', x: 916, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Quản lý vật tư cho giao dịch tại quầy: tạm ứng, sử dụng, thu hồi', minor: 1 },
+  { id: 'mat-ptc',  x: 950,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư của kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
+  { id: 'mat-counter', x: 950, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Quản lý vật tư cho giao dịch tại quầy: tạm ứng, sử dụng, thu hồi', minor: 1 },
   { id: 'scm',      x: 1196, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho vật tư: cấp, thu hồi, đối soát cho kỹ thuật và quầy', minor: 1 }
 ];
 const FE = [
@@ -1200,9 +1202,10 @@ const FE = [
   { a: 'order', b: 'deploy', main: 1 },
   { a: 'order', b: 'minutes', l: 'Sinh BBĐT', main: 1 },
   { a: 'order', b: 'cancel', l: 'Hủy ở HĐ NOT OK V3' },
-  { a: 'contract', b: 'invoice', l: 'Thông tin KH · chi nhánh · hiệu lực', main: 1 },
-  { a: 'receipt', b: 'invoice', l: 'Đã TT → xuất DV', main: 1 },
-  { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1 },
+  // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho bước Thanh toán trên đường Khoản thu → Xuất hóa đơn
+  { a: 'contract', b: 'invoice', l: 'Thông tin KH · chi nhánh · hiệu lực', main: 1, lane: 937 },
+  { a: 'receipt', b: 'invoice', main: 1, d: 'M816,256 H948', pill: '💳 Thanh toán', pillTip: 'Khách phải thanh toán khoản thu thì hệ thống mới xuất hóa đơn dịch vụ' },
+  { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1, lane: 937 },
   { a: 'invoice', b: 'postproc', l: 'Phát hành xong', main: 1 },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   { a: 'postproc', b: 'revenue', l: 'Đã gạch nợ', main: 1, lx: 1293, anchor: 'end' },
@@ -2830,7 +2833,7 @@ function buildFlow() {
     const g = sv('g', { class: 'fgrp' }); g.append(sv('rect', { class: 'gb', x, y, width: w, height: h, rx: 12 }));
     g.append(sv('rect', { class: 'gt', x: x + 10, y: y - 8, width: t.length * 7.6 + 12, height: 16, rx: 4 })); g.append(sv('text', { x: x + 16, y: y + 4 }, t));
     svg.append(g); pos.channels = { x, y, w, h }; }
-  const edges = [], labels = [];
+  const edges = [], labels = [], pills = [];
 
   FE.forEach(e => {
     const A = pos[e.a], B = pos[e.b];
@@ -2864,6 +2867,8 @@ function buildFlow() {
     g.style.setProperty('--ec', stroke);
     g.append(sv('path', { d, [e.rev ? 'marker-start' : 'marker-end']: 'url(#arr)', style: 'stroke: var(--ec)' }));
     if (e.l) { const tx = sv('text', { x: e.lx ?? lx, y: e.ly ?? ly, 'text-anchor': e.anchor || anchor }, e.l); g.append(tx); labels.push([g, tx]); }
+    // Bước nằm trên đường nối (vd 💳 Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
+    if (e.pill) pills.push({ e, A, B, stroke });
     svg.append(g);
     edges.push({ g, a: e.a, b: e.b });
   });
@@ -2891,6 +2896,14 @@ function buildFlow() {
     svg.append(g);
   });
   liftLabels(svg, labels);
+  pills.forEach(({ e, A, stroke }) => {
+    const g = sv('g', { class: 'fpill' }), y = A.y + A.h / 2, x0 = A.x + A.w + 8, x1 = 928;
+    g.style.setProperty('--ec', stroke);
+    g.append(sv('rect', { x: x0, y: y - 11, width: x1 - x0, height: 22, rx: 11 }));
+    g.append(sv('text', { x: (x0 + x1) / 2, y: y + 4, 'text-anchor': 'middle' }, e.pill));
+    if (e.pillTip) g.append(sv('title', null, e.pillTip));
+    svg.append(g);
+  });
 }
 
 function liftLabels(svg, labels) {
