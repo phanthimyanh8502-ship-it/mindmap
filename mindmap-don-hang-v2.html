@@ -526,7 +526,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
     </label>
     <div class="gs-res" id="gqRes" hidden></div>
   </div>
-  <div class="panel flow"><svg id="flow" viewBox="0 40 1440 584" role="img" aria-label="Sơ đồ liên kết: 12 kênh bán (Desktop, Mobile, DKOL, FPL, Shopee, TikTok, W-Sale, CRM, CRM-APP, Momo, VNTT, MB Bank) tạo Đơn hàng; Đơn hàng sinh Hợp đồng, Khoản thu, Giao & lắp đặt; khoản thu và giao & lắp đặt gửi tín hiệu về INVOICE; INVOICE xuất hóa đơn; hóa đơn sang gạch nợ và hậu kỳ; Hủy đơn hàng hủy phiếu thi công và khoản thu"></svg></div>
+  <div class="panel flow"><svg id="flow" viewBox="0 40 1440 584" role="img" aria-label="Sơ đồ liên kết: 16 kênh bán (Desktop, Mobile, DKOL HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen, FPL, Shopee, TikTok, W-Sale, CRM, CRM-APP, Momo, VNTT, MB Bank) tạo Đơn hàng; Đơn hàng sinh Hợp đồng, Khoản thu, Giao & lắp đặt; khoản thu và giao & lắp đặt gửi tín hiệu về INVOICE; INVOICE xuất hóa đơn; hóa đơn sang gạch nợ và hậu kỳ; Hủy đơn hàng hủy phiếu thi công và khoản thu"></svg></div>
 
   <section id="treeSec" hidden>
   <h2 id="treeTitle">Cây chi tiết</h2>
@@ -623,7 +623,12 @@ const CH_OWNER = {
   'grp-sop': 'KhiemBT',
   'ch-desktop': 'KhiemBT',
   'ch-mobile': 'KhiemBT',
-  'ch-dkol': 'TaiTT13',
+  'grp-dkol': 'TaiTT13',
+  'ch-hifpt': 'TaiTT13',
+  'ch-fptvn': 'TaiTT13',
+  'ch-am': 'TaiTT13',
+  'ch-cand': 'TaiTT13',
+  'ch-fcitizen': 'TaiTT13',
   'grp-tmdt': 'HaiPV7',
   'ch-shopee': 'HaiPV7',
   'ch-tiktok': 'HaiPV7',
@@ -638,7 +643,12 @@ const CH_NOTE = {
   'grp-sop': 'Web/App SOP',
   'ch-desktop': 'Web SOP',
   'ch-mobile': 'App SOP',
-  'ch-dkol': 'HiFPT, FPT.vn',
+  'grp-dkol': 'HiFPT, FPT.vn',
+  'ch-hifpt': 'App HiFPT',
+  'ch-fptvn': 'Web FPT.vn',
+  'ch-am': 'Link Sale AM',
+  'ch-cand': 'fpt.vn/vip',
+  'ch-fcitizen': 'fpt.vn/fcitizen',
   'ch-fpl': 'Web FPL',
   'grp-tmdt': 'SPF Retry Order',
   'ch-shopee': 'SPF Retry Order',
@@ -688,7 +698,7 @@ const DATA = {
       ]}
     ]},
 
-    { id: 'channel', col: 2, t: 'Kênh bán', tag: '22 kênh', n: '11 kênh đang tạo được đơn · 11 kênh chưa dùng được', c: [
+    { id: 'channel', col: 2, t: 'Kênh bán', tag: '26 kênh', n: '15 kênh đang tạo được đơn · 11 kênh chưa dùng được', c: [
       { t: 'Sau khi tạo đơn (mọi kênh)', n: 'Đơn tạo xong sẽ có thông tin hợp đồng. Tùy PTTT mà sinh khoản thu và giao & lắp đặt', see: ['contract', 'receipt', 'deploy'] },
       { id: 'grp-sop', t: 'Nhóm SOP', tag: '2 kênh', n: chNote('grp-sop'), c: [
         { id: 'ch-desktop', t: 'Desktop', tag: 'ID 2', n: chNote('ch-desktop'), see: ['receipt', 'deploy'], c: [
@@ -712,21 +722,33 @@ const DATA = {
           ]}
         ]}
       ]},
-      { t: 'Nhóm Online', tag: '2 kênh', c: [
-        { id: 'ch-dkol', t: 'DKOL', tag: 'ID 4', n: chNote('ch-dkol'), see: ['receipt', 'ptc', 'counter', 'vendor', 'nophieu'], c: [
-          { t: 'Dịch vụ đang bán', tag: 'HiFPT · FPT.vn', n: 'Tùy nơi lên đơn và sale team', c: [
-            { t: 'Lên đơn từ HiFPT', n: 'Sale team: Khách hàng bình thường HiFPT', c: [
+      { t: 'Nhóm Online', tag: '6 kênh', c: [
+        { id: 'grp-dkol', t: 'Nhóm DKOL', tag: '5 kênh', n: chNote('grp-dkol'), see: ['receipt', 'ptc', 'counter', 'vendor', 'nophieu'], c: [
+          { id: 'ch-hifpt', t: 'DKOL · HiFPT', tag: 'ID 4', n: chNote('ch-hifpt'), see: ['receipt', 'ptc', 'counter', 'vendor', 'nophieu'], c: [
+            { t: 'Dịch vụ đang bán', tag: 'Bán mới + nâng cấp', n: 'Sale team: Khách hàng bình thường HiFPT', c: [
               { t: 'Bán mới', tag: '11 dịch vụ', c: svc('Net, combo Net–Camera, combo Net–PayTV, TripleF Net–PayTV–Cam, Ultra Fast SA, FPT Play SA, Smart Home, Smart TV, thiết bị modem, thiết bị y tế, Camera combo (lẻ)') },
-              { t: 'Nâng cấp', tag: '3 dịch vụ', c: svc('Cloud, Camera, FPT Play (billing)') }
-            ]},
-            { t: 'Lên đơn từ FPT.vn', n: 'Sale team: DKOL (KH vãng lai), AM (sale IBB), CTV_sale (208), ANCS (239), Đối tác (238)', c: [
-              { t: 'Tool Tao_DH', tag: 'Tool QC', n: 'Lên đơn từ staging.fpt.vn: nhập link gói → tạo đơn hàng → thanh toán (tại nhà / thẻ test / VietQR) → xem đơn', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định, thẻ test nếu cần', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3001'] },
+              { t: 'Nâng cấp', tag: '3 dịch vụ', c: svc('Cloud, Camera, FPT Play (billing)') },
+              { t: 'Nâng cấp theo URD (phase 1)', c: svc('Internet, FPT Play, Camera (chỉ gói Cloud cùng loại), thiết bị (AP, Box)') }
+            ]}
+          ]},
+          { id: 'ch-fptvn', t: 'DKOL · FPT.vn', tag: 'ID 4', n: chNote('ch-fptvn'), see: ['receipt', 'ptc', 'counter', 'vendor', 'nophieu'], c: [
+            { t: 'Tool Tao_DH', tag: 'Tool QC', n: 'Lên đơn từ staging.fpt.vn: nhập link gói → tạo đơn hàng → thanh toán (tại nhà / thẻ test / VietQR) → xem đơn', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định, thẻ test nếu cần', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3001'] },
+            { t: 'Dịch vụ đang bán', tag: 'Bán mới + nâng cấp', n: 'Sale team: DKOL (KH vãng lai), CTV_sale (208), ANCS (239), Đối tác (238)', c: [
               { t: 'Bán mới', c: [
                 { t: 'KH vãng lai', tag: '11 dịch vụ', n: 'Như bán mới HiFPT, thêm HyperFast SA, bỏ thiết bị y tế', c: svc('Net, combo Net–Camera, combo Net–PayTV, TripleF Net–PayTV–Cam, Ultra Fast SA, FPT Play SA, HyperFast SA, Smart Home, Smart TV, thiết bị modem, Camera combo (lẻ)') },
                 { t: 'Sale team còn lại', n: 'Chủ yếu Net và combo của Net. Prepaid là bán mới nhưng ghi nhận cho sale', c: svc('Net, combo của Net, Prepaid') }
               ]},
               { t: 'Nâng cấp', tag: '3 dịch vụ', c: svc('Camera ưu đãi, FPT Play sub, nâng cấp FPT Play (sub)') }
             ]}
+          ]},
+          { id: 'ch-am', t: 'DKOL · AM', tag: 'ID 4', n: chNote('ch-am'), see: ['receipt', 'ptc', 'counter', 'nophieu'], c: [
+            { t: 'Dịch vụ đang bán', tag: 'Bán mới · link Sale AM, khách vãng lai', n: 'Sale team AM (sale IBB). Không bán Smart TV nên không có nhánh Vendor', c: svc('Bộ gói Sales cấu hình trên AM SOP, 9 gói chung cho khách vãng lai') }
+          ]},
+          { id: 'ch-cand', t: 'DKOL · Tri ân CAND', tag: 'ID 4', n: chNote('ch-cand'), see: ['receipt', 'ptc'], c: [
+            { t: 'Dịch vụ đang bán', tag: 'Bán mới · cán bộ chiến sĩ Công an', n: 'Combo, Triple chỉ có phiếu thi công (TIN/PNC)', c: svc('Combo Internet–truyền hình, Triple Internet–truyền hình–Camera') }
+          ]},
+          { id: 'ch-fcitizen', t: 'DKOL · F-citizen', tag: 'ID 4', n: chNote('ch-fcitizen'), see: ['receipt', 'ptc', 'counter', 'nophieu'], c: [
+            { t: 'Dịch vụ đang bán', tag: 'Bán mới · CBNV FPT có HĐLĐ chính thức', n: 'Không bán Smart TV nên không có nhánh Vendor', c: svc('Gói cước theo chính sách F-citizen hiện hành') }
           ]}
         ]},
         { id: 'ch-fpl', t: 'FPL', tag: 'ID 10', n: chNote('ch-fpl'), see: ['invoice', 'nophieu'], c: [
@@ -789,7 +811,7 @@ const DATA = {
       { t: 'Chưa dùng được', tag: '11 kênh', c: [
         { t: 'API', n: 'Gồm TGDD và F-Retail, chưa tách' },
         { t: 'F-Retail, TGDD', n: 'Đang có issue 3-2 cấp' },
-        { t: 'HiFPT', n: 'Đã chuyển sang DKOL', see: ['ch-dkol'] },
+        { t: 'HiFPT', n: 'Đã chuyển sang DKOL', see: ['grp-dkol'] },
         { id: 'ch-mbbank', t: 'MB Bank', tag: 'ID 12', n: chNote('ch-mbbank'), see: ['receipt', 'ptc'], c: [
           { t: 'Trạng thái', n: 'Chưa có trên PRO do vướng chính sách hợp tác. Luồng lấy từ bộ test case SalePlatform v4.18 (staging, vòng 1: 15–17/10/2025)' },
           { t: 'Dịch vụ đang bán', tag: '2 nhóm · 16 gói', n: 'Chỉ bán mới. Gói FPT SpeedX chỉ triển khai ở HNI, HCM, DNG, KHA', c: [
@@ -847,7 +869,7 @@ const DATA = {
       { t: 'Điều kiện tạo', tag: 'Khi nào được gen', n: 'Tùy phương thức thanh toán (PTTT)', c: [
         { t: 'PTTT = Thanh toán khi triển khai', n: 'Gen đồng thời: khoản thu, phiếu thi công, biên bản điện tử; đơn = Chưa thanh toán', see: ['ptc', 'minutes'] },
         { t: 'PTTT Online', c: [
-          { t: 'DKOL', n: 'KH thanh toán xong mới tạo đơn → đơn và khoản thu Đã thanh toán → gen phiếu thi công, biên bản điện tử', see: ['ch-dkol', 'deploy'] },
+          { t: 'DKOL', n: 'KH thanh toán xong mới tạo đơn → đơn và khoản thu Đã thanh toán → gen phiếu thi công, biên bản điện tử', see: ['grp-dkol', 'deploy'] },
           { t: 'Desktop / Mobile', n: 'Bán mới: bấm Tạo hợp đồng → khoản thu Chưa TT, BBĐT → KH thanh toán → gen giao & lắp đặt. Bán thêm: Gen BBĐT/PLHD → khoản thu Chưa TT, BBĐT → ký BBĐT → KH thanh toán → gen giao & lắp đặt', see: ['ch-desktop', 'deploy'] }
         ]}
       ]},
@@ -955,7 +977,7 @@ const DATA = {
           { t: 'Hình thức triển khai', tag: '1 hình thức', c: [
             { t: 'Không / None', n: 'Dịch vụ không cần triển khai, vd dịch vụ Code SA (đẩy code qua SMS)', c: [
               { t: 'Kênh', tag: 'cả kênh', n: 'FPL: cả kênh không có hình thức triển khai', see: ['ch-fpl'] },
-              { t: 'Dịch vụ', tag: 'theo dịch vụ', n: 'Ultra Fast SA, FPT Play SA, HyperFast SA. FPT Play SA kích hoạt bằng code SMS hoặc auto', see: ['ch-dkol', 'fptplay-sa'] }
+              { t: 'Dịch vụ', tag: 'theo dịch vụ', n: 'Ultra Fast SA, FPT Play SA, HyperFast SA. FPT Play SA kích hoạt bằng code SMS hoặc auto', see: ['grp-dkol', 'fptplay-sa'] }
             ]}
           ]}
       ]},
@@ -970,7 +992,7 @@ const DATA = {
       { t: 'Khi nào sinh BBĐT', tag: 'Theo kênh', n: 'BBĐT sinh cùng lúc có đơn / hợp đồng, không chờ giao & lắp đặt', c: [
         { t: 'SOP bán mới · Desktop, Mobile', tag: 'Sau khi Tạo hợp đồng', n: 'Mọi PTTT: bấm Tạo hợp đồng xong là có BBĐT, chưa thanh toán đã có. Phiếu thi công PTTT Online thì vẫn chờ khách thanh toán', see: ['ch-desktop', 'ch-mobile'] },
         { t: 'SOP bán thêm · Desktop, Mobile', tag: 'Sau khi Gen BBĐT/PLHD', n: 'Tạo đơn hàng xong, tại màn Chi tiết đơn hàng nhấn Gen BBĐT/PLHD. Gen xong mới có khoản thu và BBĐT. PTTT TT khi triển khai: luôn có phiếu thi công. PTTT Online: ký BBĐT → thanh toán xong mới gen phiếu', see: ['ch-desktop', 'ch-mobile'] },
-        { t: 'DKOL', tag: 'Khi tạo đơn', n: 'TT khi triển khai: tạo đơn xong là có BBĐT, chưa cần thanh toán. Online: khách thanh toán trước, hệ thống mới tạo đơn (khoản thu Đã TT), BBĐT sinh cùng lúc tạo đơn', see: ['ch-dkol'] },
+        { t: 'DKOL', tag: 'Khi tạo đơn', n: 'TT khi triển khai: tạo đơn xong là có BBĐT, chưa cần thanh toán. Online: khách thanh toán trước, hệ thống mới tạo đơn (khoản thu Đã TT), BBĐT sinh cùng lúc tạo đơn', see: ['grp-dkol'] },
         { t: 'Shopee, TikTok', tag: 'Khi tạo đơn thành công', see: ['tmdt'] },
         { t: 'Momo', tag: 'Có BBĐT · chưa rõ thời điểm', n: 'Đơn Momo có BBĐT (QC xác nhận 25/11/2026); thời điểm gen chưa có thông tin', see: ['ch-momo'] }
       ]},
@@ -1079,8 +1101,8 @@ const DATA = {
       { t: 'Quy tắc add tiền trả trước', n: 'Chỉ đẩy khi hóa đơn Đã gạch nợ. Add vào hợp đồng, mỗi đơn 1 lần. Hóa đơn chỉ thiết bị không add. Áp cả bán mới, bán thêm', see: ['contract'] }
     ]},
 
-    { id: 'revenue', col: 14, t: 'Phân bổ doanh thu', tag: 'PRD v1.1 · Master doanh thu', n: 'Sau khi xuất hóa đơn, hệ thống chia doanh thu vào các tháng khách dùng dịch vụ. Hóa đơn chưa có kỳ hạn lúc xuất: chia từ ngày active, chưa active thì treo. Hóa đơn đã có kỳ hạn: chia như cũ', see: ['invoice'], c: [
-      { t: 'Flow phân bổ dương', tag: 'S-01 → S-06', steps: ['Xuất hóa đơn (giao hàng hoặc thanh toán hoàn tất)', 'Xét dịch vụ: không có trong danh mục cần phân bổ (hoặc hợp đồng FTI, chi nhánh 90) thì không chia', 'Kiểm tra kỳ hạn: lúc xuất đã có từ ngày – đến ngày (vd hóa đơn gia hạn) thì chia như hiện nay', 'Kiểm tra active: đã active thì chia luôn', 'Chưa active: treo vào danh sách chờ (báo cáo treo)', 'Active: phân bổ dương từ ngày active, đủ số tháng, đánh dấu Đã phân bổ'], see: ['invoice'] },
+    { id: 'revenue', col: 14, t: 'Phân bổ doanh thu', tag: 'PRD v1.1 · Master doanh thu', n: 'Hóa đơn gạch nợ xong, hệ thống mới chia doanh thu vào các tháng khách dùng dịch vụ (QC cung cấp 01/12/2026). Hóa đơn chưa có kỳ hạn lúc xuất: chia từ ngày active, chưa active thì treo. Hóa đơn đã có kỳ hạn: chia như cũ', see: ['postproc', 'invoice'], c: [
+      { t: 'Flow phân bổ dương', tag: 'S-01 → S-06', steps: ['Xuất hóa đơn (giao hàng hoặc thanh toán hoàn tất)', 'Gạch nợ hóa đơn xong thì mới phân bổ (QC cung cấp 01/12/2026)', 'Xét dịch vụ: không có trong danh mục cần phân bổ (hoặc hợp đồng FTI, chi nhánh 90) thì không chia', 'Kiểm tra kỳ hạn: lúc xuất đã có từ ngày – đến ngày (vd hóa đơn gia hạn) thì chia như hiện nay', 'Kiểm tra active: đã active thì chia luôn', 'Chưa active: treo vào danh sách chờ (báo cáo treo)', 'Active: phân bổ dương từ ngày active, đủ số tháng, đánh dấu Đã phân bổ'], see: ['invoice'] },
       { t: 'Phân bổ dương', tag: 'PBD', c: [
         { t: 'Danh mục phân bổ', n: 'Chỉ chia dịch vụ trong danh mục cần phân bổ. Hợp đồng FTI (chi nhánh 90) không phân bổ. B2B, B2C chung cơ chế', see: ['contract'] },
         { t: 'Dịch vụ hóa đơn', n: 'Các dòng cùng dịch vụ trên 1 hóa đơn là 1 nhóm: 1 dòng active thì cả nhóm chia từ ngày đó. Gói con khác số tháng: chung ngày bắt đầu, kết thúc riêng' },
@@ -1120,7 +1142,7 @@ const DATA = {
 
 /* ---------- Số liệu nhanh ---------- */
 const STATS = [
-  { v: '22', l: 'kênh bán · 11 đang tạo đơn', col: 2, go: 'channel' },
+  { v: '26', l: 'kênh bán · 15 đang tạo đơn', col: 2, go: 'channel' },
   { v: '3', l: 'đầu ra chính: HĐ, khoản thu, phiếu', col: 3, go: 'order' }
 ];
 
@@ -1130,7 +1152,11 @@ const W = 210, H = 82; // ô chủ thể cao hơn để mô tả công dụng (2
 // Chữ trên đường nối chỉ hiện khi rê chuột vào ô. Mỗi ô kênh ghi rule chính của kênh
 const FCH = [
   ['grp-sop',    'SOP · Desktop, Mobile', chNote('grp-sop')],
-  ['ch-dkol',    'DKOL',    chNote('ch-dkol')],
+  ['ch-hifpt',   'DKOL · HiFPT',       chNote('ch-hifpt')],
+  ['ch-fptvn',   'DKOL · FPT.vn',      chNote('ch-fptvn')],
+  ['ch-am',      'DKOL · AM',          chNote('ch-am')],
+  ['ch-cand',    'DKOL · Tri ân CAND', chNote('ch-cand')],
+  ['ch-fcitizen','DKOL · F-citizen',   chNote('ch-fcitizen')],
   ['ch-fpl',     'FPL',     chNote('ch-fpl')],
   ['grp-tmdt',   'TMĐT · Shopee, TikTok', chNote('grp-tmdt')],
   ['ch-wsale',   'W-Sale',  chNote('ch-wsale')],
@@ -1139,7 +1165,7 @@ const FCH = [
   ['ch-momo',    'Momo',    chNote('ch-momo')],
   ['ch-vntt',    'VNTT',    chNote('ch-vntt')],
   ['ch-mbbank',  'MB Bank', chNote('ch-mbbank')]
-].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 50, w: 220, h: 42, col: 2, t, s, small: 1 }));
+].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 39, w: 220, h: 35, col: 2, t, s, small: 1 }));   // 16 kênh: ô thấp, sát nhau cho vừa cột
 const FN = [
   ...FCH,
   { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Cung cấp thông tin sản phẩm, dịch vụ cho các kênh bán', minor: 1 },
@@ -1150,7 +1176,7 @@ const FN = [
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp dịch vụ, thiết bị; xong thì xuất hóa đơn thiết bị' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử',   s: 'Khách ký xác nhận dịch vụ' },
   { id: 'invoice',  x: 916,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Tự xuất hóa đơn khi khách trả tiền hoặc giao hàng xong' },
-  { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu hóa đơn vào từng tháng khách dùng dịch vụ' },
+  { id: 'revenue',  x: 1196, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Gạch nợ xong thì chia doanh thu vào các tháng dùng dịch vụ' },
   { id: 'postproc', x: 1196, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Trừ tiền đã thu hoặc cọc vào hóa đơn; đẩy HĐ điện tử' },
   { id: 'prepaid',  x: 1196, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Gạch nợ xong thì cộng tiền gói trả trước vào hợp đồng' },
   { id: 'mat-ptc',  x: 916,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư của kỹ thuật TIN/PNC: tạm ứng, sử dụng, thu hồi', minor: 1 },
@@ -1172,7 +1198,7 @@ const FE = [
   { a: 'deploy', b: 'invoice', l: 'Giao xong → xuất TB', main: 1 },
   { a: 'invoice', b: 'postproc', l: 'Phát hành xong', main: 1 },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
-  { a: 'invoice', b: 'revenue', l: 'Phát hành xong → phân bổ', main: 1 },
+  { a: 'postproc', b: 'revenue', l: 'Gạch nợ xong → phân bổ', main: 1 },
   { a: 'deploy', b: 'mat-ptc', l: 'PTC load vật tư', fy: 18, lane: 846 },
   { a: 'deploy', b: 'mat-counter', l: 'Phiếu quầy load vật tư', fy: 18, lane: 846 },
   { a: 'mat-ptc', b: 'scm', l: 'Tạm ứng' },
@@ -1186,7 +1212,11 @@ const MX = [
   { id: 'ch-desktop', k: 'Desktop', n: 'Web SOP', o: 'Bán mới + bán thêm', h: 'Có', r: 'Có · Chưa TT → KH TT', p: { n: 'Theo chính sách khai báo, đi được cả 3 loại phiếu', l: [['ptc', 'Hình thức TIN/PNC, FTI'], ['counter', 'Hình thức Quầy, Sale'], ['vendor', 'Hình thức NCC (thiết bị lẻ như TV)']] } },
   { id: 'ch-mobile', k: 'Mobile', n: 'App SOP', o: 'Bán mới + bán thêm', h: 'Có', r: 'Như Desktop', p: { n: 'Giống Desktop: đi được cả 3 loại phiếu', l: [['ptc', 'Hình thức TIN/PNC, FTI'], ['counter', 'Hình thức Quầy, Sale'], ['vendor', 'Hình thức NCC (thiết bị lẻ như TV)']] } },
   { g: 'Online' },
-  { id: 'ch-dkol', k: 'DKOL', n: 'HiFPT, FPT.vn', o: 'Bán mới + bán thêm', h: 'Có', r: 'Có · Online: Đã TT ngay khi tạo · TT khi triển khai: Chưa TT', p: { n: 'Tùy sản phẩm', l: [['ptc', 'TIN/PNC · triển khai, kích hoạt tại địa chỉ'], ['counter', 'Camera: Quầy (shipper giao hàng)'], ['vendor', 'TV'], ['nophieu', 'Ultra Fast SA, FPT Play SA, HyperFast SA · BBĐT auto ký']] } },
+  { id: 'ch-hifpt', k: 'DKOL · HiFPT', n: 'App HiFPT', o: 'Bán mới + nâng cấp', h: 'Có', r: 'Có · Online: Đã TT ngay khi tạo · TT khi triển khai: Chưa TT', p: { n: 'Tùy sản phẩm', l: [['ptc', 'TIN/PNC · triển khai, kích hoạt tại địa chỉ'], ['counter', 'Camera: Quầy (shipper giao hàng)'], ['vendor', 'TV'], ['nophieu', 'Ultra Fast SA, FPT Play SA, HyperFast SA · BBĐT auto ký']] } },
+  { id: 'ch-fptvn', k: 'DKOL · FPT.vn', n: 'Web FPT.vn', o: 'Bán mới + nâng cấp', h: 'Có', r: 'Có · Online: Đã TT ngay khi tạo · TT khi triển khai: Chưa TT', p: { n: 'Tùy sản phẩm', l: [['ptc', 'TIN/PNC · triển khai, kích hoạt tại địa chỉ'], ['counter', 'Camera: Quầy (shipper giao hàng)'], ['vendor', 'TV'], ['nophieu', 'Ultra Fast SA, FPT Play SA, HyperFast SA · BBĐT auto ký']] } },
+  { id: 'ch-am', k: 'DKOL · AM', n: 'Link Sale AM', o: 'Bán mới', h: 'Có', r: 'Có · Online: Đã TT ngay khi tạo · TT khi triển khai: Chưa TT', p: { n: 'Tùy sản phẩm · không bán Smart TV nên không có Vendor', l: [['ptc', 'TIN/PNC · triển khai, kích hoạt tại địa chỉ'], ['counter', 'Camera: Quầy (shipper giao hàng)'], ['nophieu', 'Ultra Fast SA, FPT Play SA, HyperFast SA · BBĐT auto ký']] } },
+  { id: 'ch-cand', k: 'DKOL · Tri ân CAND', n: 'fpt.vn/vip', o: 'Bán mới · Combo, Triple', h: 'Có', r: 'Có · Online: Đã TT ngay khi tạo · TT khi triển khai: Chưa TT', p: { n: 'Combo, Triple chỉ có phiếu thi công', l: [['ptc', 'TIN/PNC · triển khai, kích hoạt tại địa chỉ']] } },
+  { id: 'ch-fcitizen', k: 'DKOL · F-citizen', n: 'fpt.vn/fcitizen', o: 'Bán mới · CBNV FPT', h: 'Có', r: 'Có · Online: Đã TT ngay khi tạo · TT khi triển khai: Chưa TT', p: { n: 'Tùy sản phẩm · không bán Smart TV nên không có Vendor', l: [['ptc', 'TIN/PNC · triển khai, kích hoạt tại địa chỉ'], ['counter', 'Camera: Quầy (shipper giao hàng)'], ['nophieu', 'Ultra Fast SA, FPT Play SA, HyperFast SA · BBĐT auto ký']] } },
   { id: 'ch-fpl', k: 'FPL', n: 'Web FPL', o: 'FPT Play SA', h: 'Có', r: 'Có · Đã TT ngay khi đăng ký, nhập cọc', p: { n: 'Không có hình thức triển khai', l: [['nophieu', 'Cả kênh · BBĐT auto ký']] } },
   { g: 'TMĐT' },
   { id: 'ch-shopee', k: 'Shopee', n: 'SPF Retry Order', o: 'Bán mới', h: 'Có', r: '!Không · Order Transaction', p: { n: 'PTC / phiếu giao tại quầy và BBĐT gen sau khi tạo đơn hàng thành công', l: [['ptc', 'TIN/PNC'], ['counter', 'Quầy (chính sách shipper giao hàng)']] } },
@@ -1201,11 +1231,11 @@ const MX = [
 ];
 
 // Kênh hiển thị nhánh "Flow bán hàng" thay cho "Điều kiện tạo"
-const FLOW_CH = ['ch-desktop', 'ch-mobile', 'ch-dkol', 'ch-fpl', 'ch-shopee', 'ch-tiktok'];
+const FLOW_CH = ['ch-desktop', 'ch-mobile', 'ch-hifpt', 'ch-fptvn', 'ch-am', 'ch-cand', 'ch-fcitizen', 'ch-fpl', 'ch-shopee', 'ch-tiktok'];
 const TITLES_PHIEU = { ptc: 'Phiếu thi công (PTC)', counter: 'Phiếu giao dịch thiết bị tại quầy', vendor: 'Phiếu giao hàng NCC', nophieu: 'Không có phiếu' };
 // Chia "Đầu ra của đơn" (MX) và "Điều kiện tạo" (GEN_CASES) vào từng kênh trong cây
 const GEN_BY_CH = {
-  'ch-desktop': ['kt-truoc', 'pttt-tk', 'sop-them', 'quay-vendor'], 'ch-mobile': ['kt-truoc', 'pttt-tk', 'sop-them', 'quay-vendor'], 'ch-dkol': ['tra-truoc', 'auto-ky', 'quay-vendor'], 'ch-fpl': ['auto-ky'],
+  'ch-desktop': ['kt-truoc', 'pttt-tk', 'sop-them', 'quay-vendor'], 'ch-mobile': ['kt-truoc', 'pttt-tk', 'sop-them', 'quay-vendor'], 'ch-hifpt': ['tra-truoc', 'auto-ky', 'quay-vendor'], 'ch-fptvn': ['tra-truoc', 'auto-ky', 'quay-vendor'], 'ch-am': ['tra-truoc', 'auto-ky'], 'ch-cand': ['tra-truoc'], 'ch-fcitizen': ['tra-truoc', 'auto-ky'], 'ch-fpl': ['auto-ky'],
   'ch-shopee': ['order-trans'], 'ch-tiktok': ['order-trans'], 'ch-vntt': ['khong-kt', 'q']
 };
 (function () {
@@ -1843,28 +1873,6 @@ const SIMPLE = (desc, nodes) => ({ desc, nodes: nodes.map((n, i) => [n[0], i, 0,
 const FLOWCHART = {
   'ch-desktop': SOP_FLOW('Web SOP'),
   'ch-mobile': SOP_FLOW('App SOP'),
-  'ch-dkol': {
-    desc: 'Tổng quan: Kênh khách tự đăng ký: App HiFPT, web FPT.vn (FPT.vn có thêm F-citizen, Tri ân CAND, AM).\nMục đích: Khách tự bán mới, nâng cấp, mua thêm mà không cần sale.\nLuồng chính: Thanh toán khi triển khai: tạo đơn → khoản thu Chưa TT, BBĐT, phiếu cùng lúc. Online: thanh toán → tạo đơn (Đã TT) → BBĐT, phiếu.',
-    notes: [[2, 0, 'Nhánh A · Thanh toán khi triển khai: tạo đơn trước, trả tiền khi triển khai', 'A'], [2, 4, 'Nhánh B · Online: trả tiền trước, rồi mới tạo đơn', 'B']],
-    nodes: [
-      ['st', 0, 3, 'Chọn gói & đăng ký', 'Đơn gồm DV + TB, chỉ DV hoặc chỉ TB', 'HiFPT · FPT.vn', 'st'],
-      ['pt', 1, 3, 'Chọn PTTT', '', '', 'd'],
-      ...PAY_A('FPT.vn/pay · HiFPT'),
-      ['b1', 2, 4, 'Thanh toán online', 'Khách trả tiền ngay lúc đăng ký', 'HiFPT · FPT.vn/pay', 'B', 'receipt-info'],
-      ['b2', 3, 4, 'Tạo đơn hàng', 'Đơn, HĐ, khoản thu Đã TT · nhập cọc', 'SPF', 'B', 'order-info'],
-      ['b3', 4, 4, 'Gen BBĐT', 'Cùng lúc tạo đơn · khách đã thanh toán', 'SPF', 'B', 'minutes'],
-      ['dv', 3.5, 6, 'Hình thức triển khai?', '', '', 'd'],
-      ...DEP4(5, 'TIN/PNC · triển khai, kích hoạt tại địa chỉ', 'Quầy · Camera, có shipper giao hàng', 'NCC · TV'),
-      ['b4', 4, 9, 'Hóa đơn dịch vụ', 'Xuất khi nhận tín hiệu khoản thu Đã TT', 'INVOICE', 'inv', 'invoice'],
-      ...END3(6, true)
-    ],
-    edges: [
-      ['st', 'pt', {}], ...EDGE_A, ['pt', 'b1', { f: 'b', l: 'B · Online', c: 'B' }],
-      ['b1', 'b2', { c: 'B' }], ['b2', 'b3', { c: 'B' }],
-      ['b2', 'dv', { f: 'b', c: 'dep' }], ['b2', 'b4', { f: 'b', dash: 1, l: '⚡ Đã TT', c: 'inv' }], ['b4', 'gn', { t: 'b' }],
-      ...EDGE_DEP
-    ]
-  },
   'ch-fpl': {
     desc: 'Tổng quan: Kênh web FPL, khách tự đăng ký.\nMục đích: Bán FPT Play, khách thanh toán ngay khi đăng ký.\nLuồng chính: Đăng ký → đơn, khoản thu Đã TT, nhập cọc → hóa đơn (delay 2 giờ) → gạch nợ theo cọc.',
     nodes: [
@@ -2005,7 +2013,7 @@ const FLOWCHART = {
 };
 /* Bảng mã chủ thể → trang sơ đồ chi tiết nghiep-vu/<thư mục>/so-do-chi-tiet.html (+ tab), scripts/embed-docs.py sinh từ các trang đó, không sửa tay */
 /* FLOWS:BEGIN */
-const DETAIL_PAGES = {"order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": "Gạch nợ hóa đơn"}, "prepaid": {"folder": "08-GACH-NO-HAU-KY", "tab": "Add tiền trả trước"}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "order": {"folder": "01-DON-HANG", "tab": null}};
+const DETAIL_PAGES = {"ch-am": {"folder": "01-DON-HANG/kenh-ban/DKOL/AM", "tab": null}, "ch-fcitizen": {"folder": "01-DON-HANG/kenh-ban/DKOL/F-CITIZEN", "tab": null}, "ch-fptvn": {"folder": "01-DON-HANG/kenh-ban/DKOL/FPT-VN", "tab": "Bán mới"}, "ch-fptvn-nc": {"folder": "01-DON-HANG/kenh-ban/DKOL/FPT-VN", "tab": "Nâng cấp"}, "ch-hifpt": {"folder": "01-DON-HANG/kenh-ban/DKOL/HIFPT", "tab": "Bán mới"}, "ch-hifpt-nc": {"folder": "01-DON-HANG/kenh-ban/DKOL/HIFPT", "tab": "Nâng cấp"}, "ch-cand": {"folder": "01-DON-HANG/kenh-ban/DKOL/TRI-AN-CAND", "tab": null}, "order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": "Gạch nợ hóa đơn"}, "prepaid": {"folder": "08-GACH-NO-HAU-KY", "tab": "Add tiền trả trước"}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "grp-dkol": {"folder": "01-DON-HANG/kenh-ban/DKOL/HIFPT", "tab": "Bán mới"}, "order": {"folder": "01-DON-HANG", "tab": null}};
 const DOC_PAGES = {"01-DON-HANG": {"title": "ĐƠN HÀNG", "main": false}, "02-QUAN-LY-CHINH-SACH": {"title": "QUẢN LÝ CHÍNH SÁCH (TOOL BP)", "main": true}, "03-HOP-DONG": {"title": "HỢP ĐỒNG", "main": true}, "04-KHOAN-THU": {"title": "KHOẢN THU", "main": false}, "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX": {"title": "MOBIX — App xử lý phiếu thi công của kỹ thuật TIN/PNC", "main": true}, "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG": {"title": "PHIẾU THI CÔNG (TIN/PNC, FTI)", "main": true}, "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY": {"title": "PHIẾU GIAO DỊCH THIẾT BỊ TẠI QUẦY", "main": true}, "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR": {"title": "PHIẾU GIAO HÀNG NCC", "main": true}, "05-GIAO-LAP-DAT": {"title": "GIAO & LẮP ĐẶT", "main": true}, "06-BIEN-BAN-DIEN-TU": {"title": "BIÊN BẢN ĐIỆN TỬ (BBĐT)", "main": false}, "07-XUAT-HOA-DON": {"title": "XUẤT HÓA ĐƠN", "main": true}, "08-GACH-NO-HAU-KY": {"title": "GẠCH NỢ HÓA ĐƠN & ADD TIỀN TRẢ TRƯỚC", "main": true}, "09-HUY-DON-HANG": {"title": "HỦY ĐƠN HÀNG", "main": false}, "10-QUAN-LY-VAT-TU": {"title": "TOOL QUẢN LÝ VẬT TƯ", "main": true}, "11-QUAN-LY-VAT-TU-QUAY": {"title": "TOOL QUẢN LÝ VẬT TƯ QUẦY", "main": true}, "12-TOOL-SCM": {"title": "TOOL SCM (KHO)", "main": true}, "13-PHAN-BO-DOANH-THU": {"title": "PHÂN BỔ DOANH THU", "main": true}, "14-SR/01-THAY-DOI-THONG-TIN-KH": {"title": "SR THAY ĐỔI THÔNG TIN KHÁCH HÀNG", "main": true}, "14-SR/02-CHUYEN-DIA-DIEM": {"title": "SR CHUYỂN ĐỊA ĐIỂM CÙNG TỈNH (CDD)", "main": true}, "14-SR/03-CHUYEN-DICH-VU": {"title": "SR CHUYỂN DỊCH VỤ (CDV)", "main": true}, "14-SR/04-THANH-LY-TAM-NGUNG": {"title": "SR THANH LÝ / TẠM NGƯNG (TL/TN)", "main": true}, "14-SR/05-KHOI-PHUC-DICH-VU": {"title": "SR KHÔI PHỤC DỊCH VỤ (KPDV)", "main": true}, "14-SR/06-THANH-LY-TRUOC-SU-DUNG": {"title": "SR THANH LÝ TRƯỚC SỬ DỤNG (TL TSD) — CHỈ ĐƠN CHƯA THANH TOÁN", "main": true}, "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY": {"title": "SR KHÓA ỨNG DỤNG FPT PLAY", "main": true}, "14-SR/08-THU-TUC-THANH-TOAN": {"title": "SR THỦ TỤC THANH TOÁN", "main": true}, "14-SR/09-HOAN-TIEN": {"title": "SR HOÀN TIỀN", "main": true}, "14-SR": {"title": "SR (SERVICE REQUEST)", "main": true}};
 /* FLOWS:END */
 
@@ -2048,190 +2056,7 @@ FLOW_TABS['ch-wsale'] = [
   { t: 'Lên đơn tích hợp SOP', def: FLOWCHART['ch-wsale'], svcTag: 'Theo SDK bán hàng SOP', svc: svc('Bán mới, Bán thêm') },
   { t: 'Swap', def: WSALE_SWAP, svcTag: '3 dịch vụ · KH đang có hợp đồng', svc: svc('Swap Wifi 6, Swap Box Only, Swap Combo') }
 ];
-/* DKOL nâng cấp HiFPT: URD Nâng cấp All kênh v1.0 + thông tin owner cung cấp 23/11/2026 (SR đứt gãy, SR tự xử lý, không có ticket triển khai, gửi kết quả về HiFPT) */
-const DKOL_UPG_HIFPT = (() => {
-  const C = c => c, ch = 'App HiFPT';
-  const ST = 'Tạo SR đứt gãy · Trạng thái SR: Chưa phân công (HĐ không có AU) / Chưa xử lý (đã phân công nhân sự)';
-  return {
-    desc: 'Tổng quan: Nâng cấp / mua thêm trên App HiFPT.\nMục đích: Khách tự nâng cấp gói hoặc mua thêm cho hợp đồng đang Bình thường.\nLuồng chính: Chọn hợp đồng, dịch vụ → lấy chính sách → chọn gói, PTTT → tạo đơn → nâng cấp: SR chuyển dịch vụ → hóa đơn → ký PLHĐ → active gói.',
-    nodes: [
-      ['st', 0, 1, 'Đăng nhập App HiFPT', 'KH hiện hữu · vào Nâng cấp / mua thêm', 'App HiFPT', 'st'],
-      ['hd', C(1), 1, 'Có HĐ billing?', '', '', 'd'],
-      ['x1', C(2), 0, 'Đẩy KH đứt gãy', 'SĐT không có HĐ billing · ' + ST, 'SR', 'x'],
-      ['ch', C(2), 1, 'Chọn HĐ & dịch vụ', 'Internet / combo, FPT Play, Cloud, thiết bị · mua thêm hoặc nâng cấp', ch, 'o', 'contract'],
-      ['cs', C(3), 1, 'Lấy chính sách gợi ý', 'Mua thêm: CS bán thêm · Nâng cấp: CS chuyển DV (khung tăng, tiền chỉ định)', 'Billing Hub · Tool chính sách', 'o', 'policy'],
-      ['x2', C(4), 0, 'Không có chính sách', 'Báo KH · mua thêm: KHTN Omnisell · nâng cấp: ' + ST, 'Billing Hub', 'x'],
-      ['co', C(4), 1, 'Chọn gói & PTTT', 'Nhập thông tin KH · SM tính cước, chốt cước', ch + ' · SM', 'o'],
-      ['od', C(5), 1, 'Tạo đơn hàng', 'Phân loại: mua thêm DV / nâng cấp gói DV, thiết bị', 'Billing Hub · SPF', 'o', 'order-info'],
-      ['pt', C(6), 1, 'PTTT?', '', '', 'd'],
-      ['cod', C(7), 0, 'COD · TT khi triển khai', 'Chỉ khi chính sách có PTC · khoản thu COD vào PTC, TIN/PNC thu tại nhà', 'SPF · TIN/PNC', 'A', 'ptc'],
-      ['onl', C(7), 2, 'Thanh toán online', 'Thất bại: báo lỗi · ' + ST, ch + ' · cổng TT', 'B', 'receipt'],
-      ['hk', C(8), 1, 'Xử lý hậu kỳ', 'Theo loại đơn', 'Billing Hub', 'o'],
-      ['bt', C(9), 0, 'Hậu kỳ bán thêm', 'Theo luồng bán thêm Selfservice', 'Billing Hub', 'dep'],
-      ['sr', C(9), 2, 'Tạo SR chuyển DV', 'Kênh tiếp nhận HiFPT · địa điểm Online · biên bản điện tử · SR tự xử lý theo flow', 'SR', 'o'],
-      ['iv', C(10), 2, 'Phát hành hóa đơn', 'Hóa đơn khoản thu KH trả khi nâng cấp', 'SR · INVOICE', 'inv', 'invoice'],
-      ['kq', C(11), 2, 'SĐT chính chủ?', '', '', 'd'],
-      ['k1', C(12), 1.4, 'Auto ký PLHĐ', 'SMS thông báo cho KH', 'SR', 'B', 'contract'],
-      ['k2', C(12), 2.6, 'Ký PLHĐ qua SMS', 'SMS chứa OTP hoặc shortlink để KH xác nhận', 'SR · SMS', 'A', 'contract'],
-      ['tk', C(13), 2, 'Active gói nâng cấp', 'Cập nhật giá DV trên HĐ · không có ticket triển khai', 'SR', 'o'],
-      ['rs', C(14), 2, 'Gửi kết quả về HiFPT', 'SR xử lý xong · HiFPT cập nhật trạng thái đơn hàng', 'SR · App HiFPT', 'done']
-    ],
-    edges: [
-      ['st', 'hd', {}],
-      ['hd', 'x1', { l: 'Không', c: 'x' }], ['hd', 'ch', { l: 'Có' }], ['ch', 'cs', {}],
-      ['cs', 'x2', { f: 't', l: 'Không có', c: 'x' }], ['cs', 'co', {}], ['co', 'od', {}], ['od', 'pt', {}],
-      ['pt', 'cod', { l: 'COD', c: 'A' }], ['pt', 'onl', { l: 'Online', c: 'B' }],
-      ['cod', 'hk', { mx: 'hk', c: 'A' }], ['onl', 'hk', { mx: 'hk', l: 'TT thành công', c: 'B' }],
-      ['hk', 'bt', { l: 'Mua thêm', c: 'dep' }], ['hk', 'sr', { l: 'Nâng cấp' }],
-      ['sr', 'iv', {}], ['iv', 'kq', {}],
-      ['kq', 'k1', { l: 'Có', c: 'B' }], ['kq', 'k2', { l: 'Không', c: 'A' }],
-      ['k1', 'tk', { mx: 'tk' }], ['k2', 'tk', { mx: 'tk' }], ['tk', 'rs', {}]
-    ]
-  };
-})();
-/* DKOL nâng cấp / mua thêm FPT.vn: CHỈ theo PRD FPT.vn OTP Nâng cấp/Bán thêm v1.2 (§5.2 Luồng 1, Luồng 2 · FR01–FR03). Không lấy URD Nâng cấp All kênh */
-const DKOL_UPG_FPTVN = {
-  desc: 'Tổng quan: Nâng cấp / mua thêm trên FPT.vn.\nMục đích: Khách tự nâng cấp, mua thêm (kể cả link ZNS ưu đãi Camera).\nLuồng chính: fpt.vn/nang-cap: nhập SĐT, OTP → chọn hợp đồng → Checkout → tạo đơn. Link ZNS ưu đãi Camera: vào thẳng Checkout, không OTP, PTTT COD.',
-  nodes: [
-    ['st', 0, 1, 'Nhập SĐT · fpt.vn/nang-cap', 'Bấm Xác nhận · kiểm tra định dạng SĐT', 'fpt.vn', 'st'],
-    ['otp', 1, 1, 'Xác thực OTP', 'OTP 6 số qua SMS · hiệu lực 5 phút · tối đa 5 lần gửi/ngày', 'fpt.vn · SMS', 'o'],
-    ['xo', 1, 0, 'OTP không hợp lệ', 'Báo lỗi inline · sai 3 lần hoặc quá 5 phút: gửi lại mã mới · hết lượt/ngày: chặn gửi', 'fpt.vn', 'x'],
-    ['hd', 2, 1, 'Danh sách hợp đồng', 'Hiện đủ họ tên, SĐT, địa chỉ, số HĐ (không che *) · phiên 30 phút', 'fpt.vn', 'o', 'contract'],
-    ['xs', 2, 0, 'Hết phiên / vào thẳng URL', 'Quay về fpt.vn/nang-cap · nhập lại SĐT, OTP', 'fpt.vn', 'x'],
-    ['zns', 0, 3, 'Link ZNS ưu đãi mua thêm Camera', 'fpt.vn/uu-dai-dac-quyen?contract=… · bấm Lựa chọn ưu đãi', 'Zalo ZNS · fpt.vn', 'st'],
-    ['co', 3, 1, 'Checkout · chọn gói & PTTT', 'Phiên 20 phút · Luồng ZNS: HĐ che *, PTTT COD', 'fpt.vn', 'o'],
-    ['pt', 4, 1, 'PTTT?', '', '', 'd'],
-    ['cod', 5, 0, 'COD / gói trả sau', 'Bỏ qua popup OTP', 'fpt.vn', 'A'],
-    ['onl', 5, 2, 'Thanh toán online', 'VNPAY, MoMo, thẻ quốc tế… · không hiện popup OTP', 'fpt.vn · cổng TT', 'B', 'receipt'],
-    ['od', 6, 1, 'Tạo đơn hàng', 'Kiểm tra chính sách, điều kiện TT · theo luồng lên đơn hiện hữu', 'fpt.vn', 'o', 'order-info'],
-    ['ht', 7, 1, 'Hoàn tất đơn hàng', 'Khi thanh toán thành công · Luồng 1 hiện đủ, Luồng ZNS che *', 'fpt.vn', 'done']
-  ],
-  edges: [
-    ['st', 'otp', {}], ['otp', 'xo', { f: 't', l: 'Sai', c: 'x' }], ['otp', 'hd', { l: 'Đúng' }],
-    ['hd', 'xs', { f: 't', l: 'Hết phiên', c: 'x' }], ['hd', 'co', {}],
-    ['zns', 'co', { t: 'b', l: 'Vào thẳng Checkout · không OTP', c: 'A' }],
-    ['co', 'pt', {}], ['pt', 'cod', { l: 'COD', c: 'A' }], ['pt', 'onl', { l: 'Online', c: 'B' }],
-    ['cod', 'od', { mx: 'od', c: 'A' }], ['onl', 'od', { mx: 'od', c: 'B' }], ['od', 'ht', {}]
-  ]
-};
-/* Các trang vào bán mới riêng của FPT.vn, mỗi trang 1 tab: đều đổ về luồng bán mới chung (tab Bán mới) */
-/* Vẽ full: nối luồng vào riêng (hàng 0, nhánh dừng hàng 1+) với luồng bán mới chung FLOWCHART['ch-dkol'] (bỏ ô bắt đầu st).
-   Luồng vào dời xuống hàng 3 cho thẳng ô Chọn PTTT; luồng chung dời sang phải sau cột cuối của luồng vào; id luồng chung thêm tiền tố m_ */
-const DKOL_FULL = (def, from, lab) => {
-  const base = FLOWCHART['ch-dkol'], dx = Math.max(...def.nodes.map(n => n[1])), id = s => 'm_' + s;
-  return {
-    desc: def.desc,
-    notes: (base.notes || []).map(([x, y, s, c]) => [x + dx, y, s, c]),
-    nodes: [
-      ...def.nodes.map(n => [n[0], n[1], n[2] + 3, ...n.slice(3)]),
-      ...base.nodes.filter(n => n[0] !== 'st').map(n => [id(n[0]), n[1] + dx, ...n.slice(2)])
-    ],
-    edges: [
-      ...def.edges,
-      [from, id('pt'), lab ? { l: lab } : {}],
-      ...base.edges.filter(e => e[0] !== 'st').map(([a, b, o]) => [id(a), id(b), o.mx ? { ...o, mx: id(o.mx) } : o])
-    ]
-  };
-};
-/* PRD F-citizen v1.1 §B.II */
-const DKOL_FCITIZEN = {
-  desc: 'Tổng quan: Trang F-citizen trên FPT.vn (fpt.vn/fcitizen).\nMục đích: Bán mới ưu đãi cho CBNV FPT.\nLuồng chính: Chọn gói → xác thực email CBNV bằng OTP → kiểm tra HĐLĐ chính thức, hợp đồng Internet đang có → chọn PTTT → luồng bán mới chung.',
-  nodes: [
-    ['f0', 0, 0, 'fpt.vn/fcitizen', 'Gói ưu đãi CBNV FPT · bấm Đăng ký ngay', 'fpt.vn', 'st'],
-    ['f1', 1, 0, 'Xác thực CBNV', 'Chọn công ty, nhập email → OTP 6 số gửi email', 'Selfservice', 'o'],
-    ['f2', 2, 0, 'Là CBNV?', '', '', 'd'],
-    ['fx1', 2, 1, 'Để lại SĐT · KHTN', 'Tạo Lead KHTN, phân công Sale ECOM', 'Selfservice', 'x'],
-    ['f3', 3, 0, 'Autofill form đăng ký', 'Họ tên, email, đơn vị · KH bổ sung địa chỉ, SĐT', 'fpt.vn', 'o'],
-    ['f4', 4, 0, 'HĐLĐ chính thức?', '', '', 'd'],
-    ['fx2', 4, 1, 'Tạo KHTN · ECOM', 'HĐLĐ không chính thức · dừng đăng ký', 'Selfservice', 'x'],
-    ['f5', 5, 0, 'Đã có HĐ Internet?', '', '', 'd'],
-    ['fx3', 5, 1, 'SR Tư vấn giải đáp', 'SĐT/email đã có HĐ đang hoạt động · dừng đăng ký', 'SR', 'x']
-  ],
-  edges: [
-    ['f0', 'f1', {}], ['f1', 'f2', { l: 'OTP đúng' }], ['f2', 'fx1', { f: 'b', t: 't', l: 'Không', c: 'x' }], ['f2', 'f3', { l: 'Có' }],
-    ['f3', 'f4', {}], ['f4', 'fx2', { f: 'b', t: 't', l: 'Không', c: 'x' }], ['f4', 'f5', { l: 'Có' }],
-    ['f5', 'fx3', { f: 'b', t: 't', l: 'Có', c: 'x' }]
-  ]
-};
-/* Testcase CL_BCA (Self Service v2.5 sprint 1): Landing page, Combo, Triple */
-const DKOL_CAND = {
-  desc: 'Tổng quan: Trang Tri ân CAND trên FPT.vn (fpt.vn/vip).\nMục đích: Bán mới ưu đãi cho cán bộ, chiến sĩ Công an.\nLuồng chính: Nhập mã khuyến mãi → chọn gói Combo / Triple → nhập thông tin → chọn PTTT → luồng bán mới chung.',
-  nodes: [
-    ['c0', 0, 0, 'fpt.vn/vip · Tri ân CAND', 'Popup chào mừng · nhập mã khuyến mãi', 'fpt.vn', 'st'],
-    ['c1', 1, 0, 'Landing ưu đãi CAND', 'Banner, ưu đãi dành riêng cán bộ chiến sĩ Công an', 'fpt.vn', 'o'],
-    ['c2', 2, 0, 'Chọn gói & đăng ký', 'Tab Combo Internet–truyền hình hoặc Triple (+ Camera)', 'fpt.vn', 'o'],
-    ['c3', 3, 0, 'Thông tin đăng ký', 'Nhập thông tin, địa chỉ lắp đặt · có chính sách thì sang thanh toán', 'fpt.vn · Selfservice', 'o']
-  ],
-  edges: [['c0', 'c1', {}], ['c1', 'c2', {}], ['c2', 'c3', {}]]
-};
-/* PRD shop.fpt.vn AM v2.0 §5.2 · PRD Cập nhật đơn AM bằng Code v2.4 §5.2 */
-const DKOL_AM = {
-  desc: 'Tổng quan: Luồng Affiliate Marketing (AM) trên FPT.vn.\nMục đích: Bán qua link Sale AM hoặc cho khách vãng lai.\nLuồng chính: Vào qua link Sale AM hoặc khách vãng lai → chọn gói, kiểm tra chính sách tại địa chỉ → cấu hình đơn, tự áp voucher → chọn PTTT → tạo đơn.',
-  nodes: [
-    ['a0', 0, 0, 'Link Sale AM', 'Link Sale AM: bộ gói Sales cấu hình · vãng lai: 9 gói chung', 'AM SOP', 'st'],
-    ['a1', 1, 0, 'Thông tin & chính sách', 'Nhập địa chỉ lắp đặt, kiểm tra chính sách tại địa chỉ', 'Shop · Selfservice', 'o'],
-    ['ax', 1, 1.1, 'Ghi nhận KHTN', 'Không có chính sách · trang Hoàn tất · vãng lai gửi Omnisell', 'Shop · Omnisell', 'x'],
-    ['a2', 2, 0, 'Cấu hình đơn & voucher', 'Đổi gói, thiết bị, DV · tự áp voucher tốt nhất', 'Shop', 'o'],
-    ['a4', 2, 1.1, 'Sale hủy đơn · sinh Code', 'Đơn chưa TT · hủy trên SOP · HĐ cũ Pending · gửi Code + link AM mới', 'SOP', 'A'],
-    ['a5', 3, 1.1, 'Tạo đơn mới bằng Code', 'Code hợp lệ ở Checkout · TT thành công thì gắn lại HĐ cũ', 'Shop', 'A']
-  ],
-  edges: [
-    ['a0', 'a1', {}], ['a1', 'ax', { f: 'b', t: 't', l: 'Không có CS', c: 'x' }], ['a1', 'a2', { l: 'Có CS' }],
-    ['a2', 'a4', { f: 'b', t: 't', l: 'Chưa TT, đổi thông tin', c: 'A' }], ['a4', 'a5', { c: 'A' }]
-  ]
-};
-/* Bỏ bớt nhánh hình thức triển khai khỏi luồng full (owner cung cấp 23/11/2026): không bán Smart TV thì không có Vendor */
-const DKOL_DROP = (f, ids, endDesc) => {
-  const drop = new Set(ids.map(s => 'm_' + s));
-  let nodes = f.nodes.filter(n => !drop.has(n[0])).map(n => drop.has('m_p3') && n[0] === 'm_a4' ? [...n.slice(0, 4), n[4].replace('Quầy / Vendor vẫn', 'Quầy vẫn'), ...n.slice(5)] : n);
-  /* Dồn hàng cho gọn: phiếu còn lại xếp liền từ hàng 5, ô hoàn tất cùng hàng phiếu của nó; ô Hình thức triển khai ở giữa các phiếu,
-     hóa đơn thiết bị · gạch nợ · trả trước ở giữa các ô hoàn tất; hóa đơn dịch vụ nhánh B xuống ngay dưới phiếu cuối */
-  const ps = ['p1', 'p2', 'p3', 'p4'].filter(k => !drop.has('m_' + k)), row = {};
-  ps.forEach((k, i) => { row['m_' + k] = 5 + i; row['m_h' + k.slice(1)] = 5 + i; });
-  const hs = ['h1', 'h2', 'h3'].filter(k => !drop.has('m_' + k)).map(k => row['m_' + k]);
-  const mid = a => (Math.min(...a) + Math.max(...a)) / 2;
-  Object.assign(row, { m_dv: mid(ps.map((_, i) => 5 + i)), m_it: mid(hs), m_gn: mid(hs), m_pp: mid(hs), m_b4: 5 + ps.length });
-  nodes = nodes.map(n => n[0] in row ? [n[0], n[1], row[n[0]], ...n.slice(3)] : n);
-  return {
-    ...f,
-    desc: f.desc,
-    nodes,
-    edges: f.edges.filter(e => !drop.has(e[0]) && !drop.has(e[1]))
-  };
-};
-/* F-citizen, AM: PRD không có Smart TV ⇒ không có nhánh Vendor */
-const NO_TV = 'Không bán Smart TV nên không có nhánh Vendor.';
-const DKOL_FCITIZEN_FULL = DKOL_DROP(DKOL_FULL(DKOL_FCITIZEN, 'f5', 'Chưa'), ['p3', 'h3'], NO_TV);
-const DKOL_AM_FULL = DKOL_DROP(DKOL_FULL(DKOL_AM, 'a2', 'COD, QR, cổng TT'), ['p3', 'h3'], NO_TV);
-/* Tri ân CAND chỉ bán Combo Internet–truyền hình, Triple Internet–truyền hình–Camera: chỉ có TIN/PNC (phiếu thi công),
-   không có Vendor, phiếu giao tại quầy, không phiếu */
-const DKOL_CAND_FULL = (() => {
-  const f = DKOL_DROP(DKOL_FULL(DKOL_CAND, 'c3', 'Có chính sách'), ['p2', 'p3', 'p4', 'h2', 'h3'],
-    'Combo, Triple chỉ có phiếu thi công (TIN/PNC), không có Vendor, phiếu quầy hay không phiếu.');
-  return {
-    ...f,
-    desc: f.desc.replace(', ⚡ Giao xong → HĐ thiết bị', ', ⚡ Hoàn tất phiếu thi công → HĐ thiết bị'),
-    nodes: f.nodes.map(n => n[0] === 'm_a4' ? [n[0], n[1], n[2], n[3], 'Không chờ thanh toán', ...n.slice(5)] : n)
-  };
-})();
-/* Dịch vụ theo từng tab: bán mới lấy từ kenh-ban/DKOL/DKOL.md; nâng cấp lấy dịch vụ owner cung cấp + phạm vi URD Nâng cấp phase 1 (BR01) */
-const DKOL_UPG_URD = { t: 'Theo URD Nâng cấp (phase 1)', c: svc('Internet, FPT Play, Camera (chỉ gói Cloud cùng loại), thiết bị (AP, Box)') };
-FLOW_TABS['ch-dkol'] = [
-  { t: 'Bán mới · HiFPT, FPT.vn', def: FLOWCHART['ch-dkol'], svcTag: 'Bán mới', svc: [
-    { t: 'HiFPT', tag: '11 dịch vụ', n: 'Sale team: Khách hàng bình thường HiFPT', c: svc('Net, combo Net–Camera, combo Net–PayTV, TripleF Net–PayTV–Cam, Ultra Fast SA, FPT Play SA, Smart Home, Smart TV, thiết bị modem, thiết bị y tế, Camera combo (lẻ)') },
-    { t: 'FPT.vn · KH vãng lai', tag: '11 dịch vụ', n: 'Như HiFPT, thêm HyperFast SA, bỏ thiết bị y tế', c: svc('Net, combo Net–Camera, combo Net–PayTV, TripleF Net–PayTV–Cam, Ultra Fast SA, FPT Play SA, HyperFast SA, Smart Home, Smart TV, thiết bị modem, Camera combo (lẻ)') },
-    { t: 'FPT.vn · sale team còn lại', n: 'AM (sale IBB), CTV_sale (208), ANCS (239), Đối tác (238) · Prepaid là bán mới nhưng ghi nhận cho sale', c: svc('Net, combo của Net, Prepaid') }
-  ]},
-  { t: 'F-citizen', def: DKOL_FCITIZEN_FULL, noHow: true, svcTag: 'Bán mới · CBNV FPT có HĐLĐ chính thức', svc: svc('Gói cước theo chính sách F-citizen hiện hành') },
-  { t: 'Tri ân CAND', def: DKOL_CAND_FULL, noHow: true, svcTag: 'Bán mới · cán bộ chiến sĩ Công an', svc: svc('Combo Internet–truyền hình, Triple Internet–truyền hình–Camera') },
-  { t: 'AM', def: DKOL_AM_FULL, noHow: true, svcTag: 'Bán mới · link Sale AM, khách vãng lai', svc: svc('Bộ gói Sales cấu hình trên AM SOP, 9 gói chung cho khách vãng lai') },
-  { t: 'Nâng cấp · HiFPT', def: DKOL_UPG_HIFPT, noHow: true, svcTag: 'Nâng cấp', svc: [
-    { t: 'HiFPT', c: svc('Cloud, Camera, FPT Play (billing)') }, DKOL_UPG_URD
-  ]},
-  { t: 'Nâng cấp · FPT.vn', def: DKOL_UPG_FPTVN, noHow: true, svcTag: 'Nâng cấp', svc: [
-    { t: 'FPT.vn', c: svc('Camera ưu đãi, FPT Play sub, nâng cấp FPT Play (sub)') }
-  ]}
-];
+/* Sơ đồ DKOL (HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): nằm ở nghiep-vu/01-DON-HANG/kenh-ban/DKOL/<kênh>/so-do-chi-tiet.html */
 FLOWCHART['grp-tmdt'] = FLOWCHART['ch-shopee'];
 
 /* Ghi chữ vào ô theo độ rộng đo thật: xuống dòng theo từ, tối đa maxLines dòng, dòng cuối cắt "…". Trả true nếu phải cắt */
@@ -2251,7 +2076,11 @@ const PAGE_V = '?v=' + Date.now().toString(36);
 const detailUrl = (pg, tab) => pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + ((tab || pg.tab) ? '#' + encodeURIComponent(tab || pg.tab) : '');
 function showDetailPage(node, pg, tab) {
   const frame = document.getElementById('fcmFrame'), url = detailUrl(pg, tab);
-  document.getElementById('fcmTitle').textContent = 'Sơ đồ chi tiết · ' + node.t;
+  // Kênh bán có trang riêng (DKOL HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): tiêu đề luồng bán hàng + owner + dịch vụ đang bán, Cách tạo đơn
+  const isCh = /^(ch|grp)-/.test(node.id || ''), title = document.getElementById('fcmTitle');
+  title.textContent = (isCh ? 'Sơ đồ luồng bán hàng · ' : 'Sơ đồ chi tiết · ') + node.t;
+  const own = isCh && ownerOf(node);
+  if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
   const note = document.getElementById('fcmNote'); note.replaceChildren();
   // Nội dung tài liệu: nút 📄 Tài liệu (popup sơ đồ chỉ hiện sơ đồ)
   const docId = Object.keys(DOC_OF).find(k => DOC_OF[k] === pg.folder), db = docId && docButton(docId);
@@ -2259,6 +2088,7 @@ function showDetailPage(node, pg, tab) {
   // setAttribute: phần tử <svg> không nhận thuộc tính .hidden
   ['fcmDesc', 'fcmTabs', 'fcmSvc', 'fcmLegend', 'fcmSvg', 'fcmDetail'].forEach(k => document.getElementById(k).setAttribute('hidden', ''));
   document.getElementById('fcmDetail').replaceChildren();
+  if (isCh) { fillServices(node, null); if (document.getElementById('fcmSvc').childElementCount) document.getElementById('fcmSvc').removeAttribute('hidden'); }
   frame.hidden = false;
   if (frame.dataset.url !== url) { frame.dataset.url = url; frame.src = url; }
 }
@@ -2529,7 +2359,7 @@ function fillMinutesDetail(box, node) {
   });
   tb.append(bd); s1.append(tb);
   const go1 = el('p', 'mn-go'); go1.append('Xem BBĐT nằm ở bước nào trong luồng bán: ');
-  [['grp-sop', 'SOP'], ['ch-dkol', 'DKOL'], ['grp-tmdt', 'TMĐT']].forEach(([id, t], i) => {
+  [['grp-sop', 'SOP'], ['grp-dkol', 'DKOL'], ['grp-tmdt', 'TMĐT']].forEach(([id, t], i) => {
     if (i) go1.append(' · ');
     const b = el('button', 'mn-golink', t); b.type = 'button'; b.addEventListener('click', () => openPopup(id)); go1.append(b);
   });
@@ -2842,7 +2672,8 @@ const REL = {};
   ['cancel', 'invoice', 'Đơn đã hủy thì không được xuất hóa đơn'],
   ['invoice', 'postproc', 'Phát hành hóa đơn xong thì chuyển sang gạch nợ hóa đơn'],
   ['postproc', 'prepaid', 'Hóa đơn Đã gạch nợ, có dịch vụ trả trước thì hệ thống add tiền trả trước vào hợp đồng, mỗi đơn 1 lần'],
-  ['invoice', 'revenue', 'Phát hành hóa đơn xong thì doanh thu được chia vào các tháng khách dùng dịch vụ']
+  ['postproc', 'revenue', 'Hóa đơn gạch nợ xong thì doanh thu mới được chia vào các tháng khách dùng dịch vụ'],
+  ['invoice', 'revenue', 'Hóa đơn phải được xuất và gạch nợ xong rồi mới phân bổ doanh thu']
 ].forEach(([a, b, t]) => { REL[a + '|' + b] = REL[b + '|' + a] = t; });
 function render(id) {
   const node = NODES[id] || DATA;
@@ -2975,7 +2806,8 @@ function buildFlow() {
   FN.forEach(n => { n.w = n.w || W; n.h = n.h || H; });
   const pos = Object.fromEntries(FN.map(n => [n.id, n]));
   // Chú thích các loại mũi tên
-  { const g = sv('g', { class: 'flegend' }), y = 612; let x = 12;
+  { const g = sv('g', { class: 'flegend' }), y = Math.max(...FN.map(n => n.y + n.h)) + 26; let x = 12;
+    svg.setAttribute('viewBox', '0 40 1440 ' + (y + 14 - 40));   // cao theo cột kênh dài nhất
     const item = (draw, label) => { draw(x); g.append(sv('text', { x: x + 34, y: y + 4 }, label)); x += 34 + label.length * 6.6 + 26; };
     item(x0 => g.append(sv('line', { class: 'lg-main', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Luồng chính của đơn (nét liền, đậm)');
     item(x0 => g.append(sv('line', { class: 'lg-sub', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Liên kết phụ (nét chấm)');
@@ -3030,11 +2862,11 @@ function buildFlow() {
   FN.forEach(n => {
     const g = sv('g', { 'data-id': n.id, class: 'fn' + (n.root ? ' root' : '') + (n.small ? ' small' : '') + (n.minor ? ' minor' : ''), tabindex: 0, role: 'button', 'aria-label': n.t + ': ' + n.s });
     g.style.setProperty('--c', n.root ? 'var(--fg)' : 'var(--b' + n.col + ')');
-    g.append(sv('rect', { class: 'bx', x: n.x, y: n.y, width: n.w, height: n.h, rx: n.small ? 8 : 10, style: n.root ? 'fill: var(--fg); stroke: var(--fg)' : '' }));
+    g.append(sv('rect', { class: 'bx', x: n.x, y: n.y, width: n.w, height: n.h, rx: n.small ? 7 : 10, style: n.root ? 'fill: var(--fg); stroke: var(--fg)' : '' }));
     if (!n.root) g.append(sv('rect', { class: 'acc', x: n.x, y: n.y + (n.small ? 8 : 10), width: 4, height: n.h - (n.small ? 16 : 20), rx: 2 }));
-    g.append(sv('text', { class: 'ft', x: n.x + 14, y: n.y + (n.small ? 17 : 27) }, n.t));
+    g.append(sv('text', { class: 'ft', x: n.x + 14, y: n.y + (n.small ? 15 : 27) }, n.t));
     // Ô kênh: 1 dòng ghi chú · ô chủ thể: mô tả công dụng, tối đa 2 dòng
-    if (n.small) g.append(sv('text', { class: 'fs', x: n.x + 14, y: n.y + 33 }, n.s));
+    if (n.small) g.append(sv('text', { class: 'fs', x: n.x + 14, y: n.y + 29 }, n.s));
     else if (svg.append(g), fitText(g, null, n.s, n.w - 24, 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 47 + i * 15 }))) g.append(sv('title', null, n.t + ': ' + n.s));
     (n.lines || []).forEach((t, i) => g.append(sv('text', { class: 'fl', x: n.x + 14, y: n.y + 67 + i * 17 }, t)));
     const on = v => edges.forEach(e => { if (e.a === n.id || e.b === n.id) { e.g.classList.toggle('on', v); if (e.g._label) e.g._label.classList.toggle('on', v); } });

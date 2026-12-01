@@ -1,6 +1,6 @@
 # RULE CHỦ THỂ — PHÂN BỔ DOANH THU
 
-> Sau khi xuất hóa đơn, hệ thống phân bổ doanh thu của hóa đơn vào các tháng khách dùng dịch vụ.
+> Sau khi xuất hóa đơn và **gạch nợ hóa đơn xong**, hệ thống mới phân bổ doanh thu của hóa đơn vào các tháng khách dùng dịch vụ (gạch nợ: QC cung cấp 01/12/2026).
 > Nguồn: `phan-bo-doanh-thu/00_input/v1.0/Doc/Phan_bo_doanh_thu_v1_0_PRD_v1_1.docx` (PRD v1.1, chốt 12/11/2026) và phân tích ở `phan-bo-doanh-thu/02_analyze-requirements/v1.0/` (4 module PBD, PBA, BCT, BCPB).
 > Liên quan: [Xuất hóa đơn](../07-XUAT-HOA-DON/quy-trinh-nghiep-vu.md) (S-01 là bước phát hành hóa đơn).
 

@@ -1,5 +1,7 @@
 # KÊNH DKOL (SaleChannelID 4)
 
+> DKOL tách 5 kênh trên mindmap (QC yêu cầu 01/12/2026): HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen. Sơ đồ luồng của từng kênh ở `<kênh>/so-do-chi-tiet.html` trong thư mục này (HIFPT, FPT-VN, AM, TRI-AN-CAND, F-CITIZEN).
+
 > Tách từ `RULE-CHINH-SACH-KENH-BAN.md` (nguồn: QC cung cấp 03/11/2026). Rule chung: [00-CHUNG.md](../00-CHUNG.md) · Rule XHD: [`../../../../RULE-XHD.md`](../../../../RULE-XHD.md).
 
 ## Thông tin chung

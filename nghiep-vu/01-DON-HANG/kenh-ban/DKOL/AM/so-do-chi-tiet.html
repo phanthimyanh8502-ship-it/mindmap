@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ chi tiết · DKOL · AM</title>
+<link rel="stylesheet" href="../../../../so-do-chung/so-do.css?v=0500be61">
+</head>
+<body>
+<!--
+  Sơ đồ chi tiết của thư mục nghiep-vu/01-DON-HANG/kenh-ban/DKOL/AM/ — nguồn sự thật của sơ đồ này.
+  Sửa sơ đồ: sửa khối flowData bên dưới, rồi chạy  python3 scripts/embed-docs.py  để mindmap-don-hang-v2.html cập nhật theo.
+  flowData: title = tên chủ thể · desc = mô tả (các dòng "Tổng quan: / Mục đích: / Luồng chính:") ·
+    nodes = [mã, cột, hàng, tên bước, mô tả, hệ thống / tool, nhóm màu, mã chủ thể bấm sang (tùy chọn, 'mobix#Vật tư' = mở đúng tab)]
+      nhóm màu: st bắt đầu, A, B nhánh, dep triển khai, done xong, inv hóa đơn, gn gạch nợ, pb phân bổ, o khác, x, na dừng / chưa có thông tin, d ô quyết định
+    edges = [từ, tới, { l: nhãn, c: nhóm màu, dash: 1 nét đứt, mx: mã ô gom về, f / t: mặt ra / vào r l t b }]
+    tab + tabs (tùy chọn) = sơ đồ có nhiều tab: tab = tên tab đầu, tabs = các tab sau { id, tab, desc, nodes, edges }
+    aliases (tùy chọn) = mã khác cũng trỏ tới sơ đồ này
+  Khối DOCS:BEGIN / DOCS:END do script sinh (tài liệu của thư mục): không sửa tay.
+-->
+<main class="page">
+  <nav class="crumb"><a id="sdHome" href="../../../../../mindmap-don-hang-v2.html">← Mindmap tổng quan</a> · nghiep-vu/01-DON-HANG/kenh-ban/DKOL/AM</nav>
+  <h1 id="sdTitle"></h1>
+  <div class="sd-tabs" id="sdTabs" role="tablist" hidden></div>
+  <div class="sd-desc" id="sdDesc"></div>
+  <div class="fcm-leg" id="fcmLegend" hidden></div>
+  <div class="sd-chart"><svg id="fcmSvg" role="img"></svg></div>
+  <section class="sd-docs" id="sdDocs" hidden></section>
+</main>
+<script type="application/json" id="flowData">
+{
+ "id": "ch-am",
+ "folder": "01-DON-HANG/kenh-ban/DKOL/AM",
+ "title": "DKOL · AM",
+ "desc": "Tổng quan: Luồng Affiliate Marketing (AM) trên FPT.vn.\nMục đích: Bán qua link Sale AM hoặc cho khách vãng lai.\nLuồng chính: Vào qua link Sale AM hoặc khách vãng lai → chọn gói, kiểm tra chính sách tại địa chỉ → cấu hình đơn, tự áp voucher → chọn PTTT → tạo đơn.",
+ "notes": [
+  [
+   5,
+   0,
+   "Nhánh A · Thanh toán khi triển khai: tạo đơn trước, trả tiền khi triển khai",
+   "A"
+  ],
+  [
+   5,
+   4,
+   "Nhánh B · Online: trả tiền trước, rồi mới tạo đơn",
+   "B"
+  ]
+ ],
+ "nodes": [
+  [
+   "a0",
+   0,
+   3,
+   "Link Sale AM",
+   "Link Sale AM: bộ gói Sales cấu hình · vãng lai: 9 gói chung",
+   "AM SOP",
+   "st"
+  ],
+  [
+   "a1",
+   1,
+   3,
+   "Thông tin & chính sách",
+   "Nhập địa chỉ lắp đặt, kiểm tra chính sách tại địa chỉ",
+   "Shop · Selfservice",
+   "o"
+  ],
+  [
+   "ax",
+   1,
+   4.1,
+   "Ghi nhận KHTN",
+   "Không có chính sách · trang Hoàn tất · vãng lai gửi Omnisell",
+   "Shop · Omnisell",
+   "x"
+  ],
+  [
+   "a2",
+   2,
+   3,
+   "Cấu hình đơn & voucher",
+   "Đổi gói, thiết bị, DV · tự áp voucher tốt nhất",
+   "Shop",
+   "o"
+  ],
+  [
+   "a4",
+   2,
+   4.1,
+   "Sale hủy đơn · sinh Code",
+   "Đơn chưa TT · hủy trên SOP · HĐ cũ Pending · gửi Code + link AM mới",
+   "SOP",
+   "A"
+  ],
+  [
+   "a5",
+   3,
+   4.1,
+   "Tạo đơn mới bằng Code",
+   "Code hợp lệ ở Checkout · TT thành công thì gắn lại HĐ cũ",
+   "Shop",
+   "A"
+  ],
+  [
+   "m_pt",
+   4,
+   3,
+   "Chọn PTTT",
+   "",
+   "",
+   "d"
+  ],
+  [
+   "m_a1",
+   5,
+   1,
+   "Tạo đơn hàng",
+   "Đơn + hợp đồng · PTTT TT khi triển khai · Chưa TT",
+   "SPF",
+   "A",
+   "order-info"
+  ],
+  [
+   "m_a2",
+   6,
+   0,
+   "Tạo khoản thu",
+   "Chưa thanh toán",
+   "SPF",
+   "A",
+   "receipt"
+  ],
+  [
+   "m_a3",
+   6,
+   1,
+   "Gen BBĐT",
+   "Song song, ngay khi tạo đơn",
+   "SPF",
+   "A",
+   "minutes"
+  ],
+  [
+   "m_a4",
+   6,
+   2,
+   "Tạo phiếu thi công",
+   "Không chờ thanh toán · Quầy vẫn chờ đơn TT",
+   "SPF",
+   "A",
+   "ptc"
+  ],
+  [
+   "m_a5",
+   7,
+   0,
+   "Khách thanh toán",
+   "Khoản thu → Đã TT · nhập cọc",
+   "FPT.vn/pay · HiFPT",
+   "A",
+   "how:pay"
+  ],
+  [
+   "m_a6",
+   8,
+   0,
+   "Hóa đơn dịch vụ",
+   "Xuất khi nhận tín hiệu khoản thu Đã TT",
+   "INVOICE",
+   "inv",
+   "invoice"
+  ],
+  [
+   "m_b1",
+   5,
+   4,
+   "Thanh toán online",
+   "Khách trả tiền ngay lúc đăng ký",
+   "HiFPT · FPT.vn/pay",
+   "B",
+   "receipt-info"
+  ],
+  [
+   "m_b2",
+   6,
+   4,
+   "Tạo đơn hàng",
+   "Đơn, HĐ, khoản thu Đã TT · nhập cọc",
+   "SPF",
+   "B",
+   "order-info"
+  ],
+  [
+   "m_b3",
+   7,
+   4,
+   "Gen BBĐT",
+   "Cùng lúc tạo đơn · khách đã thanh toán",
+   "SPF",
+   "B",
+   "minutes"
+  ],
+  [
+   "m_dv",
+   6.5,
+   6,
+   "Hình thức triển khai?",
+   "",
+   "",
+   "d"
+  ],
+  [
+   "m_p1",
+   8,
+   5,
+   "Phiếu thi công",
+   "TIN/PNC · triển khai, kích hoạt tại địa chỉ",
+   "SPF",
+   "dep",
+   "ptc"
+  ],
+  [
+   "m_p2",
+   8,
+   6,
+   "Phiếu giao tại quầy",
+   "Quầy · Camera, có shipper giao hàng",
+   "Tool quầy",
+   "dep",
+   "counter"
+  ],
+  [
+   "m_p4",
+   8,
+   7,
+   "Không có phiếu",
+   "Ultra Fast SA, FPT Play SA, HyperFast SA · BBĐT tự động ký",
+   "SPF",
+   "dep",
+   "nophieu"
+  ],
+  [
+   "m_b4",
+   7,
+   8,
+   "Hóa đơn dịch vụ",
+   "Xuất khi nhận tín hiệu khoản thu Đã TT",
+   "INVOICE",
+   "inv",
+   "invoice"
+  ],
+  [
+   "m_h1",
+   9,
+   5,
+   "Hoàn tất PTC",
+   "Phiếu thi công · kỹ thuật TIN/PNC xử lý xong",
+   "SPF Web admin · MobiX",
+   "done",
+   "ptc"
+  ],
+  [
+   "m_h2",
+   9,
+   6,
+   "Hoàn tất phiếu quầy",
+   "Phiếu giao hàng tại quầy · không phải PTC",
+   "Tool quầy",
+   "done",
+   "how:counter-done"
+  ],
+  [
+   "m_it",
+   10,
+   5.5,
+   "Hóa đơn thiết bị",
+   "Khi hoàn tất phiếu (giao hàng xong)",
+   "INVOICE",
+   "inv",
+   "invoice"
+  ],
+  [
+   "m_gn",
+   11,
+   5.5,
+   "Gạch nợ theo cọc",
+   "Có cọc: gạch nợ, hóa đơn → Đã thanh toán",
+   "INVOICE",
+   "gn",
+   "postproc"
+  ],
+  [
+   "m_pp",
+   12,
+   5.5,
+   "Add tiền trả trước",
+   "Hóa đơn dịch vụ trả trước",
+   "INVOICE",
+   "gn",
+   "prepaid"
+  ]
+ ],
+ "edges": [
+  [
+   "a0",
+   "a1",
+   {}
+  ],
+  [
+   "a1",
+   "ax",
+   {
+    "f": "b",
+    "t": "t",
+    "l": "Không có CS",
+    "c": "x"
+   }
+  ],
+  [
+   "a1",
+   "a2",
+   {
+    "l": "Có CS"
+   }
+  ],
+  [
+   "a2",
+   "a4",
+   {
+    "f": "b",
+    "t": "t",
+    "l": "Chưa TT, đổi thông tin",
+    "c": "A"
+   }
+  ],
+  [
+   "a4",
+   "a5",
+   {
+    "c": "A"
+   }
+  ],
+  [
+   "a2",
+   "m_pt",
+   {
+    "l": "COD, QR, cổng TT"
+   }
+  ],
+  [
+   "m_pt",
+   "m_a1",
+   {
+    "f": "t",
+    "l": "A · TT khi TK",
+    "c": "A"
+   }
+  ],
+  [
+   "m_a1",
+   "m_a2",
+   {
+    "c": "A"
+   }
+  ],
+  [
+   "m_a1",
+   "m_a3",
+   {
+    "c": "A"
+   }
+  ],
+  [
+   "m_a1",
+   "m_a4",
+   {
+    "c": "A"
+   }
+  ],
+  [
+   "m_a2",
+   "m_a5",
+   {
+    "c": "A"
+   }
+  ],
+  [
+   "m_a5",
+   "m_a6",
+   {
+    "dash": 1,
+    "l": "⚡",
+    "c": "inv"
+   }
+  ],
+  [
+   "m_a4",
+   "m_h1",
+   {
+    "mx": "m_h1"
+   }
+  ],
+  [
+   "m_a6",
+   "m_gn",
+   {
+    "t": "t"
+   }
+  ],
+  [
+   "m_pt",
+   "m_b1",
+   {
+    "f": "b",
+    "l": "B · Online",
+    "c": "B"
+   }
+  ],
+  [
+   "m_b1",
+   "m_b2",
+   {
+    "c": "B"
+   }
+  ],
+  [
+   "m_b2",
+   "m_b3",
+   {
+    "c": "B"
+   }
+  ],
+  [
+   "m_b2",
+   "m_dv",
+   {
+    "f": "b",
+    "c": "dep"
+   }
+  ],
+  [
+   "m_b2",
+   "m_b4",
+   {
+    "f": "b",
+    "dash": 1,
+    "l": "⚡ Đã TT",
+    "c": "inv"
+   }
+  ],
+  [
+   "m_b4",
+   "m_gn",
+   {
+    "t": "b"
+   }
+  ],
+  [
+   "m_dv",
+   "m_p1",
+   {
+    "l": "TIN/PNC",
+    "c": "dep"
+   }
+  ],
+  [
+   "m_dv",
+   "m_p2",
+   {
+    "l": "Quầy",
+    "c": "dep"
+   }
+  ],
+  [
+   "m_dv",
+   "m_p4",
+   {
+    "l": "Không",
+    "c": "dep"
+   }
+  ],
+  [
+   "m_p1",
+   "m_h1",
+   {}
+  ],
+  [
+   "m_p2",
+   "m_h2",
+   {}
+  ],
+  [
+   "m_h1",
+   "m_it",
+   {
+    "mx": "m_it",
+    "dash": 1,
+    "c": "inv"
+   }
+  ],
+  [
+   "m_h2",
+   "m_it",
+   {
+    "dash": 1,
+    "l": "⚡",
+    "c": "inv"
+   }
+  ],
+  [
+   "m_it",
+   "m_gn",
+   {}
+  ],
+  [
+   "m_gn",
+   "m_pp",
+   {
+    "dash": 1,
+    "c": "gn"
+   }
+  ]
+ ]
+}
+</script>
+<!-- DOCS:BEGIN -->
+<script type="application/json" id="docsData">{"flow": null, "input": null}</script>
+<script type="application/json" id="flowIndex">{"ch-am": {"folder": "01-DON-HANG/kenh-ban/DKOL/AM", "tab": null}, "ch-fcitizen": {"folder": "01-DON-HANG/kenh-ban/DKOL/F-CITIZEN", "tab": null}, "ch-fptvn": {"folder": "01-DON-HANG/kenh-ban/DKOL/FPT-VN", "tab": "Bán mới"}, "ch-fptvn-nc": {"folder": "01-DON-HANG/kenh-ban/DKOL/FPT-VN", "tab": "Nâng cấp"}, "ch-hifpt": {"folder": "01-DON-HANG/kenh-ban/DKOL/HIFPT", "tab": "Bán mới"}, "ch-hifpt-nc": {"folder": "01-DON-HANG/kenh-ban/DKOL/HIFPT", "tab": "Nâng cấp"}, "ch-cand": {"folder": "01-DON-HANG/kenh-ban/DKOL/TRI-AN-CAND", "tab": null}, "order-entity": {"folder": "01-DON-HANG", "tab": null}, "policy": {"folder": "02-QUAN-LY-CHINH-SACH", "tab": null}, "contract": {"folder": "03-HOP-DONG", "tab": null}, "receipt": {"folder": "04-KHOAN-THU", "tab": null}, "mobix": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất PTC"}, "mobix-bt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Hoàn tất bảo trì"}, "mobix-sr": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Tạo SR"}, "mobix-tt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thanh toán hóa đơn, khoản thu"}, "mobix-vt": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Vật tư"}, "mobix-th": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "Thu hồi"}, "mobix-ccdc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX", "tab": "CCDC"}, "ptc": {"folder": "05-GIAO-LAP-DAT/01-PHIEU-THI-CONG", "tab": null}, "counter": {"folder": "05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY", "tab": null}, "vendor": {"folder": "05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR", "tab": null}, "deploy": {"folder": "05-GIAO-LAP-DAT", "tab": null}, "minutes": {"folder": "06-BIEN-BAN-DIEN-TU", "tab": null}, "invoice": {"folder": "07-XUAT-HOA-DON", "tab": null}, "postproc": {"folder": "08-GACH-NO-HAU-KY", "tab": "Gạch nợ hóa đơn"}, "prepaid": {"folder": "08-GACH-NO-HAU-KY", "tab": "Add tiền trả trước"}, "cancel": {"folder": "09-HUY-DON-HANG", "tab": null}, "mat-ptc": {"folder": "10-QUAN-LY-VAT-TU", "tab": null}, "mat-counter": {"folder": "11-QUAN-LY-VAT-TU-QUAY", "tab": null}, "scm": {"folder": "12-TOOL-SCM", "tab": null}, "revenue": {"folder": "13-PHAN-BO-DOANH-THU", "tab": null}, "sr-ttkh": {"folder": "14-SR/01-THAY-DOI-THONG-TIN-KH", "tab": null}, "sr-cdd": {"folder": "14-SR/02-CHUYEN-DIA-DIEM", "tab": null}, "sr-cdv": {"folder": "14-SR/03-CHUYEN-DICH-VU", "tab": null}, "sr-tltn": {"folder": "14-SR/04-THANH-LY-TAM-NGUNG", "tab": null}, "sr-kpdv": {"folder": "14-SR/05-KHOI-PHUC-DICH-VU", "tab": null}, "sr-tltsd": {"folder": "14-SR/06-THANH-LY-TRUOC-SU-DUNG", "tab": null}, "sr-fplock": {"folder": "14-SR/07-KHOA-UNG-DUNG-FPT-PLAY", "tab": null}, "sr-pay": {"folder": "14-SR/08-THU-TUC-THANH-TOAN", "tab": null}, "sr-refund": {"folder": "14-SR/09-HOAN-TIEN", "tab": null}, "contract-sr": {"folder": "14-SR", "tab": null}, "grp-dkol": {"folder": "01-DON-HANG/kenh-ban/DKOL/HIFPT", "tab": "Bán mới"}, "order": {"folder": "01-DON-HANG", "tab": null}}</script>
+<!-- DOCS:END -->
+<script src="../../../../so-do-chung/ve-so-do.js?v=bbc2246e"></script>
+<script src="../../../../so-do-chung/trang-so-do.js?v=b0f11cef"></script>
+</body>
+</html>
