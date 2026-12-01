@@ -1267,7 +1267,7 @@ function openDoc(key) {
   const info = DOC_PAGES[key]; if (!info) return;
   const m = document.getElementById('howModal'), body = document.getElementById('howBody');
   document.getElementById('howTitle').textContent = 'Tài liệu · ' + info.title;
-  const url = pageBase() + 'nghiep-vu/' + key + '/so-do-chi-tiet.html#tai-lieu';
+  const url = pageBase() + 'nghiep-vu/' + key + '/so-do-chi-tiet.html' + PAGE_V + '#tai-lieu';
   const src = el('p', 'doc-src how-src', 'Nguồn: nghiep-vu/' + key + '/input/README.md ');
   const a = el('a', null, '↗ Mở trong tab mới'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; src.append(a);
   const frame = el('iframe', 'how-frame'); frame.title = 'Tài liệu ' + info.title; frame.src = url;
@@ -2235,7 +2235,9 @@ const flowHooks = node => ({ noLinks: !!FLOWCHART[node.id], canGo: g => !!NODES[
    Mở từ máy (file://), GitHub Pages hoặc localhost: trang cùng chỗ; nơi khác (vd artifact 1 file): trang trên GitHub Pages. */
 const pageBase = () => /^(file:|https?:\/\/([^/]*github\.io|localhost|127\.0\.0\.1)(:\d+)?\/)/.test(location.href) ? '' : PAGES_BASE;
 const detailPageOf = node => { for (let n = node; n; n = PARENT.get(n)) if (n.id && DETAIL_PAGES[n.id]) return DETAIL_PAGES[n.id]; return null; };
-const detailUrl = (pg, tab) => pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + ((tab || pg.tab) ? '#' + encodeURIComponent(tab || pg.tab) : '');
+// ?v=…: mỗi lần mở mindmap lấy bản mới nhất của trang (không dùng bản trình duyệt lưu tạm, GitHub Pages cho lưu 10 phút)
+const PAGE_V = '?v=' + Date.now().toString(36);
+const detailUrl = (pg, tab) => pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + ((tab || pg.tab) ? '#' + encodeURIComponent(tab || pg.tab) : '');
 function showDetailPage(node, pg, tab) {
   const frame = document.getElementById('fcmFrame'), url = detailUrl(pg, tab);
   document.getElementById('fcmTitle').textContent = 'Sơ đồ chi tiết · ' + node.t;
