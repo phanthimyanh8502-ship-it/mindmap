@@ -20,7 +20,8 @@ Chỉ đọc file cần cho task, không đọc cả 2 file mindmap HTML (rất 
 | `nghiep-vu/<NN-CHU-THE>/so-do-chi-tiet.html` | Sơ đồ chi tiết của chủ thể (khối `flowData` = nguồn sự thật) + tài liệu của thư mục (script sinh). 33 file: 18 chủ thể (gồm MobiX, có 7 tab) + Tool SR và 9 loại SR + 5 kênh DKOL (`01-DON-HANG/kenh-ban/DKOL/<HIFPT|FPT-VN|AM|TRI-AN-CAND|F-CITIZEN>/`; popup kênh hiện trang này kèm owner, dịch vụ đang bán, Cách tạo đơn). Code vẽ + CSS dùng chung ở `nghiep-vu/so-do-chung/` |
 | `nghiep-vu/05-GIAO-LAP-DAT/` | 3 thư mục con theo loại triển khai (thi công / giao tại quầy / vendor), mỗi con có `input/` + `quy-trinh-nghiep-vu.md` |
 | `mindmap-don-hang-v2.html` | Mindmap duy nhất (v1 `mindmap-don-hang.html` đã bỏ 01/12/2026): sơ đồ tổng quan, popup kênh bán. **Không giữ sơ đồ chi tiết lẫn tài liệu**: popup chủ thể hiện trang `so-do-chi-tiet.html` của thư mục (chỉ sơ đồ), nút 📄 Tài liệu mở popup hiện `so-do-chi-tiet.html#tai-lieu` (iframe; mở từ máy / GitHub Pages: trang cùng chỗ; nơi khác như artifact: trang trên GitHub Pages). Script chỉ sinh `DETAIL_PAGES` (mã → thư mục, tab), `DOC_PAGES` (thư mục có tài liệu) giữa `FLOWS:BEGIN`/`FLOWS:END` và chép code vẽ (dùng cho sơ đồ kênh) giữa `FLOWLIB:BEGIN`/`FLOWLIB:END` |
-| `mindmap-don-hang-lite.html` | Bản rút gọn (owner, nơi thao tác) — **không** nhúng docs, sửa tay |
+| `mindmap-don-hang-lite.html` | Bản rút gọn (owner, nơi thao tác) — **không** nhúng docs, sửa tay. Có **Chế độ demo** (hướng dẫn lên đơn từng bước theo kênh, xem §6) |
+| `nghiep-vu/01-DON-HANG/kenh-ban/_demo/` + `<KÊNH>/huong-dan-demo/` | Chế độ demo lên đơn: giao diện chung (`_demo/demo.js`, `demo.css`) + nội dung, ảnh từng kênh (hiện có: DKOL · FPT.vn). Xem §6 |
 | `scripts/embed-docs.py` | Sinh phần tự động: tài liệu của thư mục vào từng `so-do-chi-tiet.html` (giữa `DOCS:BEGIN`/`DOCS:END`); bảng `DETAIL_PAGES` / `DOC_PAGES` + thư viện vẽ vào v2. GitHub Actions `.github/workflows/embed-docs.yml` tự chạy sau mỗi lần push và commit kết quả |
 
 ## 3. Quy trình sửa nội dung
@@ -45,3 +46,34 @@ Chỉ đọc file cần cho task, không đọc cả 2 file mindmap HTML (rất 
 Conventional Commits + tag `[AI]`, scope theo vùng sửa:
 - `feat(mindmap): ...` — thay đổi HTML mindmap
 - `docs(kenh-ban): ...` / `docs(nghiep-vu): ...` — thay đổi rule Markdown
+
+## 6. Hướng dẫn demo lên đơn (đang thử trên lite, đích là gắn vào v2)
+
+Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải hướng dẫn từng bước: ảnh màn hình thật có khoanh đỏ + số, ô liên quan trên sơ đồ sáng lên, dữ liệu mẫu hiện dưới ô (mã đơn, số HĐ, khoản thu…). Tắt demo thì ô kênh hiện thẻ thông tin như cũ. Mẫu đã làm: DKOL · FPT.vn (6 bước, 02/12/2026). Hiện chỉ gắn vào `mindmap-don-hang-lite.html` để demo; **chưa gắn v2**.
+
+**Cấu trúc file**
+| Đường dẫn | Vai trò |
+|---|---|
+| `nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js` | Giao diện + logic dùng chung mọi kênh: tự chèn nút demo, khung hướng dẫn, ảnh phóng to; sáng ô / đường nối, gắn dữ liệu mẫu dưới ô. Không phụ thuộc trang (bộ chọn đổi qua `window.GD_DEMO_CONFIG`) |
+| `nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css` | CSS dùng chung (dùng biến màu của trang: `--b15`, `--line`, `--fg`…) |
+| `nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>/huong-dan-demo/huong-dan.js` | Nội dung riêng của kênh: các bước, ô sáng, dữ liệu mẫu, toạ độ đánh dấu ảnh. Đăng ký vào `window.GD_GUIDES[<khóa>]`, `node` = mã ô kênh |
+| `nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>/huong-dan-demo/NN-ten-man.jpg` | Ảnh màn hình gốc (không vẽ dấu lên ảnh) |
+
+**Gắn vào trang (lite hiện tại; làm y hệt cho v2 khi được yêu cầu)**
+1. `<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css">` trong `<head>`.
+2. Cuối trang, **sau** script vẽ sơ đồ: 1 dòng `<script src=".../<KÊNH>/huong-dan-demo/huong-dan.js">` cho mỗi kênh, rồi `<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js">`.
+3. Sơ đồ phải có: ô là `<g data-id="mã">` chứa `<rect>`; đường nối `<g data-a="mã nguồn" data-b="mã đích">` (để sáng đường). Bộ chọn mặc định: svg `#flow`, khung bọc `.panel.flow`, ô kênh có mã bắt đầu `ch-` / `grp-`. v2 khác thì khai báo trước demo.js: `window.GD_DEMO_CONFIG = { svg, panel, node, edge, isChannel, toast, closeCard }`.
+4. Ở chỗ trang xử lý rê / bấm ô: `if (window.gdDemo && gdDemo.owns(id)) gdDemo.click(id); else <hiện thẻ/popup cũ>` (rê chuột: bỏ qua hiện thẻ khi `owns` = true). Không có demo.js thì trang chạy như cũ.
+5. Đường dẫn ảnh trong `huong-dan.js` (`DIR`) tính từ file HTML ở gốc repo; v2 cũng ở gốc nên dùng chung được.
+
+**Thêm kênh mới (làm theo DKOL)**
+1. Tạo `<KÊNH>/huong-dan-demo/`, chép `DKOL/huong-dan-demo/huong-dan.js`, đổi `DIR`, khóa hướng dẫn, `node` và nội dung bước. Thêm 1 dòng script kênh vào trang (bước 2 ở trên). Ô kênh tự có nhãn "▶ Demo".
+2. Gộp bước theo luồng thật, ít bước: màn lên đơn → thanh toán → **Hoàn tất đơn = sinh cùng lúc Hợp đồng, Khoản thu, Giao & lắp đặt, BBĐT** (1 bước, sáng cả 4 ô) → 1 bước "Sau khi có đơn" (PTC, ký BBĐT, thu tiền → hóa đơn, gạch nợ, phân bổ).
+3. Trạng thái trong dữ liệu mẫu phải đúng thời điểm của bước (vd khoản thu: COD **Chưa TT** lúc tạo đơn, online **Đã TT**; sau khi khách trả tiền mới là Đã TT).
+
+**Ảnh màn hình**
+- Ưu tiên ảnh hơn chữ: bước có `shots` thì hiện ảnh + danh sách số ngắn; chữ còn lại (out, data, warn, guess) tự gom vào mục thu gọn "Xem thêm".
+- Chụp trên STG bằng trình duyệt của QC (Claude in Chrome; mạng cloud không vào được staging) hoặc lấy ảnh khảo sát của tool (`data_tool/Tao_DH/khao-sat/screens/`). Dừng trước bước thanh toán thật; chỉ dùng dữ liệu test.
+- Lưu `.jpg` (`.gitignore` chặn `*.png` trong `nghiep-vu/`), tên `NN-ten-man.jpg` theo thứ tự bước. Repo công khai: ảnh không được có dữ liệu thật.
+- Đánh dấu bằng `marks: [[x1, y1, x2, y2, 'chữ', 'dash'?]]` theo **pixel của ảnh gốc** (`w`, `h` = kích thước ảnh), demo.js tự quy ra %; `'dash'` = viền đứt cho chỗ không bắt buộc.
+- Mỗi bước gắn nhãn nguồn `src`: `real` (đã chạy / đã chụp thật), `doc` (theo tài liệu), `guess` (phỏng đoán, hỏi QC rồi cập nhật).

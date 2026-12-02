@@ -502,6 +502,8 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
   padding: 8px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.2); max-width: calc(100vw - 32px); }
 .toast[hidden] { display: none; }
 </style>
+<!-- Chế độ demo lên đơn: giao diện chung ở _demo/, nội dung từng kênh ở <KÊNH>/huong-dan-demo/ (xem CLAUDE.md §6) -->
+<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css">
 
 <div class="wrap">
   <header>
@@ -740,7 +742,7 @@ function buildFlow() {
 
   FE.forEach(e => {
     const A = pos[e.a], B = pos[e.b];
-    const g = sv('g', { class: 'fe' + (e.back ? ' back' : '') + (e.main ? ' main' : '') });
+    const g = sv('g', { class: 'fe' + (e.back ? ' back' : '') + (e.main ? ' main' : ''), 'data-a': e.a, 'data-b': e.b });
     let d, lx, ly, anchor = 'middle';
     // Màu đường: theo chủ thể nguồn; đi ra từ Đơn hàng thì theo chủ thể đích; từ ô kênh thì màu trung tính
     const colOf = n => n.root ? null : n.col;
@@ -788,10 +790,10 @@ function buildFlow() {
     const info = INFO[n.id];
     if (info) {
       g.classList.add('has-info');
-      g.addEventListener('mouseenter', () => showCard(n, g, false));
+      g.addEventListener('mouseenter', () => { if (!(window.gdDemo && gdDemo.owns(n))) showCard(n, g, false); });
       g.addEventListener('mouseleave', () => hideSoon());
-      g.addEventListener('click', ev => { ev.stopPropagation(); showCard(n, g, true); });
-      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); showCard(n, g, true); } });
+      g.addEventListener('click', ev => { ev.stopPropagation(); if (window.gdDemo && gdDemo.owns(n)) gdDemo.click(n); else showCard(n, g, true); });
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (window.gdDemo && gdDemo.owns(n)) gdDemo.click(n); else showCard(n, g, true); } });
     } else { g.style.cursor = 'default'; g.removeAttribute('role'); }
     svg.append(g);
   });
@@ -804,4 +806,9 @@ function liftLabels(svg, labels) {
 
 
 buildFlow();
+
 </script>
+<!-- Nội dung demo từng kênh (thêm kênh: thêm 1 dòng) -->
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/huong-dan.js"></script>
+<!-- Giao diện + logic demo dùng chung, nạp sau cùng -->
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js"></script>

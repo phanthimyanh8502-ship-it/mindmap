@@ -1,0 +1,89 @@
+/* Chế độ demo lên đơn (mindmap-don-hang-lite.html) – CSS dùng chung mọi kênh. Dùng biến màu của trang (--b15, --line, ...) */
+/* ---------- Chế độ hướng dẫn lên đơn (chọn kênh → bấm từng bước → ô tương ứng sáng lên) ---------- */
+.gd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gd-bar .gd-lbl { font-weight: 600; font-size: 13px; }
+.gd-ch { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.gd-ch:hover:not(:disabled) { border-color: var(--b15); }
+.gd-ch[aria-pressed="true"] { background: var(--b15); border-color: var(--b15); color: var(--on-br); font-weight: 600; }
+.gd-ch:disabled { opacity: .5; cursor: not-allowed; }
+.gd-ch:focus-visible, .gd-steps button:focus-visible, .gd-nav button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gd-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.gd-layout.on { grid-template-columns: minmax(0, 1fr) min(560px, 42vw); }
+@media (max-width: 1180px) { .gd-layout.on { grid-template-columns: minmax(0, 1fr); } }
+.gd-side { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--b15); border-radius: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 24px); position: sticky; top: 12px; overflow: hidden; }
+.gd-side[hidden] { display: none; }
+.gd-head { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); }
+.gd-head h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.gd-head h3 span { flex: 1; }
+.gd-x { border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.gd-x:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.gd-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.gd-steps button { font: inherit; font-size: 12px; min-width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; padding: 0 8px; font-variant-numeric: tabular-nums; }
+.gd-steps button.done { border-color: var(--b4); color: var(--b4); }
+.gd-steps button.cur { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
+.gd-steps .gd-sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.gd-legend { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-body { padding: 12px 14px; overflow: auto; font-size: 13px; display: flex; flex-direction: column; gap: 10px; }
+.gd-phase { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.gd-body h4 { margin: 0; font-size: 16px; line-height: 1.3; }
+.gd-src { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid; }
+.gd-src.real { color: var(--b4); border-color: var(--b4); background: color-mix(in srgb, var(--b4) 8%, transparent); }
+.gd-src.doc { color: var(--b3); border-color: var(--b3); background: color-mix(in srgb, var(--b3) 8%, transparent); }
+.gd-src.guess { color: var(--b7); border-color: var(--b7); border-style: dashed; background: color-mix(in srgb, var(--b7) 8%, transparent); }
+.gd-k { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.gd-screen { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: color-mix(in srgb, var(--b15) 5%, var(--surface)); display: flex; flex-direction: column; gap: 4px; }
+.gd-screen b { font-size: 13.5px; }
+.gd-url { font-family: var(--font-mono); font-size: 11.5px; word-break: break-all; color: var(--focus); }
+a.gd-url:hover { text-decoration: underline; }
+span.gd-url { color: var(--muted); }
+.gd-body ol, .gd-body ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
+.gd-data { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.gd-data td { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); padding: 4px 4px; vertical-align: top; }
+.gd-data td:first-child { color: var(--muted); width: 40%; }
+.gd-data code { font-family: var(--font-mono); font-size: 12px; background: color-mix(in srgb, var(--fg) 6%, transparent); padding: 0 4px; border-radius: 4px; word-break: break-all; }
+.gd-warn, .gd-guess { padding: 6px 10px; border-radius: 0 8px 8px 0; font-size: 12.5px; }
+.gd-warn { border-left: 3px solid var(--b6); background: color-mix(in srgb, var(--b6) 7%, transparent); }
+.gd-guess { border-left: 3px dashed var(--b7); background: color-mix(in srgb, var(--b7) 9%, transparent); }
+.gd-warn b, .gd-guess b { display: block; font-size: 12px; margin-bottom: 2px; }
+.gd-nav { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.gd-nav button { flex: 1; font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.gd-nav button.pri { background: var(--b15); border-color: var(--b15); color: var(--on-br); font-weight: 600; }
+.gd-nav button:disabled { opacity: .45; cursor: default; }
+.gd-layout.on .gd-svg [data-a]:not(.gd-on) path { opacity: .15; }
+.gd-svg [data-a].gd-on path { stroke-width: 2.6; opacity: 1; }
+.gd-svg .gd-on text { fill: var(--ec, var(--fg)); font-weight: 600; opacity: 1; }
+.gd-shot { flex: none; margin: 0; position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: zoom-in; background: #fff; }
+.gd-shot img { display: block; width: 100%; height: auto; }
+.gd-mk { position: absolute; border: 2.5px solid #e5484d; border-radius: 6px; box-shadow: 0 0 0 2px rgba(255,255,255,.7); pointer-events: none; }
+.gd-mk i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #e5484d; color: #fff; font: 700 12px/22px var(--font-body); font-style: normal; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.gd-mk.dash { border-style: dashed; }
+.gd-cap { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.gd-marks { list-style: none; padding: 0 !important; }
+.gd-marks li { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.35; }
+.gd-marks li b.n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #e5484d; color: #fff; font-size: 11.5px; text-align: center; line-height: 20px; }
+.gd-more summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 2px 0; }
+.gd-more[open] summary { margin-bottom: 6px; }
+.gd-more > div { display: flex; flex-direction: column; gap: 10px; }
+.gd-lb { position: fixed; inset: 0; z-index: 80; background: rgba(8,12,18,.78); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 3vh 2vw; cursor: zoom-out; }
+.gd-lb[hidden] { display: none; }
+.gd-lb .gd-shot { width: min(1200px, 100%); cursor: zoom-out; }
+.gd-lb .gd-mk i { width: 28px; height: 28px; line-height: 28px; font-size: 14px; left: -14px; top: -14px; }
+.gd-svg .gd-tag { display: none; font-size: 10.5px; font-weight: 700; fill: var(--b15); }
+.gd-svg.demo .gd-tag { display: block; }
+.gd-svg.demo .gd-chnode { cursor: pointer; }
+.gd-svg.demo .gd-chnode:not(.has-demo) { opacity: .55; }
+.gd-demo { font-weight: 600; }
+.gd-svg .gd-badge rect { fill: var(--fg); stroke: var(--fg); }
+.gd-svg .gd-badge text { fill: var(--bg); font-size: 11px; font-family: var(--font-mono); font-weight: 500; }
+.gd-svg .gd-badge.guess rect { fill: var(--surface); stroke: var(--b7); stroke-dasharray: 4 3; }
+.gd-svg .gd-badge.guess text { fill: var(--fg); }
+.gd-svg .gd-badge.old { opacity: .6; }
+.gd-svg .gd-num circle { fill: var(--b15); }
+.gd-svg .gd-num text { fill: var(--on-br); font-size: 11px; font-weight: 700; }
+/* Sáng / mờ ô theo bước */
+.gd-svg .gd-node { transition: opacity .15s, filter .15s; }
+.gd-svg .gd-node.dim { opacity: .3; filter: grayscale(.8); }
+.gd-svg .gd-node.hit { opacity: 1; }
+.gd-svg .gd-node.hit rect:first-child { stroke-width: 2.4; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--c, var(--b15)) 35%, transparent)); }
+.gd-svg .gd-node.rel { opacity: 1; }
+.gd-svg .gd-node.rel rect:first-child { stroke-width: 2; stroke-dasharray: 6 3; }
