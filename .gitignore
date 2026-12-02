@@ -3,3 +3,7 @@ nghiep-vu/**/input/**/*.docx
 nghiep-vu/**/input/**/*.xlsx
 nghiep-vu/**/input/**/*.pdf
 nghiep-vu/**/*.png
+
+# Chỉ giữ ở máy: repo tool riêng (có .env) và bản sao lưu mindmap
+data_tool/
+*.backup-*.html
