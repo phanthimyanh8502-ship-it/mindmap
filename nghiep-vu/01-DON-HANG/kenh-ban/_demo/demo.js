@@ -11,6 +11,7 @@ const C = Object.assign({
   edge: 'g[data-a]',                             // đường nối (data-a, data-b = mã 2 ô)
   isChannel: id => /^(ch|grp)-/.test(id),        // ô kênh: bấm khi bật demo sẽ mở hướng dẫn
   toast: msg => (window.toast ? window.toast(msg) : console.log(msg)),
+  intro: '',                                     // phần giới thiệu ẩn khi bật demo; để trống = mọi khối đứng trước thanh demo
   closeCard: () => { if (window.hideCard) window.hideCard(); }
 }, window.GD_DEMO_CONFIG || {});
 const SVG = document.querySelector(C.svg);
@@ -29,20 +30,23 @@ layout.insertAdjacentHTML('beforeend', '  <aside class="gd-side" id="gdSide" hid
 document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidden role="dialog" aria-label="Ảnh màn hình phóng to"></div>');
 
 /* ---------- Chế độ hướng dẫn lên đơn ----------
-   GUIDES[kênh] = { title, steps[] }. Mỗi bước:
+   GUIDES[kênh] = { title, modes?: [{ id, t, desc }], steps[] }. Mỗi bước:
+     only: chỉ hiện ở phương án này · by: { phương án: { trường ghi đè } } · pick: true = bước có nút chọn phương án
      phase · t (tên bước) · src: real (đã chạy thật bằng tool data_tool/Tao_DH) | doc (theo tài liệu nghiep-vu/) | guess (phỏng đoán)
      hit: ô sáng chính · rel: ô liên quan (viền đứt) · screen: [{ n: tên màn, url, link: 1 = mở được }]
-     act: thao tác · out: hệ thống trả ra · data: [[trường, giá trị mẫu]] · warn: lưu ý · guess: chỗ còn đoán
-     badge: { mã ô: [chữ, 'guess'?] } = dữ liệu mẫu hiện dưới ô trên sơ đồ (giữ lại ở các bước sau)
+     note: khung nổi bật trên ảnh · act: thao tác · out: hệ thống trả ra · data: [[trường, giá trị mẫu]] · warn: lưu ý · guess: chỗ còn đoán
+     badge: { mã ô: [chữ, 'guess' | 'temp' (chưa dùng được, viền đứt)?] } = dữ liệu mẫu hiện dưới ô trên sơ đồ (giữ lại ở các bước sau)
    Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · nghiep-vu/01-DON-HANG/kenh-ban/DKOL/DKOL.md · 00-CHUNG.md */
 /* Dữ liệu hướng dẫn nằm ở file riêng của từng kênh (nghiep-vu/.../<KÊNH>/huong-dan-demo/huong-dan.js), nạp bằng <script src> phía trên */
 const GUIDES = window.GD_GUIDES || {};
 
-const gd = { key: null, i: 0, badges: null };
+const gd = { key: null, i: 0, mode: null, badges: null };
+// Kênh có nhiều phương án (modes): bước có only chỉ hiện ở phương án đó, by[phương án] ghi đè nội dung bước
+const gdSteps = () => GUIDES[gd.key].steps.filter(s => !s.only || s.only === gd.mode).map(s => Object.assign({}, s, s.by && s.by[gd.mode]));
 const gdEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GD_SRC = { real: ['real', 'Đã chạy thật bằng tool'], doc: ['doc', 'Theo tài liệu'], guess: ['guess', 'Phỏng đoán'] };
 function gdOpen(key) {
-  gd.key = key; gd.i = 0;
+  gd.key = key; gd.i = 0; gd.mode = GUIDES[key].modes ? GUIDES[key].modes[0].id : null;   // phương án đầu là mặc định
   document.getElementById('gdLayout').classList.add('on');
   document.getElementById('gdSide').hidden = false;
   document.getElementById('gdTitle').textContent = GUIDES[key].title;
@@ -58,7 +62,8 @@ function gdCloseAll() {
   if (gd.badges) gd.badges.replaceChildren();
 }
 function gdShow(i) {
-  const G = GUIDES[gd.key], S = G.steps, s = S[i]; gd.i = i;
+  const G = GUIDES[gd.key], S = gdSteps(), s = S[i]; gd.i = i;
+  const mode = (G.modes || []).find(m => m.id === gd.mode), picked = S.findIndex(x => x.pick);
   // Danh sách bước (vạch ngăn giữa 2 giai đoạn)
   const ol = document.getElementById('gdSteps'); ol.replaceChildren();
   S.forEach((x, k) => {
@@ -75,20 +80,21 @@ function gdShow(i) {
   const sec = (k, html) => html ? '<div><div class="gd-k">' + k + '</div>' + html + '</div>' : '';
   const list = (a, tag) => a && a.length ? '<' + tag + '>' + a.map(x => '<li>' + x + '</li>').join('') + '</' + tag + '>' : '';
   const [cls, lbl] = GD_SRC[s.src];
-  let h = '<div class="gd-phase">Bước ' + (i + 1) + '/' + S.length + ' · ' + gdEsc(s.phase) + '</div>';
+  let h = '<div class="gd-phase">Bước ' + (i + 1) + '/' + S.length + ' · ' + gdEsc(s.phase) + (mode && picked >= 0 && i > picked ? ' · ' + gdEsc(mode.t) : '') + '</div>';
   h += '<h4>' + gdEsc(s.t) + ' <span class="gd-src ' + cls + '">' + lbl + '</span></h4>';
+  if (s.pick && mode) h += '<div class="gd-modes" role="group" aria-label="Chọn phương án">' + G.modes.map(m => '<button type="button" class="gd-ch" data-mode="' + gdEsc(m.id) + '" aria-pressed="' + (m.id === gd.mode) + '">' + gdEsc(m.t) + '</button>').join('') + '</div><div class="gd-cap">' + gdEsc(mode.desc) + '</div>';
   const screens = sec('Màn hình / nơi thao tác', (s.screen || []).map(p => '<div class="gd-screen"><b>' + gdEsc(p.n) + '</b>' +
     (p.url ? (p.link ? '<a class="gd-url" href="' + gdEsc(p.url) + '" target="_blank" rel="noopener">' + gdEsc(p.url) + '</a>' : '<span class="gd-url">' + gdEsc(p.url) + '</span>') : '<span class="gd-url">Chưa có link</span>') + '</div>').join(''));
   const more = sec('Hệ thống trả ra', list(s.out, 'ul')) +
     (s.data ? sec('Dữ liệu mẫu', '<table class="gd-data">' + s.data.map(([k, v]) => '<tr><td>' + gdEsc(k) + '</td><td><code>' + gdEsc(v) + '</code></td></tr>').join('') + '</table>') : '');
   const notes = (s.warn || []).map(w => '<div class="gd-warn"><b>Lưu ý</b>' + w + '</div>').join('') +
     (s.guess || []).map(w => '<div class="gd-guess"><b>Phỏng đoán, cần xác nhận</b>' + w + '</div>').join('');
+  if (s.note) h += '<div class="gd-note">' + s.note + '</div>';
   if (s.shots) {
     // Ảnh là nội dung chính: ảnh → danh sách số ngắn; chữ khác gom vào mục thu gọn
     let n0 = 0;
     s.shots.forEach((sh, k) => {
       h += gdShot(sh, k, n0);
-      h += '<ol class="gd-marks">' + sh.marks.map((m, j) => '<li><b class="n">' + (n0 + j + 1) + '</b><span>' + gdEsc(m[4]) + '</span></li>').join('') + '</ol>';
       n0 += sh.marks.length;
     });
     if (s.screen && s.screen[0] && s.screen[0].link) h += '<div><a class="gd-url" href="' + gdEsc(s.screen[0].url) + '" target="_blank" rel="noopener">Mở ' + gdEsc(s.screen[0].url) + '</a></div>';
@@ -117,11 +123,18 @@ function gdShow(i) {
 function gdShot(sh, idx = 0, n0 = 0) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   return '<figure class="gd-shot" data-k="' + idx + '" data-n0="' + n0 + '"><img src="' + gdEsc(sh.img) + '" width="' + sh.w + '" height="' + sh.h + '" alt="' + gdEsc(sh.cap) + '">' +
-    sh.marks.map((m, k) => '<span class="gd-mk' + (m[5] ? ' ' + m[5] : '') + '" style="left:' + pc(m[0], sh.w) + ';top:' + pc(m[1], sh.h) + ';width:' + pc(m[2] - m[0], sh.w) + ';height:' + pc(m[3] - m[1], sh.h) + '"><i>' + (n0 + k + 1) + '</i></span>').join('') + '</figure>';
+    sh.marks.map(m => {
+      // Chữ ghi thẳng lên ảnh, cạnh khung: m[6] = vị trí chữ t (trên) | b (dưới, mặc định) | l (trái) | r (phải) | in (trong, góc trên phải)
+      const pos = m[6] || 'b', room = pos === 'l' || pos[1] === 'r' ? m[2] - (pos === 'l' ? m[2] - m[0] : 0) : pos === 'r' ? sh.w - m[2] : pos === 'in' ? m[2] - m[0] : sh.w - m[0];
+      return '<span class="gd-mk' + (m[5] ? ' ' + m[5] : '') + '" style="left:' + pc(m[0], sh.w) + ';top:' + pc(m[1], sh.h) + ';width:' + pc(m[2] - m[0], sh.w) + ';height:' + pc(m[3] - m[1], sh.h) + '">' +
+        (m[4] ? '<em class="gd-lbl ' + pos + '" style="max-width:' + (Math.min(room - 12, sh.w * .48) / sh.w * 100).toFixed(1) + 'cqw">' + gdEsc(m[4]) + '</em>' : '') + '</span>';
+    }).join('') + '</figure>';
 }
 document.getElementById('gdBody').addEventListener('click', e => {
+  const m = e.target.closest('[data-mode]');
+  if (m) { e.stopPropagation(); gd.mode = m.dataset.mode; gdShow(gd.i); document.querySelector('#gdBody [data-mode="' + gd.mode + '"]').focus(); return; }
   const f = e.target.closest('.gd-shot'); if (!f) return;
-  const s = GUIDES[gd.key].steps[gd.i], lb = document.getElementById('gdLb'), k = +f.dataset.k;
+  const s = gdSteps()[gd.i], lb = document.getElementById('gdLb'), k = +f.dataset.k;
   lb.innerHTML = gdShot(s.shots[k], k, +f.dataset.n0); lb.hidden = false;
 });
 document.getElementById('gdLb').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.hidden = true; });
@@ -138,7 +151,7 @@ function gdBadges(S, i) {
   S.slice(0, i + 1).forEach((s, k) => Object.entries(s.badge || {}).forEach(([id, b]) => { last[id] = [b, k]; }));
   Object.entries(last).forEach(([id, [[txt, kind], k]]) => {
     const n = box(id); if (!n) return;
-    const g = sv('g', { class: 'gd-badge' + (kind === 'guess' ? ' guess' : '') + (k < i ? ' old' : '') });
+    const g = sv('g', { class: 'gd-badge' + (kind ? ' ' + kind : '') + (k < i ? ' old' : '') });
     const r = sv('rect', { x: n.x + 8, y: n.y + n.h + 4, height: 20, rx: 10 });
     const t = sv('text', { x: n.x + 18, y: n.y + n.h + 18 }, txt);
     g.append(r, t); gd.badges.append(g);
@@ -152,7 +165,7 @@ function gdDemoNode(n) { return gdDemoOn && C.isChannel(n.id || n); }
 window.gdDemo = { owns: gdDemoNode, click: n => gdDemoClick(n), open: key => gdOpen(key), close: () => gdCloseAll() };
 function gdDemoClick(n) {
   const id = n.id || n, key = GD_CH[id];
-  if (!key) { const t = nodeEl(id) && nodeEl(id).querySelector('text'); C.toast('Kênh ' + (t ? t.textContent : id) + ' chưa có hướng dẫn demo'); return; }
+  if (!key) { const t = nodeEl(id) && nodeEl(id).querySelector('text'); C.toast('Hiện chưa có thông tin demo cho kênh ' + (t ? t.textContent : id)); return; }
   if (gd.key === key) gdCloseAll(); else gdOpen(key);
 }
 function gdSetDemo(on) {
@@ -160,6 +173,12 @@ function gdSetDemo(on) {
   const b = document.getElementById('gdDemo');
   b.setAttribute('aria-pressed', String(on)); b.textContent = '▶ Chế độ demo: ' + (on ? 'Bật' : 'Tắt');
   SVG.classList.toggle('demo', on);
+  // Bật demo: ẩn phần giới thiệu phía trên (C.intro, mặc định là các khối đứng trước thanh demo), chỉ giữ 1 dòng chú thích
+  const bar = b.closest('.gd-bar');
+  const intro = C.intro ? [...document.querySelectorAll(C.intro)] : (() => { const a = []; for (let e = bar.previousElementSibling; e; e = e.previousElementSibling) a.push(e); return a; })();
+  intro.forEach(e => e.classList.toggle('gd-hide', on));
+  bar.classList.toggle('on', on);
+  document.getElementById('gdDemoHint').innerHTML = on ? 'Đang xem demo lên đơn: ô kênh có nhãn <b>▶ Demo</b> là đã có hướng dẫn, ô nhạt hơn là chưa có. Tắt demo để xem lại thông tin sơ đồ.' : 'Bật chế độ demo rồi bấm vào ô kênh trên sơ đồ (vd <b>DKOL</b>) để xem lên đơn từ đâu, qua màn hình nào, thao tác gì.';
   if (!on) gdCloseAll(); else C.closeCard();
   try { localStorage.setItem('mindmapLiteDemo', on ? '1' : '0'); } catch (e) {}
 }
@@ -171,11 +190,11 @@ Object.keys(GD_CH).forEach(id => { const n = box(id); if (!n) return;
 try { if (localStorage.getItem('mindmapLiteDemo') === '1') gdSetDemo(true); } catch (e) {}
 document.getElementById('gdClose').addEventListener('click', gdCloseAll);
 document.getElementById('gdPrev').addEventListener('click', () => gd.i > 0 && gdShow(gd.i - 1));
-document.getElementById('gdNext').addEventListener('click', () => gd.i < GUIDES[gd.key].steps.length - 1 && gdShow(gd.i + 1));
+document.getElementById('gdNext').addEventListener('click', () => gd.i < gdSteps().length - 1 && gdShow(gd.i + 1));
 document.getElementById('gdSide').addEventListener('click', e => e.stopPropagation());
 document.addEventListener('keydown', e => {
   if (!gd.key || e.target.closest('input, textarea, select')) return;
-  if (e.key === 'ArrowRight' && gd.i < GUIDES[gd.key].steps.length - 1) gdShow(gd.i + 1);
+  if (e.key === 'ArrowRight' && gd.i < gdSteps().length - 1) gdShow(gd.i + 1);
   else if (e.key === 'ArrowLeft' && gd.i > 0) gdShow(gd.i - 1);
 });
 

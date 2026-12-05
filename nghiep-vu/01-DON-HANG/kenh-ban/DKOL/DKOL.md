@@ -72,7 +72,8 @@ Cách hoàn tất phiếu: [00-CHUNG.md §5](../00-CHUNG.md#5-cách-hoàn-tất-
 
 ## Thanh toán & khoản thu
 - **PTTT = Thanh toán khi triển khai:** gen đồng thời khoản thu, phiếu thi công, biên bản điện tử; đơn = **Chưa thanh toán**.
-- **PTTT Online:** khách hàng **phải thanh toán xong** mới tạo đơn ⇒ đơn tạo ra với tình trạng **Đã thanh toán**, khoản thu **Đã thanh toán** ⇒ sau đó mới gen **phiếu thi công** và **biên bản điện tử**.
+- **PTTT Online:** khách hàng **phải thanh toán xong** thì đơn mới được tạo hoàn chỉnh ⇒ đơn tạo ra với tình trạng **Đã thanh toán**, khoản thu **Đã thanh toán** ⇒ sau đó mới gen **phiếu thi công** và **biên bản điện tử**.
+- **Đang chờ thanh toán online** (QC cung cấp 05/12/2026): khoản thu mới chỉ được gen dưới DB, chưa có số hợp đồng nên kênh / tool khác không nhận diện được để thu ⇒ **chỉ thanh toán được trên kênh đang đăng ký, không thanh toán được ở nơi khác**. Mã đơn hiện lúc này (vd màn VietQR) chỉ dùng để check log.
 - Sau khi thanh toán: tiền **đẩy vào cọc**. Kiểm tra: Inside › Foxpay › Thanh toán online › Đối soát khoản thu online.
 - **Thanh toán → cọc → hóa đơn → gạch nợ** (nguồn: QC cung cấp 17/11/2026): khách thanh toán ⇒ khoản thu **Đã thanh toán** ⇒ **nhập cọc** ⇒ nhận tín hiệu xuất hóa đơn thì xuất hóa đơn ⇒ có cọc thì **gạch nợ hóa đơn**, cập nhật hóa đơn **Đã thanh toán** ⇒ hóa đơn dịch vụ **trả trước** thì **add tiền trả trước**. Chi tiết: [00-CHUNG.md §4.3](../00-CHUNG.md#43-sau-khi-thanh-toán-khoản-thu).
 

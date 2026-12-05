@@ -4,7 +4,7 @@ Tài liệu đầu vào của rule kênh ở [`../DKOL.md`](../DKOL.md). Thư m�
 
 ## Nguồn
 
-- Thông tin QC cung cấp (ghi ở từng mục trong `DKOL.md`): 03/11/2026, 17/11/2026
+- Thông tin QC cung cấp (ghi ở từng mục trong `DKOL.md`): 03/11/2026, 17/11/2026, 05/12/2026
 - `ISC_NangCap_ Hifpt_V1.0_URD_v1.0.xlsx` — URD Nâng cấp All kênh v1.0 (HiFPT, FPT.vn): quy trình nâng cấp / mua thêm, SR chuyển DV, ký PLHĐ (QC cung cấp 23/11/2026)
 - `ISC_FPTvn_v2.2_PRD_OTP_NangCap_BanThem_Standard_v1.0.docx` — PRD FPT.vn điều chỉnh OTP luồng nâng cấp / bán thêm v1.2, luồng fpt.vn/nang-cap và link ZNS (QC cung cấp 23/11/2026)
 - `ISC_FPTVN_v2.4_PRD_Standard_Cap_nhat_don_AM_v1.0.docx` — PRD FPT.vn cập nhật đơn AM bằng Code (đổi thông tin đơn AM bán mới, tab Shop AM) (QC cung cấp 23/11/2026)

@@ -76,4 +76,5 @@ Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải h
 - Chụp trên STG bằng trình duyệt của QC (Claude in Chrome; mạng cloud không vào được staging) hoặc lấy ảnh khảo sát của tool (`data_tool/Tao_DH/khao-sat/screens/`). Dừng trước bước thanh toán thật; chỉ dùng dữ liệu test.
 - Lưu `.jpg` (`.gitignore` chặn `*.png` trong `nghiep-vu/`), tên `NN-ten-man.jpg` theo thứ tự bước. Repo công khai: ảnh không được có dữ liệu thật.
 - Đánh dấu bằng `marks: [[x1, y1, x2, y2, 'chữ', 'dash'?]]` theo **pixel của ảnh gốc** (`w`, `h` = kích thước ảnh), demo.js tự quy ra %; `'dash'` = viền đứt cho chỗ không bắt buộc.
+- Kênh có nhiều phương án (vd DKOL: Online mặc định / COD): khai `modes` trong `huong-dan.js`, bước chọn đặt `pick: true`, bước riêng của 1 phương án đặt `only`, nội dung khác nhau đặt trong `by`.
 - Mỗi bước gắn nhãn nguồn `src`: `real` (đã chạy / đã chụp thật), `doc` (theo tài liệu), `guess` (phỏng đoán, hỏi QC rồi cập nhật).
