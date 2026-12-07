@@ -20,8 +20,8 @@ Chỉ đọc file cần cho task, không đọc cả 2 file mindmap HTML (rất 
 | `nghiep-vu/<NN-CHU-THE>/so-do-chi-tiet.html` | Sơ đồ chi tiết của chủ thể (khối `flowData` = nguồn sự thật) + tài liệu của thư mục (script sinh). 33 file: 18 chủ thể (gồm MobiX, có 7 tab) + Tool SR và 9 loại SR + 5 kênh DKOL (`01-DON-HANG/kenh-ban/DKOL/<HIFPT|FPT-VN|AM|TRI-AN-CAND|F-CITIZEN>/`; popup kênh hiện trang này kèm owner, dịch vụ đang bán, Cách tạo đơn). Code vẽ + CSS dùng chung ở `nghiep-vu/so-do-chung/` |
 | `nghiep-vu/05-GIAO-LAP-DAT/` | 3 thư mục con theo loại triển khai (thi công / giao tại quầy / vendor), mỗi con có `input/` + `quy-trinh-nghiep-vu.md` |
 | `mindmap-don-hang-v2.html` | Mindmap duy nhất (v1 `mindmap-don-hang.html` đã bỏ 01/12/2026): sơ đồ tổng quan, popup kênh bán. **Không giữ sơ đồ chi tiết lẫn tài liệu**: popup chủ thể hiện trang `so-do-chi-tiet.html` của thư mục (chỉ sơ đồ), nút 📄 Tài liệu mở popup hiện `so-do-chi-tiet.html#tai-lieu` (iframe; mở từ máy / GitHub Pages: trang cùng chỗ; nơi khác như artifact: trang trên GitHub Pages). Script chỉ sinh `DETAIL_PAGES` (mã → thư mục, tab), `DOC_PAGES` (thư mục có tài liệu) giữa `FLOWS:BEGIN`/`FLOWS:END` và chép code vẽ (dùng cho sơ đồ kênh) giữa `FLOWLIB:BEGIN`/`FLOWLIB:END` |
-| `mindmap-don-hang-lite.html` | Bản rút gọn (owner, nơi thao tác) — **không** nhúng docs, sửa tay. Có **Chế độ demo** (hướng dẫn lên đơn từng bước theo kênh, xem §6) |
-| `nghiep-vu/01-DON-HANG/kenh-ban/_demo/` + `<KÊNH>/huong-dan-demo/` | Chế độ demo lên đơn: giao diện chung (`_demo/demo.js`, `demo.css`) + nội dung, ảnh từng kênh (hiện có: DKOL · FPT.vn). Xem §6 |
+| `mindmap-don-hang-lite.html` | Bản rút gọn (owner, nơi thao tác) — **không** nhúng docs, sửa tay. Có **Chế độ demo** (hướng dẫn lên đơn từng bước theo kênh, xem §6; v2 cũng có) |
+| `nghiep-vu/01-DON-HANG/kenh-ban/_demo/` + `<KÊNH>/huong-dan-demo/` | Chế độ demo lên đơn: giao diện chung (`_demo/demo.js`, `demo.css`) + nội dung, ảnh từng kênh (hiện có: DKOL · FPT.vn, SOP · Bán mới Internet + Bán thêm). Xem §6 |
 | `scripts/embed-docs.py` | Sinh phần tự động: tài liệu của thư mục vào từng `so-do-chi-tiet.html` (giữa `DOCS:BEGIN`/`DOCS:END`); bảng `DETAIL_PAGES` / `DOC_PAGES` + thư viện vẽ vào v2. GitHub Actions `.github/workflows/embed-docs.yml` tự chạy sau mỗi lần push và commit kết quả |
 
 ## 3. Quy trình sửa nội dung
@@ -47,9 +47,11 @@ Conventional Commits + tag `[AI]`, scope theo vùng sửa:
 - `feat(mindmap): ...` — thay đổi HTML mindmap
 - `docs(kenh-ban): ...` / `docs(nghiep-vu): ...` — thay đổi rule Markdown
 
-## 6. Hướng dẫn demo lên đơn (đang thử trên lite, đích là gắn vào v2)
+## 6. Hướng dẫn demo lên đơn (gắn cả lite và v2)
 
-Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải hướng dẫn từng bước: ảnh màn hình thật có khoanh đỏ + số, ô liên quan trên sơ đồ sáng lên, dữ liệu mẫu hiện dưới ô (mã đơn, số HĐ, khoản thu…). Tắt demo thì ô kênh hiện thẻ thông tin như cũ. Mẫu đã làm: DKOL · FPT.vn (6 bước, 02/12/2026). Hiện chỉ gắn vào `mindmap-don-hang-lite.html` để demo; **chưa gắn v2**.
+Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải hướng dẫn từng bước: ảnh màn hình thật có khoanh đỏ + số, ô liên quan trên sơ đồ sáng lên, dữ liệu mẫu hiện dưới ô (mã đơn, số HĐ, khoản thu…). Tắt demo thì ô kênh hiện thẻ thông tin như cũ. Mẫu đã làm: DKOL · FPT.vn (6 bước, 02/12/2026); SOP (ô `grp-sop`, 2 tab **Bán mới** Internet 10 bước + **Bán thêm** 5 bước, 04/12/2026, viết cho QC mới vào). Gắn cả `mindmap-don-hang-lite.html` và `mindmap-don-hang-v2.html` (04/12/2026).
+
+**Viết cho người mới (QC intern):** mỗi bước nên có `goal` (1 câu "Bước này để làm gì?"), `who` (`tool` = tool chạy hộ được · `qc` = QC tự thao tác), `qc` (điểm QC cần kiểm tra, luôn hiện); bước đầu có `terms` (thuật ngữ). Tách rõ **tạo đơn** (tool làm được) với **hậu kỳ** (thanh toán, phiếu, ký BBĐT → hóa đơn: QC tự làm). 1 ô có nhiều hướng dẫn (cùng `node`) thì khung hiện tab chọn, tên tab = `tab` của hướng dẫn.
 
 **Cấu trúc file**
 | Đường dẫn | Vai trò |
@@ -59,12 +61,13 @@ Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải h
 | `nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>/huong-dan-demo/huong-dan.js` | Nội dung riêng của kênh: các bước, ô sáng, dữ liệu mẫu, toạ độ đánh dấu ảnh. Đăng ký vào `window.GD_GUIDES[<khóa>]`, `node` = mã ô kênh |
 | `nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>/huong-dan-demo/NN-ten-man.jpg` | Ảnh màn hình gốc (không vẽ dấu lên ảnh) |
 
-**Gắn vào trang (lite hiện tại; làm y hệt cho v2 khi được yêu cầu)**
+**Gắn vào trang (đã gắn lite + v2)**
 1. `<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css">` trong `<head>`.
 2. Cuối trang, **sau** script vẽ sơ đồ: 1 dòng `<script src=".../<KÊNH>/huong-dan-demo/huong-dan.js">` cho mỗi kênh, rồi `<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js">`.
 3. Sơ đồ phải có: ô là `<g data-id="mã">` chứa `<rect>`; đường nối `<g data-a="mã nguồn" data-b="mã đích">` (để sáng đường). Bộ chọn mặc định: svg `#flow`, khung bọc `.panel.flow`, ô kênh có mã bắt đầu `ch-` / `grp-`. v2 khác thì khai báo trước demo.js: `window.GD_DEMO_CONFIG = { svg, panel, node, edge, isChannel, toast, closeCard }`.
 4. Ở chỗ trang xử lý rê / bấm ô: `if (window.gdDemo && gdDemo.owns(id)) gdDemo.click(id); else <hiện thẻ/popup cũ>` (rê chuột: bỏ qua hiện thẻ khi `owns` = true). Không có demo.js thì trang chạy như cũ.
 5. Đường dẫn ảnh trong `huong-dan.js` (`DIR`) tính từ file HTML ở gốc repo; v2 cũng ở gốc nên dùng chung được.
+6. v2: mã ô khác lite thì khai `GD_DEMO_CONFIG.alias` (hiện `{ 'ch-dkol': 'ch-fptvn' }`); đường nối `g.fe` có `data-a` / `data-b`; v2 vẽ lại sơ đồ sau khi tải font nên gọi `gdDemo.refresh()` ngay sau `buildFlow()` lần 2.
 
 **Thêm kênh mới (làm theo DKOL)**
 1. Tạo `<KÊNH>/huong-dan-demo/`, chép `DKOL/huong-dan-demo/huong-dan.js`, đổi `DIR`, khóa hướng dẫn, `node` và nội dung bước. Thêm 1 dòng script kênh vào trang (bước 2 ở trên). Ô kênh tự có nhãn "▶ Demo".
@@ -73,7 +76,8 @@ Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải h
 
 **Ảnh màn hình**
 - Ưu tiên ảnh hơn chữ: bước có `shots` thì hiện ảnh + danh sách số ngắn; chữ còn lại (out, data, warn, guess) tự gom vào mục thu gọn "Xem thêm".
-- Chụp trên STG bằng trình duyệt của QC (Claude in Chrome; mạng cloud không vào được staging) hoặc lấy ảnh khảo sát của tool (`data_tool/Tao_DH/khao-sat/screens/`). Dừng trước bước thanh toán thật; chỉ dùng dữ liệu test.
+- Chụp trên STG bằng trình duyệt của QC (Claude in Chrome; mạng cloud không vào được staging) hoặc lấy ảnh khảo sát của tool (`data_tool/Tao_DH/khao-sat/screens/`; SOP: ảnh tool Don_SOP chụp khi chạy tab Mobile, `~/Desktop/Tool/Don_SOP/output/mobile-*/`). Dừng trước bước thanh toán thật; chỉ dùng dữ liệu test.
+- Ảnh điện thoại: thu về 540 × 1230 (khung tự thu nhỏ ảnh khổ dọc). Che SĐT, danh sách đơn / hợp đồng / tài khoản của người khác, link + QR báo giá trước khi commit.
 - Lưu `.jpg` (`.gitignore` chặn `*.png` trong `nghiep-vu/`), tên `NN-ten-man.jpg` theo thứ tự bước. Repo công khai: ảnh không được có dữ liệu thật.
 - Đánh dấu bằng `marks: [[x1, y1, x2, y2, 'chữ', 'dash'?]]` theo **pixel của ảnh gốc** (`w`, `h` = kích thước ảnh), demo.js tự quy ra %; `'dash'` = viền đứt cho chỗ không bắt buộc.
 - Kênh có nhiều phương án (vd DKOL: Online mặc định / COD): khai `modes` trong `huong-dan.js`, bước chọn đặt `pick: true`, bước riêng của 1 phương án đặt `only`, nội dung khác nhau đặt trong `by`.

@@ -512,6 +512,8 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
 .mn-br .tag-i { color: var(--muted); font-size: 12px; }
 .mn-br > .lk-open { align-self: flex-start; margin-top: auto; }
 </style>
+<!-- Chế độ demo lên đơn: giao diện chung ở _demo/, nội dung từng kênh ở <KÊNH>/huong-dan-demo/ (xem CLAUDE.md §6) -->
+<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css">
 
 <div class="wrap">
   <header>
@@ -2840,7 +2842,7 @@ function buildFlow() {
 
   FE.forEach(e => {
     const A = pos[e.a], B = pos[e.b];
-    const g = sv('g', { class: 'fe' + (e.back ? ' back' : '') + (e.main ? ' main' : '') + (e.always ? ' always' : '') });
+    const g = sv('g', { class: 'fe' + (e.back ? ' back' : '') + (e.main ? ' main' : '') + (e.always ? ' always' : ''), 'data-a': e.a, 'data-b': e.b });   // data-a/b: chế độ demo sáng đường nối
     let d, lx, ly, anchor = 'middle';
     // Màu đường: theo chủ thể nguồn; đi ra từ Đơn hàng thì theo chủ thể đích; từ ô kênh thì màu trung tính
     const colOf = n => n.root ? null : n.col;
@@ -2896,7 +2898,8 @@ function buildFlow() {
     g.addEventListener('blur', () => on(false));
     const fid = FLOWCHART[n.id] ? n.id : FLOWCHART[n.go] ? n.go : NODES[n.go] ? n.go : NODES[n.id] ? n.id : null;
     if (!fid) g.style.cursor = 'default';
-    const act = () => { if (fid) openPopup(fid); };
+    // Chế độ demo bật: ô kênh mở hướng dẫn lên đơn thay cho popup
+    const act = () => { if (window.gdDemo && gdDemo.owns(n.id)) gdDemo.click(n.id); else if (fid) openPopup(fid); };
     g.addEventListener('click', act);
     g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); act(); } });
     svg.append(g);
@@ -2919,7 +2922,7 @@ function liftLabels(svg, labels) {
 buildStats();
 buildFlow();
 // Font Be Vietnam Pro tải xong sau lần vẽ đầu thì chữ rộng hơn lúc đo → vẽ lại để ngắt dòng theo font thật, không tràn khỏi ô
-if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { document.getElementById('flow').replaceChildren(); buildFlow(); });
+if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { document.getElementById('flow').replaceChildren(); buildFlow(); if (window.gdDemo) gdDemo.refresh(); });
 
 document.getElementById('expand').onclick = () => applyDepth(99);
 document.getElementById('collapse').onclick = () => applyDepth(0);
@@ -3259,4 +3262,10 @@ try { savedView = localStorage.getItem('mindmap-view') || 'outline'; } catch (e)
 render(location.hash.slice(1) || 'order');
 setView(savedView);
 </script>
+<!-- Chế độ demo lên đơn (CLAUDE.md §6). Ô DKOL của hướng dẫn FPT.vn trên v2 là ch-fptvn -->
+<script>window.GD_DEMO_CONFIG = { alias: { 'ch-dkol': 'ch-fptvn' } };</script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/huong-dan.js"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/huong-dan.js"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js"></script>
 </html>

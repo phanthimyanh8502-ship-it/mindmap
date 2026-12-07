@@ -110,3 +110,22 @@ span.gd-url { color: var(--muted); }
 /* Bật demo: ẩn phần giới thiệu, ưu tiên chỗ cho demo */
 .gd-hide { display: none !important; }
 .gd-bar.on { margin-top: 0; }
+/* Cho người mới: tab loại đơn, ai thao tác, mục đích bước, điểm QC kiểm tra, thuật ngữ */
+.gd-tabs { display: flex; gap: 4px; margin: 8px 0 0; }
+.gd-tabs[hidden] { display: none; }
+.gd-tabs button { font: inherit; font-size: 13px; padding: 4px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.gd-tabs button[aria-selected="true"] { background: var(--b15); border-color: var(--b15); color: var(--on-br); font-weight: 600; }
+.gd-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gd-who { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; color: var(--on-br); }
+.gd-who.tool { background: var(--b4); }
+.gd-who.qc { background: var(--b6); }
+.gd-goal { margin: 0; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--b15) 8%, transparent); font-size: 13px; line-height: 1.45; }
+.gd-goal b { margin-right: 4px; }
+.gd-qc { padding: 6px 10px; border-radius: 0 8px 8px 0; border-left: 3px solid var(--b4); background: color-mix(in srgb, var(--b4) 7%, transparent); font-size: 12.5px; }
+.gd-qc > b { display: block; font-size: 12px; margin-bottom: 2px; }
+.gd-terms td:first-child { width: 32%; color: var(--fg); }
+.gd-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); z-index: 90; background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.gd-toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* Ảnh điện thoại (khổ dọc): thu nhỏ, đặt giữa để thấy cả màn và danh sách số */
+.gd-shot.tall { width: min(300px, 100%); align-self: center; }
+.gd-lb .gd-shot.tall { width: min(460px, 100%); }
