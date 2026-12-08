@@ -87,7 +87,7 @@ Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải h
 
 Tool tạo đơn nằm ở repo riêng `/home/giangdc2/AI_2/Tool/` (không thuộc repo này). Mỗi tool có `CLAUDE.md` / `README.md` riêng: đọc file đó trước khi chạy.
 - **"Tạo đơn camera"**: `Tool/Don_SOP/net-nhanh/cam.sh create` (FPT Camera Only mặc định; xem `Tool/Don_SOP/CLAUDE.md` §4).
-- **"Tạo đơn FPT Play"** (không box / kèm 1 box, mỗi phương án 1 đơn): `Tool/Don_SOP/net-nhanh/play.sh create [nobox|box]` (xem `Tool/Don_SOP/CLAUDE.md` §6). SĐT liên hệ KH luôn là `SMS_PHONE` trong `Tool/Don_SOP/.env` (nhận SMS); SĐT dùng dịch vụ là số bất kỳ.
+- **"Tạo đơn FPT Play"** (không box / kèm 1 box, mỗi phương án 1 đơn): `Tool/Don_SOP/net-nhanh/play.sh create [nobox|box]` (xem `Tool/Don_SOP/CLAUDE.md` §6). SĐT liên hệ KH luôn là `SMS_PHONE` trong `Tool/Don_SOP/.env` (nhận SMS); SĐT dùng dịch vụ là số bất kỳ. FPT Play Stand Alone: `SA=1 ./play.sh create [nobox|box]` (tài khoản Play = SĐT KH nên KH là số bất kỳ, `SMS_PHONE` ở ô người liên hệ).
 - **"Tạo đơn FSafe Go"**: `Tool/Don_SOP/net-nhanh/fsafe.sh create [1|3|5] [1T|3T|6T]` (xem `Tool/Don_SOP/CLAUDE.md` §7).
 - **"Tạo đơn Oncall"** (Tổng đài Oncall): `Tool/Don_SOP/net-nhanh/oncall.sh create [1|2] [1T|6T|14T|21T]` (xem `Tool/Don_SOP/CLAUDE.md` §8).
 - **"Tạo đơn tivi"** (Sản phẩm khác, 1 hoặc nhiều tivi/đơn): `Tool/Don_SOP/net-nhanh/tv.sh create [mẫu[xSL]] ...` (xem `Tool/Don_SOP/CLAUDE.md` §5).
