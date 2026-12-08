@@ -91,6 +91,7 @@ Tool tạo đơn nằm ở repo riêng `/home/giangdc2/AI_2/Tool/` (không thu�
 - **"Tạo đơn FSafe Go"**: `Tool/Don_SOP/net-nhanh/fsafe.sh create [1|3|5] [1T|3T|6T]` (xem `Tool/Don_SOP/CLAUDE.md` §7).
 - **"Tạo đơn Oncall"** (Tổng đài Oncall): `Tool/Don_SOP/net-nhanh/oncall.sh create [1|2] [1T|6T|14T|21T]` (xem `Tool/Don_SOP/CLAUDE.md` §8).
 - **"Tạo đơn Smart Home"** (1 hoặc nhiều thiết bị/đơn): `Tool/Don_SOP/net-nhanh/smarthome.sh create [mẫu[xSL]] ...` (xem `Tool/Don_SOP/CLAUDE.md` §9).
+- **"Tạo đơn Ultra Fast"**: SOP Desktop bị chặn quyền (tài khoản sale không bán được Ultra Fast Stand Alone) → lên qua FPT.vn: `Tool/Tao_don_fptvn` `node src/cli.js create https://staging.fpt.vn/internet/goi-giga --extras 1907 --pm COD` (xem `Tool/Don_SOP/CLAUDE.md` §10).
 - **"Tạo đơn tivi"** (Sản phẩm khác, 1 hoặc nhiều tivi/đơn): `Tool/Don_SOP/net-nhanh/tv.sh create [mẫu[xSL]] ...` (xem `Tool/Don_SOP/CLAUDE.md` §5).
 - **"Tạo đơn net" SOP Desktop** (đơn + HĐ Internet, gọi API, ~17s/đơn): `Tool/Don_SOP/net-nhanh/run.sh create`. Gói có chính sách, địa chỉ mặc định, các lỗi đã gặp (proxy, lệch giờ, HĐ bị chặn vì tồn phiếu chưa OTP): xem `Tool/Don_SOP/CLAUDE.md`.
 - Máy có `NO_PROXY` chứa `.fpt.vn`: Node/curl gọi thẳng STG sẽ timeout, phải đi qua proxy công ty (run.sh đã tự đặt).
