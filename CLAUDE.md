@@ -82,3 +82,12 @@ Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải h
 - Đánh dấu bằng `marks: [[x1, y1, x2, y2, 'chữ', 'dash'?]]` theo **pixel của ảnh gốc** (`w`, `h` = kích thước ảnh), demo.js tự quy ra %; `'dash'` = viền đứt cho chỗ không bắt buộc.
 - Kênh có nhiều phương án (vd DKOL: Online mặc định / COD): khai `modes` trong `huong-dan.js`, bước chọn đặt `pick: true`, bước riêng của 1 phương án đặt `only`, nội dung khác nhau đặt trong `by`.
 - Mỗi bước gắn nhãn nguồn `src`: `real` (đã chạy / đã chụp thật), `doc` (theo tài liệu), `guess` (phỏng đoán, hỏi QC rồi cập nhật).
+
+## 7. Tạo đơn test trên STG (tool ngoài repo)
+
+Tool tạo đơn nằm ở repo riêng `/home/giangdc2/AI_2/Tool/` (không thuộc repo này). Mỗi tool có `CLAUDE.md` / `README.md` riêng: đọc file đó trước khi chạy.
+- **"Tạo đơn camera"**: `Tool/Don_SOP/net-nhanh/cam.sh create` (FPT Camera Only mặc định; xem `Tool/Don_SOP/CLAUDE.md` §4).
+- **"Tạo đơn tivi"** (Sản phẩm khác, 1 hoặc nhiều tivi/đơn): `Tool/Don_SOP/net-nhanh/tv.sh create [mẫu[xSL]] ...` (xem `Tool/Don_SOP/CLAUDE.md` §5).
+- **"Tạo đơn net" SOP Desktop** (đơn + HĐ Internet, gọi API, ~17s/đơn): `Tool/Don_SOP/net-nhanh/run.sh create`. Gói có chính sách, địa chỉ mặc định, các lỗi đã gặp (proxy, lệch giờ, HĐ bị chặn vì tồn phiếu chưa OTP): xem `Tool/Don_SOP/CLAUDE.md`.
+- Máy có `NO_PROXY` chứa `.fpt.vn`: Node/curl gọi thẳng STG sẽ timeout, phải đi qua proxy công ty (run.sh đã tự đặt).
+- Không chép tài khoản, khóa ký hay mã đơn/HĐ thật vào repo này (repo công khai).
