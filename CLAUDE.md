@@ -89,6 +89,7 @@ Tool tạo đơn nằm ở repo riêng `/home/giangdc2/AI_2/Tool/` (không thu�
 - **"Tạo đơn camera"**: `Tool/Don_SOP/net-nhanh/cam.sh create` (FPT Camera Only mặc định; xem `Tool/Don_SOP/CLAUDE.md` §4).
 - **"Tạo đơn FPT Play"** (không box / kèm 1 box, mỗi phương án 1 đơn): `Tool/Don_SOP/net-nhanh/play.sh create [nobox|box]` (xem `Tool/Don_SOP/CLAUDE.md` §6). SĐT liên hệ KH luôn là `SMS_PHONE` trong `Tool/Don_SOP/.env` (nhận SMS); SĐT dùng dịch vụ là số bất kỳ.
 - **"Tạo đơn FSafe Go"**: `Tool/Don_SOP/net-nhanh/fsafe.sh create [1|3|5] [1T|3T|6T]` (xem `Tool/Don_SOP/CLAUDE.md` §7).
+- **"Tạo đơn Oncall"** (Tổng đài Oncall): `Tool/Don_SOP/net-nhanh/oncall.sh create [1|2] [1T|6T|14T|21T]` (xem `Tool/Don_SOP/CLAUDE.md` §8).
 - **"Tạo đơn tivi"** (Sản phẩm khác, 1 hoặc nhiều tivi/đơn): `Tool/Don_SOP/net-nhanh/tv.sh create [mẫu[xSL]] ...` (xem `Tool/Don_SOP/CLAUDE.md` §5).
 - **"Tạo đơn net" SOP Desktop** (đơn + HĐ Internet, gọi API, ~17s/đơn): `Tool/Don_SOP/net-nhanh/run.sh create`. Gói có chính sách, địa chỉ mặc định, các lỗi đã gặp (proxy, lệch giờ, HĐ bị chặn vì tồn phiếu chưa OTP): xem `Tool/Don_SOP/CLAUDE.md`.
 - Máy có `NO_PROXY` chứa `.fpt.vn`: Node/curl gọi thẳng STG sẽ timeout, phải đi qua proxy công ty (run.sh đã tự đặt).
