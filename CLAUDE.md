@@ -93,7 +93,7 @@ Tool tạo đơn nằm ở repo riêng `/home/giangdc2/AI_2/Tool/` (không thu�
 - **"Tạo đơn Smart Home"** (1 hoặc nhiều thiết bị/đơn): `Tool/Don_SOP/net-nhanh/smarthome.sh create [mẫu[xSL]] ...` (xem `Tool/Don_SOP/CLAUDE.md` §9).
 - **"Tạo đơn VioEdu"** (kèm Internet Sky bắt buộc, PTTT mặc định Napas): `Tool/Don_SOP/net-nhanh/vioedu.sh create [gói] [6T|12T]` (xem `Tool/Don_SOP/CLAUDE.md` §11).
 - **"Tạo đơn VIP 247"** (kèm FPT Camera bắt buộc): `Tool/Don_SOP/net-nhanh/vip247.sh create` (xem `Tool/Don_SOP/CLAUDE.md` §12). **SIM data** chưa tạo được: STG thiếu chính sách thiết bị SIM (`sim.sh`, xem §13).
-- **"Tạo đơn Ultra Fast"**: SOP Desktop bị chặn quyền (tài khoản sale không bán được Ultra Fast Stand Alone) → lên qua FPT.vn: `Tool/Tao_don_fptvn` `node src/cli.js create https://staging.fpt.vn/internet/goi-giga --extras 1907 --pm COD` (xem `Tool/Don_SOP/CLAUDE.md` §10).
+- **"Tạo đơn Ultra Fast"**: SOP Desktop = Internet + dịch vụ thêm UltraFast: `Tool/Don_SOP/net-nhanh/ultrafast.sh create [gói net] [1T|3T|6T]` (UltraFast không có 12T/13T). Cách cũ qua FPT.vn vẫn dùng được (xem `Tool/Don_SOP/CLAUDE.md` §10). **HyperFast** chưa tạo được: STG chưa có gói (§14).
 - **"Tạo đơn tivi"** (Sản phẩm khác, 1 hoặc nhiều tivi/đơn): `Tool/Don_SOP/net-nhanh/tv.sh create [mẫu[xSL]] ...` (xem `Tool/Don_SOP/CLAUDE.md` §5).
 - **"Tạo đơn net" SOP Desktop** (đơn + HĐ Internet, gọi API, ~17s/đơn): `Tool/Don_SOP/net-nhanh/run.sh create`. Gói có chính sách, địa chỉ mặc định, các lỗi đã gặp (proxy, lệch giờ, HĐ bị chặn vì tồn phiếu chưa OTP): xem `Tool/Don_SOP/CLAUDE.md`.
 - Máy có `NO_PROXY` chứa `.fpt.vn`: Node/curl gọi thẳng STG sẽ timeout, phải đi qua proxy công ty (run.sh đã tự đặt).
