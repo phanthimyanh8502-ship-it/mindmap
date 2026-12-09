@@ -177,13 +177,34 @@ document.getElementById('gdBody').addEventListener('click', e => {
   const tg = e.target.closest('.gd-lbtg');
   if (tg) { e.stopPropagation(); const fg = tg.closest('.gd-shot'); fg.classList.toggle('nolbl'); tg.textContent = fg.classList.contains('nolbl') ? 'Hiện chữ' : 'Ẩn chữ'; return; }
   const f = e.target.closest('.gd-shot'); if (!f) return;
-  const s = gd.cur, lb = document.getElementById('gdLb'), k = +f.dataset.k;
-  lb.innerHTML = '<button type="button" class="gd-lbx" title="Đóng ảnh (Esc)" aria-label="Đóng ảnh">✕</button>' + gdShot(s.shots[k], k, +f.dataset.n0, true); lb.hidden = false;
+  const k = +f.dataset.k, L = gdAllShots();
+  gdLbShow(Math.max(0, L.findIndex(x => x.i === gd.i && x.sub === gd.sub && x.k === k)));
 });
+/* Xem ảnh phóng to: ‹ › (hoặc phím ← →) chạy qua mọi ảnh của hướng dẫn, theo thứ tự bước → tab → ảnh; sang ảnh của bước / tab khác thì khung hướng dẫn chuyển theo */
+function gdAllShots() {
+  const L = [];
+  gdSteps().forEach((b, i) => (b.tabs ? b.tabs.map((tb, sub) => [Object.assign({}, b, tb, tb.by && tb.by[gd.mode]), sub]) : [[b, 0]]).forEach(([s, sub]) =>
+    (s.shots || []).forEach((sh, k) => { if (!L.some(x => x.i === i && x.sh.img === sh.img)) L.push({ i, sub, k, sh, tab: b.tabs ? b.tabs[sub].tab : '' }); })));
+  return L;
+}
+function gdLbShow(pos) {
+  const L = gdAllShots(), x = L[pos]; if (!x) return;
+  if (x.i !== gd.i || x.sub !== gd.sub) gdShow(x.i, x.sub);
+  gd.lbPos = pos;
+  const lb = document.getElementById('gdLb'), n = gdSteps().length;
+  lb.innerHTML = '<button type="button" class="gd-lbx" title="Đóng ảnh (Esc)" aria-label="Đóng ảnh">✕</button>' +
+    '<div class="gd-lbbar">Ảnh ' + (pos + 1) + '/' + L.length + ' · Bước ' + (x.i + 1) + '/' + n + (x.tab ? ' · ' + gdEsc(x.tab) : '') + '<span>' + gdEsc(x.sh.cap || '') + '</span></div>' +
+    (pos > 0 ? '<button type="button" class="gd-lbnav prev" data-go="' + (pos - 1) + '" title="Ảnh trước (←)" aria-label="Ảnh trước">‹</button>' : '') +
+    (pos < L.length - 1 ? '<button type="button" class="gd-lbnav next" data-go="' + (pos + 1) + '" title="Ảnh tiếp theo (→)" aria-label="Ảnh tiếp theo">›</button>' : '') +
+    gdShot(x.sh, x.k, 0, true);
+  lb.hidden = false; lb.scrollTop = 0;
+}
 document.getElementById('gdLb').addEventListener('click', e => {
   e.stopPropagation();
   const tg = e.target.closest('.gd-lbtg');
   if (tg) { e.stopPropagation(); const fg = tg.closest('.gd-shot'); fg.classList.toggle('nolbl'); tg.textContent = fg.classList.contains('nolbl') ? 'Hiện chữ' : 'Ẩn chữ'; return; }
+  const go = e.target.closest('[data-go]'); if (go) { gdLbShow(+go.dataset.go); return; }
+  if (e.target.closest('.gd-lbbar')) return;
   e.currentTarget.hidden = true;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('gdLb').hidden = true; });
@@ -254,6 +275,10 @@ document.getElementById('gdNext').addEventListener('click', () => gd.i < gdSteps
 document.getElementById('gdSide').addEventListener('click', e => e.stopPropagation());
 document.addEventListener('keydown', e => {
   if (!gd.key || e.target.closest('input, textarea, select')) return;
+  if (!document.getElementById('gdLb').hidden) {   // đang xem ảnh phóng to: ← → chuyển ảnh
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); gdLbShow(gd.lbPos + (e.key === 'ArrowRight' ? 1 : -1)); }
+    return;
+  }
   if (e.key === 'ArrowRight' && gd.i < gdSteps().length - 1) gdShow(gd.i + 1);
   else if (e.key === 'ArrowLeft' && gd.i > 0) gdShow(gd.i - 1);
 });

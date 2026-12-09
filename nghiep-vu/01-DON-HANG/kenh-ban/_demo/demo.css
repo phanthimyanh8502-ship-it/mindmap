@@ -157,3 +157,10 @@ span.gd-url { color: var(--muted); }
 .gd-lbtg { position: absolute; right: 50px; top: 8px; z-index: 3; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(15,20,28,.72); color: #fff; font: 600 13px/34px var(--font-body); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 .gd-lbtg:hover, .gd-lbtg:focus-visible { background: #2563eb; outline: none; }
 .gd-lb .gd-lbtg { right: 8px; position: absolute; }
+/* Xem ảnh phóng to: nút ‹ › chuyển ảnh, thanh số ảnh / bước */
+.gd-lbnav { position: fixed; top: 50%; z-index: 81; width: 52px; height: 52px; margin-top: -26px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: #111; font: 400 36px/48px var(--font-body); cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.gd-lbnav.prev { left: 1.2vw; } .gd-lbnav.next { right: 1.2vw; }
+.gd-lbnav:hover, .gd-lbnav:focus-visible { background: #2563eb; color: #fff; outline: none; }
+.gd-lbbar { position: fixed; left: 50%; bottom: 2vh; transform: translateX(-50%); z-index: 81; max-width: min(900px, 86vw); padding: 6px 14px; border-radius: 10px; background: rgba(15,20,28,.88); color: #fff; font: 600 13px/1.4 var(--font-body); text-align: center; cursor: default; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.gd-lbbar span { display: block; font-weight: 400; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-lb { padding-bottom: 12vh; }
