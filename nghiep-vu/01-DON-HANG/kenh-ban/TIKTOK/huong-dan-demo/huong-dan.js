@@ -14,7 +14,7 @@
       badge: { policy: ['FSA.26030010'] },
       goal: 'Đơn TikTok kéo từ PRO về; SPF chỉ tạo được đơn khi STG có <b>chính sách</b> đúng kênh TikTok, đúng gói và thiết bị, và SKU của sàn đã được map.',
       screen: [{ n: 'BP › Chính sách › CS giá', url: 'http://bp-stag.fpt.net/', link: 1 }],
-      shots: [pc('01-chinh-sach.jpg', 1905, 1320, 'Chính sách giá nền của đơn (đã che tài khoản).', [
+      shots: [pc('01-chinh-sach.jpg', 1905, 1320, 'Chính sách giá nền của đơn.', [
         [398, 218, 702, 264, 'Mã, tên chính sách', '', 'b'],
         [398, 346, 702, 370, 'Service FPT Play Stand Alone', '', 'r'],
         [1168, 244, 1368, 316, 'Kênh bán hàng có Tiktok', 'green', 'b'],
@@ -49,7 +49,7 @@
       hit: ['ch-tiktok', 'order'],
       badge: { order: ['SPF 3684770', 'temp'] },
       goal: 'Địa chỉ trên sàn thường không map được vào địa giới của FPT. Chọn lại tỉnh, quận, phường, đường rồi Submit để SPF tạo đơn.',
-      shots: [pc('03-cap-nhat-dia-chi.jpg', W, H, 'Tab Cập nhật địa chỉ/SDT (đã che SĐT, địa chỉ khách).', [
+      shots: [pc('03-cap-nhat-dia-chi.jpg', W, H, 'Tab Cập nhật địa chỉ/SDT.', [
         [557, 228, 1070, 268, 'Refcode › Load', '', 'b'],
         [293, 400, 1070, 465, 'Địa chỉ khách nhập trên sàn', 'dash', 'r'],
         [293, 600, 1070, 640, 'Location · District · Ward', '', 't'],
@@ -74,7 +74,7 @@
           [288, 560, 445, 606, 'TotalVAT 1.450.000', 'green', 'b'],
           [564, 310, 1862, 347, 'Gói Premium 6 tháng', '', 'b'],
           [564, 465, 1862, 502, 'FPT Play Box 650', '', 'tr']]),
-        pc('05-spf-thong-tin.jpg', W, H, 'Vài giây sau: đơn có nhãn Đã ký (đã che thông tin khách).', [
+        pc('05-spf-thong-tin.jpg', W, H, 'Vài giây sau: đơn có nhãn Đã ký.', [
           [1018, 72, 1118, 106, 'Đã ký', 'green', 'b'],
           [1216, 349, 1862, 374, 'Tiktokshop Thu Hộ', '', 'b'],
           [1216, 487, 1862, 512, 'Dịch vụ sub tự động ký BBĐT', '', 'b'],
@@ -89,13 +89,13 @@
       goal: 'Có đơn SPF thì sinh cùng lúc hợp đồng và phiếu thi công (Giao hàng). TikTok thu hộ nên <b>không có khoản thu</b>.',
       tabs: [
         { tab: 'Hợp đồng', hit: ['contract'], rel: ['order'],
-          shots: [pc('06-hop-dong.jpg', 1924, 997, 'Inside › Quản lý hợp đồng › Tình trạng (đã che tên, SĐT, địa chỉ).', [
+          shots: [pc('06-hop-dong.jpg', 1924, 997, 'Inside › Quản lý hợp đồng › Tình trạng.', [
             [200, 150, 592, 180, 'Số HĐ', '', 'b'],
             [614, 150, 1005, 180, 'Ngày HĐ', 'dash', 'b'],
             [200, 282, 728, 312, 'Tình trạng Bình thường', 'green', 'b']])],
           qc: ['Số HĐ = Contract trên SPF; tình trạng Bình thường.'] },
         { tab: 'Phiếu thi công', hit: ['deploy'], rel: ['order'],
-          shots: [pc('07-phieu-thi-cong.jpg', W, 1039, 'Inside V5 › Thông tin triển khai theo số HĐ (đã che thông tin khách, tài khoản).', [
+          shots: [pc('07-phieu-thi-cong.jpg', W, 1039, 'Inside V5 › Thông tin triển khai theo số HĐ.', [
             [12, 505, 307, 706, 'Phiếu triển khai mới · Chưa phân công', '', 'r'],
             [350, 375, 632, 398, 'Tình trạng phiếu', 'green', 'b'],
             [1162, 240, 1236, 262, 'BBĐT cần kí', 'dash', 'l'],

@@ -17,7 +17,7 @@
       goal: 'App chỉ bán được gói khi có chính sách thỏa khách hàng, kênh DKOL và địa chỉ; giá, gói cước, thiết bị, PTTT trên app đều load từ chính sách này.',
       screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
       shots: [
-        { img: DKOL + '01a-chinh-sach-thong-tin-chung.jpg', w: 1920, h: 1240, cap: 'BP staging 09/12/2026, chính sách INT.26120059 "Only-test FCP - 03/12", phần Thông tin chung (tên tài khoản đã che).', marks: [
+        { img: DKOL + '01a-chinh-sach-thong-tin-chung.jpg', w: 1920, h: 1240, cap: 'BP staging 09/12/2026, chính sách INT.26120059 "Only-test FCP - 03/12", phần Thông tin chung.', marks: [
           [395, 214, 702, 242, '① Mã CS', '', 't'],
           [727, 244, 925, 388, '② Cá nhân', '', 't'],
           [946, 244, 1146, 640, '③ Có Đối tượng khác', '', 't'],
@@ -53,9 +53,9 @@
       hit: ['ch-hifpt'], rel: ['policy', 'contract'],
       goal: 'Chọn nơi lắp đặt. App có 2 danh sách: <b>Địa chỉ đã thêm</b> (khách tự lưu) và <b>Địa chỉ trong hợp đồng</b> (các hợp đồng cũ của SĐT đăng nhập).',
       shots: [
-        ph('03-chon-dia-chi.jpg', 'Thông tin khách hàng › Địa chỉ đã thêm (đã che SĐT).', [
+        ph('03-chon-dia-chi.jpg', 'Thông tin khách hàng › Địa chỉ đã thêm.', [
           [22, 370, 517, 487, 'Địa chỉ được chọn', '', 'b'], [480, 200, 530, 240, 'Thêm địa chỉ mới', 'dash', 'l'], [22, 1057, 517, 1120, 'Tiếp tục', '', 't']]),
-        ph('04-dia-chi-hop-dong.jpg', 'Thông tin khách hàng › Địa chỉ trong hợp đồng (đã che SĐT).', [
+        ph('04-dia-chi-hop-dong.jpg', 'Thông tin khách hàng › Địa chỉ trong hợp đồng.', [
           [22, 212, 517, 1037, 'Địa chỉ theo các hợp đồng cũ của SĐT', 'dash', 'in']])],
       act: ['Chọn 1 địa chỉ trong <b>Địa chỉ đã thêm</b> (hoặc bấm + để thêm mới) › <b>Tiếp tục</b>.'],
       data: [['Khách hàng', 'qc test nha'], ['Địa chỉ', '115 Huỳnh Tấn Phát, Phường Phú Thuận, Hồ Chí Minh']],
@@ -69,7 +69,7 @@
         ph('05-chon-goi.jpg', 'Thông tin đơn hàng › Chọn gói cước.', [
           [42, 765, 495, 830, 'Gói 13 tháng', 'green', 't'], [42, 895, 260, 1030, 'Phí lắp đặt 299.000 · Giga 2.700.000', '', 'r'], [20, 1065, 260, 1115, 'Tạm tính 2.999.000đ', '', 't'], [270, 1057, 515, 1120, 'Xác nhận', '', 't']]),
         ph('06-mua-them.jpg', 'Phần Mua thêm: F-Safe, tivi… (không bắt buộc).', [[25, 632, 525, 1070, 'Mua thêm: không bắt buộc', 'dash', 'in']]),
-        ph('07-xac-nhan-don.jpg', 'Thông tin đơn hàng: khách hàng + gói dịch vụ (đã che SĐT).', [
+        ph('07-xac-nhan-don.jpg', 'Thông tin đơn hàng: khách hàng + gói dịch vụ.', [
           [45, 207, 495, 420, 'Thông tin khách hàng vừa chọn', '', 'b'], [45, 470, 495, 1045, 'Gói dịch vụ: bấm Sửa để đổi', 'dash', 'in']])],
       act: ['Chọn gói cước (1 / 3 / 6 / 13 tháng) › kéo xuống phần <b>Mua thêm</b> nếu cần › bấm <b>Xác nhận</b>.'],
       data: [['Gói', 'Internet Giga · Gói 13 tháng 2.700.000đ'], ['Phí lắp đặt', '299.000đ'], ['Tạm tính', '2.999.000đ']],
@@ -93,7 +93,7 @@
       goal: 'Đặt đơn xong, hệ thống sinh hợp đồng, khoản thu (Chưa thanh toán), BBĐT gửi khách ký. PTTT COD nên <b>phiếu thi công sinh luôn, không cần thanh toán trước</b>.',
       shots: [
         ph('10-dat-hang-thanh-cong.jpg', 'Màn Chi tiết giao dịch.', [[25, 157, 525, 395, '"Thanh toán thành công" = đặt đơn thành công (COD chưa thu tiền)', '', 'b'], [22, 1057, 517, 1120, 'Hoàn tất', '', 't']]),
-        ph('11-chi-tiet-don-hang.jpg', 'Chi tiết đơn hàng trên app (phần dưới, đã che SĐT).', [
+        ph('11-chi-tiet-don-hang.jpg', 'Chi tiết đơn hàng trên app (phần dưới).', [
           [22, 200, 516, 515, 'Thông tin khách hàng', '', 'b'], [22, 540, 516, 720, 'PTTT: Thanh toán khi triển khai', 'green', 'b'], [22, 745, 516, 988, 'Tổng thanh toán 2.999.000đ', '', 't']])],
       act: ['Bấm <b>Hoàn tất</b>. Xem lại đơn ở Chi tiết đơn hàng.'],
       out: [
@@ -108,7 +108,7 @@
       goal: 'Đơn COD vừa đặt (khách chưa trả tiền): kiểm từng nơi bên dưới. Ảnh chụp ngày 09/12/2026.',
       tabs: [
         { tab: 'Đơn hàng', hit: ['order'], rel: ['policy'], screen: [{ n: 'SPF Web Admin › Order › Chi tiết đơn hàng', url: '' }],
-          shots: [pc('19-spf-thong-tin-chung.jpg', 1920, 993, 'SPF › Thông tin chung (đã che SĐT).', [
+          shots: [pc('19-spf-thong-tin-chung.jpg', 1920, 993, 'SPF › Thông tin chung.', [
             [558, 275, 1205, 650, 'Thông tin khách hàng = thông tin chọn trên app', 'blue', 'tr'], [1220, 350, 1860, 372, 'PaymentType Thanh toán khi triển khai', 'green', 'b'],
             [563, 800, 840, 822, 'SaleChannel DKOL', 'green', 'r'], [290, 636, 425, 662, 'Người tạo HCM.ECOM.hifpt', 'dash', 'r']]),
             pc('20-spf-dich-vu.jpg', 1920, 993, 'SPF › Thông tin dịch vụ.', [
@@ -116,16 +116,16 @@
             [564, 310, 1860, 380, 'Dịch vụ: Trả trước 13T 2700k/13T, 299k PHM · PolicyId 28785', '', 'b'], [564, 500, 1860, 570, 'Sản phẩm: Internet Hub AX1800C, Access Point AC1200T = thiết bị trong chính sách', 'green', 'b']])],
           qc: ['Thông tin chung › Thông tin khách hàng load đúng họ tên, SĐT, địa chỉ chọn trên app; PaymentType <b>Thanh toán khi triển khai</b>; <b>SaleChannel DKOL</b>.', 'CREATEBY <b>HCM.ECOM.hifpt</b> (đơn khách tự đặt trên app), ORDERTYPE Bán mới, TOTALVAT 2.999.000.', 'Dịch vụ = câu lệnh giá 13T của chính sách INT.26120059; block Sản phẩm load theo thiết bị trong chính sách.'] },
         { tab: 'Hợp đồng', hit: ['contract'], screen: [{ n: 'Inside › Quản lý hợp đồng › Chi tiết tình trạng hợp đồng', url: '' }],
-          shots: [pc('21-hop-dong.jpg', 1920, 993, 'Inside › Chi tiết tình trạng hợp đồng SGABP6816 (đã che SĐT, tài khoản).', [[405, 270, 585, 296, 'Số HĐ SGABP6816', '', 'r']])],
+          shots: [pc('21-hop-dong.jpg', 1920, 993, 'Inside › Chi tiết tình trạng hợp đồng SGABP6816.', [[405, 270, 585, 296, 'Số HĐ SGABP6816', '', 'r']])],
           qc: ['Hợp đồng đúng khách hàng, địa chỉ, loại thuê bao Giga.'] },
         { tab: 'Khoản thu', hit: ['receipt'], screen: [{ n: 'Inside › Foxpay › Đối soát khoản thu online', url: '' }],
           shots: [pc('22-khoan-thu.jpg', 1920, 993, 'Tìm theo số hợp đồng SGABP6816.', [[154, 538, 1918, 562, 'SG26O4854448 · 2.726.364 + VAT 272.636 = 2.999.000 · Chưa thanh toán', '', 'b']])],
           qc: ['Khoản thu = tổng tiền đơn, tình trạng <b>Chưa thanh toán</b> (COD: kỹ thuật thu khi lắp).'] },
         { tab: 'Hi FPT & BBĐT', hit: ['minutes'], rel: ['receipt'], screen: [{ n: 'Trang Hi FPT › Hợp đồng/Phụ lục (link gửi qua SMS)', url: '' }],
           shots: [
-            pc('23-hifpt-thanh-toan.jpg', 1920, 1130, 'Tab Thanh Toán (đã che QR).', [[330, 280, 1580, 560, 'HĐ SGABP6816 · đơn HCMXL0026Z5U · 2.999.000đ', '', 'b'], [1440, 474, 1556, 494, 'Chưa thanh toán', '', 'r'], [850, 686, 1056, 894, 'QR: khách vẫn trả trước được', 'dash', 'r']]),
-            pc('24-hifpt-xac-nhan.jpg', 1920, 1030, 'Tab Xác nhận HĐ/PLHĐ (đã che SĐT).', [[486, 340, 900, 372, 'HĐ số SGABP6816', '', 'r'], [1170, 944, 1584, 996, 'Xác thực với VNeID để ký', '', 't']]),
-            pc('25-bbdt-trang-1-3.jpg', 1000, 4242, 'Hợp đồng / BBĐT trang 1–3 (bản đủ 23 trang, đã che SĐT).', [
+            pc('23-hifpt-thanh-toan.jpg', 1920, 1130, 'Tab Thanh Toán.', [[330, 280, 1580, 560, 'HĐ SGABP6816 · đơn HCMXL0026Z5U · 2.999.000đ', '', 'b'], [1440, 474, 1556, 494, 'Chưa thanh toán', '', 'r'], [850, 686, 1056, 894, 'QR: khách vẫn trả trước được', 'dash', 'r']]),
+            pc('24-hifpt-xac-nhan.jpg', 1920, 1030, 'Tab Xác nhận HĐ/PLHĐ.', [[486, 340, 900, 372, 'HĐ số SGABP6816', '', 'r'], [1170, 944, 1584, 996, 'Xác thực với VNeID để ký', '', 't']]),
+            pc('25-bbdt-trang-1-3.jpg', 1000, 4242, 'Hợp đồng / BBĐT trang 1–3 (bản đủ 23 trang).', [
               [130, 105, 470, 130, 'HĐ số', '', 'r'], [160, 1490, 980, 1525, 'Gói Giga-13T', '', 'b'], [200, 1784, 980, 1815, 'Tổng giá 2.999.000 VNĐ', 'green', 'b'], [110, 2948, 980, 2978, 'Tick "Thanh toán online" dù đơn COD', 'dash', 'b']]),
             ph('12-app-hop-dong-phu-luc.jpg', 'Trên App Hi FPT: Tài khoản › Hợp đồng/Phụ lục.', [[342, 255, 517, 290, 'Chọn hợp đồng', '', 'b'], [105, 750, 430, 790, 'Danh sách biên bản trống', 'dash', 'b']]),
             ph('13-app-tim-hop-dong.jpg', 'Tìm hợp đồng mới SGABP6816 trên app.', [[30, 160, 512, 205, 'Tìm SGABP6816', '', 'b'], [60, 235, 480, 270, 'Không có kết quả', 'dash', 'b']])],
@@ -133,7 +133,7 @@
           qc: ['Thông tin HĐ, đơn, tổng tiền trên Hi FPT khớp đơn.', 'BBĐT: Bên A, địa chỉ lắp đặt, gói Giga-13T, tổng giá 2.999.000đ, phí lắp đặt 299.000đ.'],
           guess: ['BBĐT trang 3 tick <b>Thanh toán online</b> trong khi đơn chọn COD: QC đang kiểm tra.', 'Trên App Hi FPT, mục Hợp đồng/Phụ lục chưa tìm thấy hợp đồng mới SGABP6816 (danh sách biên bản trống): QC đang kiểm tra.'] },
         { tab: 'Phiếu thi công', hit: ['deploy'], badge: { deploy: ['TK.SGABP6816.2612091503'] }, screen: [{ n: 'Inside V5 › Thông tin triển khai', url: '' }],
-          shots: [pc('26-phieu-thi-cong.jpg', 1920, 2060, 'Phiếu thi công sinh ngay sau khi đặt đơn COD (đã che SĐT, tài khoản).', [
+          shots: [pc('26-phieu-thi-cong.jpg', 1920, 2060, 'Phiếu thi công sinh ngay sau khi đặt đơn COD.', [
             [366, 54, 545, 74, 'Mã PTC', '', 'r'], [350, 346, 725, 366, 'Tạo bởi Sale Online - HCM.ECOM.hifpt', 'dash', 'r'], [516, 376, 625, 400, 'Chưa phân công', '', 'r'],
             [345, 858, 1895, 910, 'Đơn HCMXL0026Z5U · Giga 13T + PLĐ · Bán mới · Kênh bán DKOL', '', 'b'], [345, 1080, 1895, 1146, 'Vật tư AC1200T, AX1800C · CS INT.26120059', 'green', 'b'],
             [1272, 1575, 1892, 1625, 'Khoản thu: Trả trước 2.700.000 + PLĐ 299.000', '', 'l'], [1272, 1955, 1892, 1980, 'Chưa thanh toán: kỹ thuật thu khi lắp', '', 't']])],

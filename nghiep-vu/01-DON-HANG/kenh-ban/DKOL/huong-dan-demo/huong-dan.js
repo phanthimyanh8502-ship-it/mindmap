@@ -12,7 +12,7 @@
   const STG = 'https://staging.fpt.vn';
   const SPF = 'http://saleplatform-stag.fpt.net/web-admin/Account/Login';
   const DIR = 'nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/';   // đường dẫn ảnh tính từ file mindmap
-  const CAP = 'Ảnh chụp trên staging ngày 09/12/2026, đơn COD 0000OY48NSTC (SĐT đã che).';
+  const CAP = 'Ảnh chụp trên staging ngày 09/12/2026, đơn COD 0000OY48NSTC.';
   const CS = 'chính sách INT.26120059';
   // Màn Thanh toán: phần dùng chung giữa 2 phương án Online / COD
   const PAY_PICK = '<b>Thông tin sản phẩm</b>: chọn Thanh toán trả sau "Gói Giga - 1 tháng" hoặc trả trước 3 / 6 / 13 tháng (ảnh: trả trước 3 tháng).';
@@ -54,7 +54,7 @@
         hit: ['policy'], rel: ['ch-dkol'],
         goal: 'Web chỉ bán được gói khi có chính sách thỏa khách hàng, kênh và địa chỉ; giá, dịch vụ, thiết bị, PTTT trên web đều load từ chính sách này.',
         screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
-        shots: [{ img: DIR + '01a-chinh-sach-thong-tin-chung.jpg', w: 1920, h: 1240, cap: 'Ảnh chụp trên BP staging ngày 09/12/2026, chính sách INT.26120059 "Only-test FCP - 03/12", phần Thông tin chung (đã mở hết các danh sách; tên tài khoản đã che).', marks: [
+        shots: [{ img: DIR + '01a-chinh-sach-thong-tin-chung.jpg', w: 1920, h: 1240, cap: 'Ảnh chụp trên BP staging ngày 09/12/2026, chính sách INT.26120059 "Only-test FCP - 03/12", phần Thông tin chung (đã mở hết các danh sách).', marks: [
           [395, 214, 702, 242, '① Mã CS', '', 't'],
           [727, 244, 925, 388, '② Cá nhân', '', 't'],
           [946, 244, 1146, 640, '③ Có Đối tượng khác', '', 't'],
@@ -82,7 +82,7 @@
       { phase: 'Lên đơn trên web FPT.vn', t: 'Thông tin đăng ký', src: 'real',
         hit: ['ch-dkol'], rel: ['policy'],
         screen: [{ n: 'Bước 1/3 · Thông tin đăng ký', url: STG + '/checkout/<checkout_id>/register' }],
-        shots: [{ img: DIR + '03-thong-tin-dang-ky.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, form đã điền (SĐT đã che).', marks: [
+        shots: [{ img: DIR + '03-thong-tin-dang-ky.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, form đã điền.', marks: [
           [289, 338, 1007, 384, '① Họ tên, SĐT', '', 't'],
           [289, 564, 1007, 610, '② Tỉnh, Phường/Xã: phải thuộc Khu vực của chính sách', '', 't'],
           [289, 666, 640, 712, '③ Tên đường', '', 'r'],
@@ -120,7 +120,7 @@
         hit: ['ch-dkol', 'order'],
         badge: { order: ['Mã đơn 0000OY60POV4 · chờ TT'] },
         screen: [{ n: 'Quét mã QR để thanh toán', url: STG + '/checkout/<mã đơn>/qrpayment' }],
-        shots: [{ img: DIR + '04b-qr-zalopay.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, đơn 0000OY60POV4 (mã QR, mã giao dịch, SĐT đã che).', marks: [
+        shots: [{ img: DIR + '04b-qr-zalopay.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, đơn 0000OY60POV4.', marks: [
           [470, 370, 825, 725, 'Mở app ZaloPay quét mã QR (hết hạn sau 14 phút)', 'green', 'in'],
           [471, 795, 824, 843, 'Hoặc tải mã QR về', 'dash', 'r'],
           [471, 961, 824, 993, 'Trả xong bấm "Tôi đã hoàn tất thanh toán trên App"', '', 't'],
@@ -138,7 +138,7 @@
           online: {
             rel: ['invoice'],
             badge: { order: ['Mã đơn 0000OY60POV4'], contract: ['Số HĐ SGABP6787'], receipt: ['974.000đ · Đã TT'], deploy: ['PTC Triển khai mới'], minutes: ['BBĐT cần ký'], invoice: ['DV: ngay / đợt 12:05, 18:05'] },
-            shots: [doneShot('05b-hoan-tat-zalopay.jpg', 'Ảnh chụp trên staging ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 (SĐT đã che).', 'ZaloPay: Thanh toán thành công', [562, 374, 748, 413])],
+            shots: [doneShot('05b-hoan-tat-zalopay.jpg', 'Ảnh chụp trên staging ngày 09/12/2026, đơn ZaloPay 0000OY60POV4.', 'ZaloPay: Thanh toán thành công', [562, 374, 748, 413])],
             out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Đã thanh toán</b>, tiền nhập cọc.', 'Hóa đơn <b>dịch vụ</b>: trả tiền sau 18:00 thì xuất ngay (realtime); trước giờ chốt thì chờ worker đợt <b>12:05</b> hoặc <b>18:05</b>.', 'Hóa đơn <b>thiết bị</b>: chỉ xuất khi giao hàng hoàn tất.'],
             data: [['Mã đơn hàng', '0000OY60POV4 (12 ký tự)'], ['Số hợp đồng', 'SGABP6787'], ['Trạng thái', 'Thanh toán thành công'], ['Tổng thanh toán', '974.000đ']],
             warn: [DONE_TOOL, 'Đơn phải hợp lệ (đơn, hợp đồng, đủ thông tin) mới xuất hóa đơn.'] },
@@ -155,7 +155,7 @@
           { tab: 'Đơn hàng', hit: ['order'], rel: ['policy'],
             screen: [{ n: 'SPF Web admin › Order › tìm mã đơn › Chi tiết đơn hàng', url: SPF, link: 1 }],
             shots: [
-              { img: DIR + '07-don-hang-thong-tin-chung.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên SPF Web admin staging ngày 09/12/2026, tab Thông tin chung (SĐT đã che).', marks: [
+              { img: DIR + '07-don-hang-thong-tin-chung.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên SPF Web admin staging ngày 09/12/2026, tab Thông tin chung.', marks: [
                 [546, 74, 1114, 104, 'HiFPT đã xác nhận · Chưa thanh toán · Chưa ký', '', 'r'],
                 [293, 236, 520, 278, 'Mã đơn · Số HĐ · Tổng 974.000', '', 't'],
                 [293, 508, 520, 550, '', '', 'r'],
@@ -215,7 +215,7 @@
               data: [['Số khoản thu', 'SG26P8990987'], ['Người tạo', 'Sale Platform']] } } },
           { tab: 'Phiếu thi công', hit: ['deploy'], rel: ['invoice'],
             screen: [{ n: 'Partner portal › Thông tin triển khai (TKBT)', url: 'http://partner-stag.fpt.net/tkbt/' }, { n: 'SPF Web admin › Chi tiết đơn › PTC', url: SPF, link: 1 }],
-            shots: [{ img: DIR + '10-phieu-thi-cong.jpg', w: 1920, h: 2183, cap: 'Ảnh chụp trên partner portal staging ngày 09/12/2026, phiếu TK.SGABP6786.2612090941 (SĐT, tài khoản và hợp đồng trùng đã che).', marks: [
+            shots: [{ img: DIR + '10-phieu-thi-cong.jpg', w: 1920, h: 2183, cap: 'Ảnh chụp trên partner portal staging ngày 09/12/2026, phiếu TK.SGABP6786.2612090941.', marks: [
               [13, 502, 306, 705, 'Phiếu thi công: Triển khai mới', '', 'b'],
               [516, 453, 630, 472, 'Chưa phân công', '', 'r'],
               [1042, 318, 1114, 334, 'BBĐT cần kí', '', 't'],
@@ -227,7 +227,7 @@
             out: ['Phiếu hoàn tất → xuất hóa đơn <b>thiết bị</b>.'],
             warn: ['Phiếu có thể báo cảnh báo trùng hợp đồng khi địa chỉ test đã dùng cho đơn khác.'],
             by: { online: {
-              shots: [{ img: DIR + '10b-phieu-thi-cong-zalopay.jpg', w: 1920, h: 2077, cap: 'Ảnh chụp ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 · HĐ SGABP6787, phiếu TK.SGABP6787.2612091033 (SĐT, tài khoản đã che).', marks: [
+              shots: [{ img: DIR + '10b-phieu-thi-cong-zalopay.jpg', w: 1920, h: 2077, cap: 'Ảnh chụp ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 · HĐ SGABP6787, phiếu TK.SGABP6787.2612091033.', marks: [
                 [12, 500, 306, 704, 'Phiếu thi công: Triển khai mới', '', 'b'],
                 [514, 376, 630, 398, 'Chưa phân công', '', 'r'],
                 [1040, 240, 1114, 260, 'BBĐT cần kí', '', 't'],
@@ -239,12 +239,12 @@
           { tab: 'BBĐT', hit: ['minutes'],
             screen: [{ n: 'Hi FPT › Hợp đồng/Phụ lục › Xác nhận HĐ/PLHĐ (mở từ nút Xác nhận hợp đồng)', url: 'https://staging-hi.fpt.vn/support/hop-dong-dien-tu' }],
             shots: [
-              { img: DIR + '06-bbdt.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên Hi FPT staging ngày 09/12/2026, màn Xác nhận HĐ/PLHĐ (SĐT đã che).', marks: [
+              { img: DIR + '06-bbdt.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên Hi FPT staging ngày 09/12/2026, màn Xác nhận HĐ/PLHĐ.', marks: [
                 [953, 155, 1600, 203, 'Tab Xác nhận HĐ/PLHĐ', '', 'b'],
                 [488, 340, 898, 371, 'Số HĐ', '', 'l'],
                 [463, 515, 1502, 790, 'Bên A = thông tin nhập ở màn Thông tin đăng ký', 'green', 'r'],
                 [1169, 907, 1585, 961, 'Ký bằng Xác thực với VNeID', '', 't']] },
-              { img: DIR + '06b-bbdt-trang-1-3.jpg', w: 1040, h: 4322, cap: 'Trang 1–3 của hợp đồng (bỏ danh mục kênh truyền hình và điều khoản chung; SĐT đã che).', marks: [
+              { img: DIR + '06b-bbdt-trang-1-3.jpg', w: 1040, h: 4322, cap: 'Trang 1–3 của hợp đồng (bỏ danh mục kênh truyền hình và điều khoản chung).', marks: [
                 [140, 262, 958, 488, 'Bên sử dụng dịch vụ (Bên A)', 'green', 'in'],
                 [185, 1534, 600, 1564, 'Gói Giga-3T', '', 'r'],
                 [140, 2204, 960, 2400, 'Giá dịch vụ 974.000, chi phí lắp đặt 299.000', '', 'in']] }],

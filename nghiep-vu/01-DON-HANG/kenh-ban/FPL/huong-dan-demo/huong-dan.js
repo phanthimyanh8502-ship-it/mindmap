@@ -6,7 +6,7 @@
    Đã che SĐT, email, tài khoản nhân viên. Nguồn: FPL/FPL.md · 00-CHUNG.md §4.0 (trường hợp 6) */
 (function () {
   const DIR = 'nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/';   // đường dẫn ảnh tính từ file mindmap
-  const CAP = 'Ảnh dev.fptplay.vn ngày 09/12/2026 (đã che SĐT).';
+  const CAP = 'Ảnh dev.fptplay.vn ngày 09/12/2026.';
   const pc = (f, w, h, cap, marks) => ({ img: DIR + f, w, h, cap: cap || CAP, marks });
   const W = 1920, H = 894;
 
@@ -16,7 +16,7 @@
       badge: { policy: ['CS FSA.26060002'] },
       goal: 'Web FPT Play chỉ bán được gói khi có chính sách cho kênh FPL; giá từng gói, kỳ hạn và PTTT trên web đều load từ chính sách này.',
       screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/' }],
-      shots: [pc('01-chinh-sach.jpg', 1905, 1360, 'BP staging 09/12/2026, chính sách FSA.26060002 "Bán Gói (SA - Web) - Mặc định" (đã che tài khoản).', [
+      shots: [pc('01-chinh-sach.jpg', 1905, 1360, 'BP staging 09/12/2026, chính sách FSA.26060002 "Bán Gói (SA - Web) - Mặc định".', [
         [398, 218, 702, 264, '① Mã CS, tên chính sách', '', 't'],
         [398, 346, 702, 368, '② Service FPT Play Stand Alone', '', 'b'],
         [1168, 244, 1368, 270, '③ Kênh bán hàng FPL', 'green', 'r'],
@@ -41,7 +41,7 @@
           [462, 288, 960, 333, 'Bắt buộc tick (đã tick sẵn)', 'green', 'r'],
           [462, 345, 960, 632, 'Không bắt buộc', 'dash', 'r'],
           [728, 726, 976, 773, 'Tiếp tục', '', 'r']]),
-        pc('03-dang-nhap.jpg', W, H, 'Đăng nhập hoặc đăng ký (đã che SĐT).', [
+        pc('03-dang-nhap.jpg', W, H, 'Đăng nhập hoặc đăng ký.', [
           [762, 357, 1158, 412, 'Nhập SĐT của khách', '', 'r'],
           [762, 445, 1158, 492, 'Tiếp tục', '', 'r'],
           [760, 543, 1132, 604, 'Đồng ý điều khoản (đã tick sẵn)', 'green', 'r']]),
@@ -56,11 +56,11 @@
       badge: { 'ch-fpl': ['V.VIP 1 · 1 tháng · 130.000đ'] },
       goal: 'Chọn kỳ hạn gói và phương thức thanh toán. Giá từng kỳ hạn load theo chính sách.',
       shots: [
-        pc('05-thong-tin-dang-ky.jpg', W, H, 'Popup Thông tin đăng ký: mời lắp thêm Internet (đã che SĐT).', [
+        pc('05-thong-tin-dang-ky.jpg', W, H, 'Popup Thông tin đăng ký: mời lắp thêm Internet.', [
           [1180, 172, 1216, 208, 'Đóng: không đăng ký lắp Internet', '', 'r'],
           [707, 312, 1000, 342, 'Tick = đăng ký lắp Internet (không bắt buộc)', 'dash', 'l'],
           [707, 660, 1201, 708, 'Tiếp tục: gửi đăng ký lắp Internet', 'dash', 'b']]),
-        pc('06-ky-han-pttt.jpg', W, H, 'Màn Kỳ hạn và thanh toán (đã che SĐT).', [
+        pc('06-ky-han-pttt.jpg', W, H, 'Màn Kỳ hạn và thanh toán.', [
           [324, 229, 695, 315, 'Kỳ hạn 1 tháng 130.000đ', 'green', 't'],
           [324, 390, 1081, 875, 'PTTT: thẻ tín dụng, MoMo, ZaloPay, chuyển khoản, Viettel Money', '', 'in'],
           [1106, 300, 1583, 410, 'Dịch vụ V.VIP 1 · 1 tháng', '', 'l'],
@@ -94,7 +94,7 @@
       hit: ['order', 'contract', 'receipt', 'minutes'], rel: ['ch-fpl'],
       badge: { order: ['#3684745 · Bán thêm'], contract: ['HĐ có sẵn LITEA010'], receipt: ['130.000đ · Đã TT'], minutes: ['Không có BBĐT để ký', 'temp'], deploy: ['Không có phiếu', 'temp'] },
       goal: 'Màn kết quả trên FPT Play. Từ đây khách có thể bấm <b>Xuất hóa đơn</b> để tự nhập thông tin hóa đơn.',
-      shots: [pc('10-giao-dich-thanh-cong.jpg', W, H, 'Giao dịch thành công (đã che SĐT).', [
+      shots: [pc('10-giao-dich-thanh-cong.jpg', W, H, 'Giao dịch thành công.', [
         [674, 370, 1234, 520, 'Mã giao dịch · gói V.VIP 1 · 15:36 09/12/2026', '', 'r'],
         [674, 699, 948, 747, 'Xuất hóa đơn', '', 'l'],
         [674, 765, 1234, 815, 'Quá 2 giờ không hỗ trợ xuất hóa đơn', 'dash', 'b']])],
@@ -115,7 +115,7 @@
           [704, 165, 1206, 235, 'Loại hóa đơn: Công ty / Cá nhân', '', 'r'],
           [704, 255, 1206, 435, 'Họ tên, địa chỉ bắt buộc', '', 'r'],
           [704, 445, 1206, 630, 'Hộ chiếu, mã định danh: không bắt buộc', 'dash', 'r']]),
-        pc('13-thong-tin-hoa-don-email.jpg', W, H, 'Phần dưới popup (đã che email).', [
+        pc('13-thong-tin-hoa-don-email.jpg', W, H, 'Phần dưới popup.', [
           [704, 465, 1206, 550, 'Email nhận hóa đơn bắt buộc', '', 'r'],
           [966, 733, 1216, 781, 'Xác nhận', '', 't']]),
         pc('14-xuat-hoa-don-that-bai.jpg', W, H, 'Kết quả sau khi bấm Xác nhận lúc 15:37 (2 phút sau thanh toán).', [
@@ -139,7 +139,7 @@
             [1446, 178, 1553, 207, 'Không có phiếu thi công', 'dash', 'b']])],
           qc: ['Trạng thái <b>Đã thanh toán</b>; ORDERTYPE <b>Bán thêm</b> vì tài khoản đã có hợp đồng; CREATEBY <b>HCM.fplsystem</b>; TOTALVAT 130.000.', 'Dịch vụ: FPTPlaySA, gói V.VIP 1, 1 tháng, PromotionName 1 tháng 130.000 theo chính sách.'] },
         { tab: 'Hợp đồng', hit: ['contract'], screen: [{ n: 'Inside › Quản lý hợp đồng › Chi tiết tình trạng hợp đồng', url: '' }],
-          shots: [pc('16-hop-dong.jpg', W, H, 'Inside › Chi tiết tình trạng hợp đồng LITEA010 (đã che tài khoản).', [
+          shots: [pc('16-hop-dong.jpg', W, H, 'Inside › Chi tiết tình trạng hợp đồng LITEA010.', [
             [409, 269, 585, 297, 'Số HĐ LITEA010', '', 'r'],
             [750, 269, 995, 297, 'Ngày HĐ 17/04/2025: HĐ có sẵn', 'dash', 'b'],
             [750, 237, 995, 265, 'Loại thuê bao Offnet', '', 't']])],
