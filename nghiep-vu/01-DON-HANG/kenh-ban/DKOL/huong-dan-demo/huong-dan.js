@@ -1,139 +1,230 @@
 /* Hướng dẫn demo lên đơn · kênh DKOL (web FPT.vn)
-   Được mindmap-don-hang-lite.html nạp bằng <script src>. Cách làm cho kênh khác: xem CLAUDE.md mục "Hướng dẫn demo lên đơn".
+   Được mindmap-don-hang-lite.html và mindmap-don-hang-v2.html nạp bằng <script src>. Cách làm cho kênh khác: xem CLAUDE.md mục "Hướng dẫn demo lên đơn".
    Cấu trúc 1 bước: phase · t · src (real | doc | guess) · hit / rel (mã ô trên sơ đồ) · badge { mã ô: [chữ, 'guess' | 'temp'?] }
-     screen [{ n, url, link }] · shots [{ img, w, h, cap, marks: [[x1, y1, x2, y2, chữ, 'dash'?]] }] (toạ độ theo pixel ảnh gốc)
-     act · out · data [[trường, giá trị]] · warn · guess · note (khung nổi bật trên ảnh)
+     screen [{ n, url, link }] · shots [{ img, w, h, cap, marks: [[x1, y1, x2, y2, chữ, lớp?, vị trí chữ?]] }] (toạ độ theo pixel ảnh gốc)
+     act · out · data [[trường, giá trị]] · warn · guess · note · goal · who · qc
      Phương án: modes (đầu tiên = mặc định) · only · by { phương án: ghi đè } · pick (bước có nút chọn)
+     tabs: [{ tab, ...ghi đè }] = chia 1 bước thành nhiều tab (bước Hậu kỳ)
    Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · DKOL.md · 00-CHUNG.md · QC xác nhận 02/12/2026
-   PTTT demo mặc định: Thẻ tín dụng (VISA test, 00-CHUNG.md §4.5) — QC yêu cầu 08/12/2026. Màn Thanh toán chụp lại 08/12/2026. */
+   Phương án online: ZaloPay (QR), QC chọn 09/12/2026 vì cổng thẻ Foxpay staging trả 503 (đơn 0000OY60POV4 trả ZaloPay thành công).
+   Bộ ảnh chụp lại 09/12/2026 theo đơn COD thật 0000OY48NSTC (chính sách INT.26120059, Gói Giga trả trước 3 tháng); QC mô tả cách đối chiếu chính sách ↔ màn hình. */
 (function () {
   const STG = 'https://staging.fpt.vn';
   const SPF = 'http://saleplatform-stag.fpt.net/web-admin/Account/Login';
   const DIR = 'nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/';   // đường dẫn ảnh tính từ file mindmap
-  // Phần dùng chung giữa 2 phương án Online / COD
-  const PAY_PICK = '<b>Thông tin sản phẩm</b>: chọn Thanh toán trả sau "Gói Giga - 1 tháng" (kèm 1 khuyến mãi camera) hoặc trả trước 3 / 6 / 13 tháng.';
+  const CAP = 'Ảnh chụp trên staging ngày 09/12/2026, đơn COD 0000OY48NSTC (SĐT đã che).';
+  const CS = 'chính sách INT.26120059';
+  // Màn Thanh toán: phần dùng chung giữa 2 phương án Online / COD
+  const PAY_PICK = '<b>Thông tin sản phẩm</b>: chọn Thanh toán trả sau "Gói Giga - 1 tháng" hoặc trả trước 3 / 6 / 13 tháng (ảnh: trả trước 3 tháng).';
   const PAY_ADD = '<b>Dịch vụ, thiết bị bổ sung</b> (không bắt buộc): Gói Ultra Fast SA, Smart TV…';
   const PAY_CODE = '<b>Mã ưu đãi</b>: hệ thống tự áp; có mã thì nhập rồi bấm Áp dụng.';
   const PAY_GO = 'Kiểm tra khung Thông tin lắp đặt và Thông tin đơn hàng bên phải, bấm <b>Thanh toán</b>.';
   const PAY_RECALC = 'Mỗi lần đổi lựa chọn, giá và danh sách PTTT được tính lại theo chính sách.';
-  const PAY_PREPAID = 'Staging (16/10/2026): Gói Giga <b>trả trước</b> từng lỗi "ServiceCode not found" ở mọi PTTT, demo nên chọn trả sau.';
-  const VISA = [['Số thẻ', '4000 0000 0000 1091 (VISA test)'], ['Tên chủ thẻ', 'NGUYEN VAN A'], ['Hiệu lực', '12/26'], ['CVV', '111'], ['Mật khẩu 3DS', '1234']];
-  const payShot = pttt => ({ img: DIR + '03-thanh-toan.jpg', w: 1585, h: 1880, cap: 'Ảnh chụp trên staging ngày 08/12/2026 (Gói Giga, HCM, đã chọn Thẻ tín dụng).', marks: [
-    [120, 228, 870, 548, '① TRẢ SAU: chọn "Gói Giga - 1 tháng" + 1 khuyến mãi camera', 'green', 'in'],
-    [120, 565, 870, 882, '② TRẢ TRƯỚC 3 / 6 / 13 tháng (không dùng khi demo)', 'blue dash', 'in'],
-    [974, 815, 1480, 880, 'Trả ngay 299.000đ = phí lắp đặt (cước tháng thu sau)', '', 't'],
+  const PAY_QC = [
+    'Thông tin sản phẩm load <b>đủ các dòng dịch vụ</b> trong chính sách: trả sau Giga 1 tháng 235.000đ; trả trước 3 tháng 675.000đ, 6 tháng 1.350.000đ, 13 tháng 2.700.000đ.',
+    'Phí lắp đặt 299.000đ = cột <b>Phí hòa mạng</b> của chính sách; 2 dòng "Thiết bị đi kèm Net" 0đ = bảng <b>Thiết bị</b> (loại Trang bị) của chính sách.',
+    'PTTT hiện theo ô <b>PT Thanh toán</b> của chính sách: "Thanh toán tại nhà" trên web ứng với "Thanh toán khi triển khai" trong chính sách.',
+    'Khung <b>Thông tin lắp đặt</b> bên phải là họ tên, SĐT, địa chỉ vừa nhập ở màn Thông tin đăng ký.'];
+  const payShot = pttt => ({ img: DIR + '04-thanh-toan.jpg', w: 1920, h: 1796, cap: CAP + ' Màn hình đang chọn Gói Giga trả trước 3 tháng, Thanh toán tại nhà.', marks: [
+    [281, 298, 1030, 463, '① Trả sau: Giga 1 tháng 235.000đ', 'blue dash', 'in'],
+    [281, 480, 1030, 797, '② Trả trước 3 / 6 / 13 tháng: đủ các dòng dịch vụ của chính sách', 'green', 'in'],
+    [281, 898, 1030, 1076, 'Bổ sung: không bắt buộc', 'gray dash', 'in'],
     ...pttt,
-    [974, 895, 1480, 943, 'Bấm Thanh toán', '', 'b']] });
-  const doneShot = (cap, status) => ({ img: DIR + '04-hoan-tat-cod.jpg', w: 1600, h: 976, cap, marks: [
-    [975, 230, 1480, 283, 'Mã đơn: copy để tìm đơn trên SPF Web admin', '', 'b'],
-    [424, 373, 566, 414, status, '', 'r'],
-    [975, 795, 1480, 852, 'Tổng tiền = số tiền khoản thu', '', 't'],
-    [120, 783, 870, 833, 'Xác nhận hợp đồng: ký online (không bắt buộc)', 'dash', 't'],
-    [120, 847, 870, 897, 'Đóng', '', 'r']] });
-  const DONE_GEN = 'Đơn được tạo, đồng thời hệ thống sinh <b>Hợp đồng</b>, <b>Khoản thu</b>, <b>Phiếu thi công</b> và <b>Biên bản điện tử</b>.';
-  const DONE_SEE = 'Xem tất cả trên SPF Web admin › chi tiết đơn (Receipt, PTC, Thông tin khác › Ký BBĐT); hợp đồng xem thêm ở Inside › Tool Tình trạng.';
+    [1134, 298, 1640, 445, 'Lấy từ màn Thông tin đăng ký', '', 'r'],
+    [1134, 540, 1640, 735, 'Gói + thiết bị đi kèm 0đ + phí lắp đặt 299.000đ theo chính sách', '', 'r'],
+    [1134, 840, 1640, 900, '675.000 + 299.000 = 974.000đ', '', 'r'],
+    [1134, 918, 1640, 966, 'Bấm Thanh toán', '', 'b']] });
+  const doneShot = (img, cap, status, sx) => ({ img: DIR + img, w: 1920, h: 993, cap, marks: [
+    [1134, 230, 1640, 282, 'Mã đơn: copy để tìm đơn trên SPF Web admin', '', 'b'],
+    sx.concat([status, '', 'r']),
+    [1134, 365, 1640, 515, 'Thông tin nhập ở màn đăng ký', '', 'l'],
+    [1134, 840, 1640, 895, 'Tổng tiền = số tiền khoản thu', '', 't'],
+    [280, 784, 1030, 832, 'Xác nhận hợp đồng: mở BBĐT để ký online', 'dash', 't'],
+    [280, 848, 1030, 896, 'Đóng', '', 'r']] });
+  const DONE_GEN = 'Đơn được tạo, đồng thời hệ thống sinh <b>Hợp đồng</b>, <b>Khoản thu</b>, <b>Phiếu thi công</b> và <b>Biên bản điện tử</b>: xem từng thứ ở bước Hậu kỳ.';
   const DONE_TOOL = 'Kiểm tra lại đơn bằng tool Tao_DH: tab <b>Xem đơn hàng</b> tra theo mã đơn (chỉ xem được đơn do tool tạo).';
-  const DO_PTC = 'Hoàn tất phiếu: SPF › chi tiết đơn › PTC › <b>Hoàn tất PTC</b> (hoặc Inside + partner portal bypass).';
-  const DO_SIGN = 'Ký BBĐT: <b>Xác nhận hợp đồng</b> ở màn Hoàn tất, SPF › Thông tin khác › <b>Ký BBĐT</b>, hoặc App HiFPT › Tài khoản › Hợp đồng/Phụ lục.';
-  const AFTER_INV = 'Có cọc → gạch nợ; dịch vụ trả trước → add tiền trả trước; phát hành xong → phân bổ doanh thu.';
   (window.GD_GUIDES = window.GD_GUIDES || {})['dkol-fptvn'] = Object.assign({ node: 'ch-dkol' }, {
     title: 'Lên đơn DKOL trên FPT.vn',
     modes: [
-      { id: 'online', t: 'Thẻ tín dụng (VISA)', desc: 'Khách trả tiền ngay khi lên đơn bằng thẻ VISA trên cổng Foxpay (PTTT online khác: ATM, VietQR, ví… đi tương tự).' },
-      { id: 'cod', t: 'COD (Thanh toán tại nhà)', desc: 'Chưa thu tiền khi lên đơn, bỏ qua bước cổng thanh toán.' }
+      { id: 'online', t: 'ZaloPay (QR)', desc: 'Khách quét mã QR ZaloPay để trả tiền ngay khi lên đơn (PTTT online khác: thẻ tín dụng, ATM qua cổng Foxpay; VietQR, ví… đi tương tự).' },
+      { id: 'cod', t: 'COD (Thanh toán tại nhà)', desc: 'Chưa thu tiền khi lên đơn, bỏ qua bước thanh toán online. Ảnh hậu kỳ chụp theo đơn COD.' }
     ],
     steps: [
+      { phase: 'Chuẩn bị', t: 'Kiểm tra chính sách trên BP', src: 'real', who: 'qc',
+        hit: ['policy'], rel: ['ch-dkol'],
+        goal: 'Web chỉ bán được gói khi có chính sách thỏa khách hàng, kênh và địa chỉ; giá, dịch vụ, thiết bị, PTTT trên web đều load từ chính sách này.',
+        screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
+        shots: [{ img: DIR + '01a-chinh-sach-thong-tin-chung.jpg', w: 1920, h: 1240, cap: 'Ảnh chụp trên BP staging ngày 09/12/2026, chính sách INT.26120059 "Only-test FCP - 03/12", phần Thông tin chung (đã mở hết các danh sách; tên tài khoản đã che).', marks: [
+          [395, 214, 702, 242, '① Mã CS', '', 't'],
+          [727, 244, 925, 388, '② Cá nhân', '', 't'],
+          [946, 244, 1146, 640, '③ Có Đối tượng khác', '', 't'],
+          [1166, 244, 1366, 456, '④ Kênh bán hàng có DKOL', '', 'r'],
+          [727, 688, 1146, 1202, '⑤ Đơn vị bán hàng có ĐKOL (ĐKOL)', '', 'l'],
+          [1166, 688, 1366, 1221, '⑥ PT Thanh toán có Thanh toán khi triển khai', '', 'r']] },
+          { img: DIR + '01b-chinh-sach-khu-vuc-dich-vu.jpg', w: 1920, h: 1410, cap: 'Cùng chính sách, phần Phạm vi áp dụng (Khu vực), Dịch vụ, Thiết bị.', marks: [
+          [244, 566, 1888, 592, '⑦ Khu vực: Hồ Chí Minh · HCM_16 · Phường Phú Thuận', '', 'in'],
+          [244, 970, 1888, 995, '⑧ Dịch vụ: Giga 1 tháng, Tiền dịch vụ 235.000, Phí hòa mạng 299.000', 'green', 'in'],
+          [244, 1120, 1888, 1385, '⑨ Thiết bị đi kèm (Trang bị 0đ)', 'dash', 'in']] }],
+        act: ['Mở BP › CS giá, tìm mã chính sách (hoặc tra theo dịch vụ, kênh).', 'Đối chiếu từng điều kiện với khách hàng và địa chỉ sẽ nhập trên web.'],
+        qc: ['Chính sách <b>thỏa</b> khi: Loại khách hàng Cá nhân (Gia đình) · Đối tượng KH có <b>Đối tượng khác</b> · Kênh bán hàng có <b>DKOL</b> · Đơn vị bán hàng có <b>ĐKOL</b> · Khu vực có <b>Hồ Chí Minh, Phường Phú Thuận</b>.',
+          'Bảng Dịch vụ: dòng Giga 1 tháng có Tiền dịch vụ <b>235.000</b>, khớp giá cước ở màn Chi tiết gói và Thông tin đăng ký.',
+          'Các dòng còn lại (3 / 6 / 13 tháng), phí hòa mạng, thiết bị và PT Thanh toán sẽ hiện ở màn Thanh toán.'],
+        data: [['Mã chính sách', 'INT.26120059'], ['Loại', 'Chính sách giá nền - dịch vụ · Only · Internet'], ['Hiệu lực', '03/12/2026 → 01/01/2027'], ['Giá Giga', '1T 235.000 · 3T 675.000 · 6T 1.350.000 · 13T 2.700.000'], ['Phí hòa mạng', '299.000']] },
       { phase: 'Lên đơn trên web FPT.vn', t: 'Mở trang chi tiết gói', src: 'real',
         hit: ['ch-dkol'], rel: ['policy'],
         screen: [{ n: 'Chi tiết gói (Gói Giga)', url: STG + '/internet/goi-giga', link: 1 }],
-        note: 'Cũng có thể bấm nút <strong>Đăng ký ngay</strong> ở trang chủ / đầu trang gói.',
-        shots: [{ img: DIR + '01b-nut-dang-ky.jpg', w: 1568, h: 758, cap: 'Ảnh chụp trên staging ngày 02/12/2026, trang gói Giga.', marks: [
-          [1144, 704, 1239, 738, 'Click "Đăng ký ngay" → chuyển sang màn Thông tin đăng ký', '', 'tr']] }],
-        act: ['Mở link trang gói trên staging. Không cần đăng nhập.', 'Xem tên gói, giá, rồi bấm <b>Đăng ký ngay</b>.'],
+        shots: [{ img: DIR + '02-chi-tiet-goi.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, trang Gói Giga ecp.', marks: [
+          [233, 477, 941, 621, 'Giá cước 235.000đ = Tiền dịch vụ Giga 1 tháng trong chính sách', 'green', 'r'],
+          [1515, 913, 1657, 960, 'Đăng ký ngay → màn Thông tin đăng ký', '', 't']] }],
+        act: ['Mở link trang gói trên staging. Không cần đăng nhập.', 'Xem khối giá cước của gói, rồi bấm <b>Đăng ký ngay</b>.'],
+        qc: ['Giá cước "Chỉ từ 235.000đ/tháng" load theo chính sách: khớp Tiền dịch vụ dòng Giga 1 tháng.'],
         out: ['Web chuyển sang <code>/checkout/register/goi-giga?salechannelcode=fptvn…</code>, tạo phiên checkout và mở màn <b>Thông tin đăng ký</b>.', 'Đơn lên từ FPT.vn thuộc kênh <b>DKOL</b> (SaleChannelID 4), nguồn web <code>fptvn</code>.'],
-        data: [['Link gói', 'goi-giga'], ['Mã kênh trên link', 'salechannelcode=fptvn'], ['Phiên checkout', 'hết hạn sau 20 phút']],
-        warn: ['Gói catalog mới (nhãn FCP, vd <code>/internet/PRD_NET_003</code>) đi cùng các màn hình này.'] },
+        data: [['Link gói', 'goi-giga'], ['Mã kênh trên link', 'salechannelcode=fptvn'], ['Phiên checkout', 'hết hạn sau 20 phút']] },
       { phase: 'Lên đơn trên web FPT.vn', t: 'Thông tin đăng ký', src: 'real',
         hit: ['ch-dkol'], rel: ['policy'],
         screen: [{ n: 'Bước 1/3 · Thông tin đăng ký', url: STG + '/checkout/<checkout_id>/register' }],
-        shots: [{ img: DIR + '02-thong-tin-dang-ky.jpg', w: 1568, h: 758, cap: 'Ảnh chụp trên staging ngày 02/12/2026 (checkout 0000OPXT8800, chưa điền form).', marks: [
-          [340, 197, 830, 253, 'Họ tên, SĐT', '', 'l'],
-          [340, 344, 830, 401, 'Tỉnh, Phường/Xã', '', 'l'],
-          [340, 412, 582, 467, 'Tên đường', '', 'l'],
-          [340, 478, 830, 500, '', '', 'l'],
-          [340, 510, 830, 566, 'Số nhà', '', 'l'],
-          [340, 577, 830, 683, 'Ghi chú (tuỳ chọn)', 'dash', 'l'],
-          [896, 421, 1230, 456, 'Bấm Tiếp tục → màn Thanh toán', '', 'r']] }],
+        shots: [{ img: DIR + '03-thong-tin-dang-ky.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, form đã điền (SĐT đã che).', marks: [
+          [289, 338, 1007, 384, '① Họ tên, SĐT', '', 't'],
+          [289, 564, 1007, 610, '② Tỉnh, Phường/Xã: phải thuộc Khu vực của chính sách', '', 't'],
+          [289, 666, 640, 712, '③ Tên đường', '', 'r'],
+          [289, 816, 1007, 862, '④ Số nhà', '', 't'],
+          [1127, 230, 1633, 450, 'Thông tin vừa nhập', '', 'in'],
+          [1127, 476, 1633, 660, 'Gói Giga - 1 tháng 235.000đ theo chính sách', 'green', 'in'],
+          [1127, 737, 1633, 785, 'Bấm Tiếp tục → màn Thanh toán', '', 'b']] }],
         act: ['Nhập <b>Họ tên</b>, <b>Số điện thoại</b>.', 'Chọn <b>Tỉnh/Thành → Phường/Xã → Tên đường</b>.', 'Chọn <b>Nhà riêng</b> (nhập Số nhà) hoặc <b>Chung cư</b> (Tên chung cư, Tòa nhà, Tầng, Phòng).', 'Ghi chú (không bắt buộc), rồi bấm <b>Tiếp tục</b>.'],
+        qc: ['Thông tin đơn hàng bên phải: "Gói Giga - 1 tháng 235.000đ" load theo chính sách.',
+          'Họ tên, SĐT, địa chỉ nhập ở đây là nguồn của <b>Bên sử dụng dịch vụ</b> trong BBĐT và <b>Thông tin khách hàng</b> trên đơn (SPF).'],
         out: ['Hệ thống lưu địa chỉ, khách hàng và <b>kiểm tra chính sách bán gói tại địa chỉ</b>.', 'Có chính sách: sang màn Thanh toán, giá và PTTT theo địa chỉ vừa chọn.'],
-        data: [['Họ tên', 'AUTO-QC Test'], ['Số điện thoại', '0964633310'], ['Địa chỉ', '123, Trương Định, Phường Bến Thành, Hồ Chí Minh'], ['Loại nhà', 'Nhà riêng']],
-        warn: ['Địa chỉ không có chính sách: web vẫn báo "Đăng ký thành công" (<code>/checkout/&lt;id&gt;/finish</code>) nhưng <b>không có đơn</b>, chỉ ghi nhận khách tiềm năng.', 'Gói Combo có FPT Play: SĐT đã có tài khoản FPT Play bị chặn, đổi SĐT khác.'],
- },
+        data: [['Họ tên', 'QC TEST'], ['Số điện thoại', 'SĐT nhận SMS của QC'], ['Địa chỉ', '22 Huỳnh Tấn Phát, Phường Phú Thuận, Hồ Chí Minh'], ['Loại nhà', 'Nhà riêng']],
+        warn: ['Địa chỉ không có chính sách: web vẫn báo "Đăng ký thành công" (<code>/checkout/&lt;id&gt;/finish</code>) nhưng <b>không có đơn</b>, chỉ ghi nhận khách tiềm năng.', 'Gói Combo có FPT Play: SĐT đã có tài khoản FPT Play bị chặn, đổi SĐT khác.'] },
       { phase: 'Lên đơn trên web FPT.vn', t: 'Thanh toán: chọn gói, bổ sung, PTTT', src: 'real', pick: true,
         hit: ['policy'], rel: ['ch-dkol'],
         screen: [{ n: 'Bước 2/3 · Thanh toán', url: STG + '/checkout/<checkout_id>/payment' }],
+        qc: PAY_QC,
         by: {
           online: {
-            shots: [payShot([[120, 983, 870, 1160, 'Bổ sung: không bắt buộc', 'gray dash', 'in'],
-              [137, 1350, 853, 1406, 'Chọn Thẻ tín dụng (VISA)', 'green', 'in'],
-              [137, 1690, 853, 1736, 'PTTT khác: Thẻ ATM, Chuyển khoản, Xem thêm (ZaloPay, MoMo, VietQR…)', 'dash', 'b']])],
-            act: [PAY_PICK, PAY_ADD, PAY_CODE, '<b>Phương thức thanh toán</b>: chọn <b>Thẻ tín dụng</b> (VISA).', PAY_GO],
-            out: [PAY_RECALC, 'Bấm Thanh toán: hệ thống chốt đơn, trả về <b>mã đơn hàng</b> và chuyển sang cổng thẻ Foxpay.'],
-            data: [['Gói', 'Gói Giga - 1 tháng · 235.000đ/tháng'], ['Khuyến mãi', 'Tặng Camera FPT Play 4 - Cloud IQ3s - 1 tháng'], ['Cần thanh toán', '299.000đ (phí lắp đặt)'], ['PTTT', 'Thẻ tín dụng · mã INTERNATIONAL']],
-            warn: [PAY_PREPAID, 'Staging 08/12/2026: bấm Thanh toán đôi khi báo "Đã có lỗi trong quá trình xử lý", bấm Đồng ý rồi bấm Thanh toán lại.'] },
+            shots: [payShot([[297, 1605, 1013, 1653, 'Xem thêm → chọn ZaloPay', 'green', 'r'],
+              [297, 1443, 1013, 1500, 'Thanh toán tại nhà (ảnh đang chọn, dùng cho COD)', 'dash', 'r']])],
+            act: [PAY_PICK, PAY_ADD, PAY_CODE, '<b>Phương thức thanh toán</b>: bấm <b>Xem thêm</b> rồi chọn <b>ZaloPay</b>.', PAY_GO],
+            out: [PAY_RECALC, 'Bấm Thanh toán: hệ thống chốt đơn, trả về <b>mã đơn hàng</b> và mở màn <b>Quét mã QR để thanh toán</b>.'],
+            data: [['Gói', 'Gói Giga - 3 tháng · 675.000đ'], ['Phí lắp đặt', '299.000đ'], ['Cần thanh toán', '974.000đ'], ['PTTT', 'ZaloPay (QR)']],
+            warn: ['Staging 09/12/2026: chọn Thẻ tín dụng thì cổng Foxpay trả "503 Service Unavailable", nên demo dùng ZaloPay.'] },
           cod: {
-            shots: [payShot([[120, 983, 870, 1160, 'Bổ sung: KHÔNG tick (tick là mất COD)', 'gray dash', 'in'],
-              [137, 1528, 853, 1584, 'Chọn Thanh toán tại nhà (COD)', 'green', 'in']])],
+            shots: [payShot([[297, 1443, 1013, 1500, 'Chọn Thanh toán tại nhà (COD)', 'green', 'r'],
+              [297, 1265, 1013, 1322, 'PTTT online: Thẻ tín dụng, ATM, Chuyển khoản, Xem thêm', 'dash', 'r']])],
             act: [PAY_PICK, '<b>Dịch vụ, thiết bị bổ sung</b>: không tick, tick vào thì mất PTTT Thanh toán tại nhà.', PAY_CODE, '<b>Phương thức thanh toán</b>: chọn <b>Thanh toán tại nhà</b>.', PAY_GO],
             out: [PAY_RECALC, 'Bấm Thanh toán: hệ thống chốt đơn, trả về <b>mã đơn hàng</b> và vào thẳng màn Hoàn tất đơn hàng.'],
-            data: [['Gói', 'Gói Giga - 1 tháng · 235.000đ/tháng'], ['Khuyến mãi', 'Tặng Camera FPT Play 4 - Cloud IQ3s - 1 tháng'], ['Mã PTTT', 'COD']],
-            warn: [PAY_PREPAID, 'Tick thêm dịch vụ bổ sung thì mất PTTT "Thanh toán tại nhà".'] }
+            data: [['Gói', 'Gói Giga - 3 tháng · 675.000đ'], ['Phí lắp đặt', '299.000đ'], ['Cần thanh toán', '974.000đ'], ['Mã PTTT', 'COD']],
+            warn: ['Tick thêm dịch vụ bổ sung thì mất PTTT "Thanh toán tại nhà".'] }
         } },
-      { phase: 'Lên đơn trên web FPT.vn', t: 'Trả bằng thẻ VISA trên cổng Foxpay', src: 'doc', only: 'online',
+      { phase: 'Lên đơn trên web FPT.vn', t: 'Quét mã QR ZaloPay để thanh toán', src: 'real', only: 'online',
         hit: ['ch-dkol', 'order'],
-        badge: { order: ['Chờ TT · chỉ trả được trên FPT.vn'], receipt: ['Mới ghi DB, chưa thu nơi khác', 'temp'] },
-        note: 'Chỉ thanh toán được trên FPT.vn; lúc này mới có khoản thu, chưa có số HĐ nên kênh/tool khác chưa thấy (mã đơn chỉ để check log).',
-        screen: [{ n: 'Cổng thẻ tín dụng Foxpay', url: 'paygateway-stag.fpt.vn/gateway-web/portal-ecom/payment/international/card/…' }, { n: 'Xác thực 3DS (Cardinal)', url: 'trong khung của cổng Foxpay' }],
-        act: ['Cổng Foxpay: nhập <b>Số thẻ</b>, <b>Tên chủ thẻ</b>, <b>Hiệu lực</b>, <b>CVV</b> → bấm <b>Thanh toán</b>.', 'Màn xác thực 3DS: nhập mật khẩu <b>1234</b> → <b>SUBMIT</b>.', 'Cổng báo "Thanh toán thành công!" rồi tự quay về FPT.vn.'],
-        out: ['Trả tiền xong thì sang màn Hoàn tất đơn hàng với trạng thái Đã thanh toán.'],
-        data: VISA,
-        warn: ['Thẻ test lấy ở 00-CHUNG.md §4.5 (chỉ dùng trên staging).', 'Staging 08/12/2026: cổng Foxpay trả 503 nên chưa chụp được màn cổng thẻ / 3DS. Staging từng không cập nhật trạng thái sau khi cổng báo thành công (lỗi hệ thống).'] },
+        badge: { order: ['Mã đơn 0000OY60POV4 · chờ TT'] },
+        screen: [{ n: 'Quét mã QR để thanh toán', url: STG + '/checkout/<mã đơn>/qrpayment' }],
+        shots: [{ img: DIR + '04b-qr-zalopay.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, đơn 0000OY60POV4 (mã QR, mã giao dịch, SĐT đã che).', marks: [
+          [470, 370, 825, 725, 'Mở app ZaloPay quét mã QR (hết hạn sau 14 phút)', 'green', 'in'],
+          [471, 795, 824, 843, 'Hoặc tải mã QR về', 'dash', 'r'],
+          [471, 961, 824, 993, 'Trả xong bấm "Tôi đã hoàn tất thanh toán trên App"', '', 't'],
+          [1127, 287, 1633, 338, 'Đơn đã có mã', '', 'b'],
+          [1143, 890, 1617, 950, 'Số tiền cần trả 974.000đ', '', 't']] }],
+        act: ['Mở app ZaloPay, quét mã QR trên màn hình và xác nhận trả <b>974.000đ</b>.', 'Trả xong bấm <b>Tôi đã hoàn tất thanh toán trên App</b>.'],
+        out: ['Thanh toán thành công thì web chuyển sang màn Hoàn tất đơn hàng với nhãn <b>Thanh toán thành công</b>.'],
+        data: [['Mã đơn', '0000OY60POV4'], ['Ví', 'ZaloPay'], ['Số tiền', '974.000đ']],
+        warn: ['Mã QR có thời hạn; hết hạn thì quay lại màn Thanh toán để tạo lại.'] },
       { phase: 'Lên đơn trên web FPT.vn', t: 'Hoàn tất đơn: sinh cùng lúc hợp đồng, khoản thu, phiếu, BBĐT', src: 'real',
         hit: ['order', 'contract', 'receipt', 'deploy', 'minutes'],
-        screen: [{ n: 'Bước 3/3 · Hoàn tất đơn hàng', url: STG + '/checkout/<mã đơn>/completed' }, { n: 'SPF Web admin: tìm bằng mã đơn hoặc số hợp đồng › Receipt / PTC / Ký BBĐT', url: SPF, link: 1 }],
-        act: ['Ghi lại mã đơn, xem trạng thái và tổng tiền, bấm Đóng.'],
+        screen: [{ n: 'Bước 3/3 · Hoàn tất đơn hàng', url: STG + '/checkout/<mã đơn>/completed' }],
+        act: ['Ghi lại mã đơn, xem trạng thái và tổng tiền.', 'Bấm <b>Xác nhận hợp đồng</b> để mở BBĐT (xem tab BBĐT ở bước Hậu kỳ) hoặc bấm Đóng.'],
         by: {
           online: {
             rel: ['invoice'],
-            badge: { order: ['Mã đơn 0000N1XA9PJ4'], contract: ['Số HĐ SGH835870'], receipt: ['Đã TT'], deploy: ['PTC TIN/PNC'], minutes: ['Internet: ký tay'], invoice: ['DV: ngay / đợt 12:05, 18:05'] },
-            shots: [doneShot('Ảnh minh hoạ chụp từ đơn COD 0000N1WNE7HC (tool Tao_DH): đơn trả thẻ VISA khác ở nhãn trạng thái.', 'VISA: hiện Đã thanh toán (ảnh mẫu là đơn COD)')],
-            out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Đã thanh toán</b>, tiền nhập cọc.', 'Hóa đơn <b>dịch vụ</b>: trả tiền sau 18:00 thì xuất ngay (realtime); trước giờ chốt thì chờ worker đợt <b>12:05</b> hoặc <b>18:05</b>.', 'Hóa đơn <b>thiết bị</b>: chỉ xuất khi giao hàng hoàn tất.', DONE_SEE],
-            data: [['Mã đơn hàng', '0000N1XA9PJ4 (12 ký tự)'], ['Số hợp đồng', 'SGH835870, SGD663379'], ['Phiếu', 'Internet: phiếu thi công TIN/PNC'], ['BBĐT', 'Internet: ký tay']],
+            badge: { order: ['Mã đơn 0000OY60POV4'], receipt: ['974.000đ · Đã TT'], deploy: ['PTC Triển khai mới'], minutes: ['BBĐT cần ký'], invoice: ['DV: ngay / đợt 12:05, 18:05'] },
+            shots: [doneShot('05b-hoan-tat-zalopay.jpg', 'Ảnh chụp trên staging ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 (SĐT đã che).', 'ZaloPay: Thanh toán thành công', [562, 374, 748, 413])],
+            out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Đã thanh toán</b>, tiền nhập cọc.', 'Hóa đơn <b>dịch vụ</b>: trả tiền sau 18:00 thì xuất ngay (realtime); trước giờ chốt thì chờ worker đợt <b>12:05</b> hoặc <b>18:05</b>.', 'Hóa đơn <b>thiết bị</b>: chỉ xuất khi giao hàng hoàn tất.'],
+            data: [['Mã đơn hàng', '0000OY60POV4 (12 ký tự)'], ['Trạng thái', 'Thanh toán thành công'], ['Tổng thanh toán', '974.000đ']],
             warn: [DONE_TOOL, 'Đơn phải hợp lệ (đơn, hợp đồng, đủ thông tin) mới xuất hóa đơn.'] },
           cod: {
-            badge: { order: ['Mã đơn 0000N1WNE7HC'], contract: ['Số HĐ SGH835870'], receipt: ['208.000đ · Chưa TT'], deploy: ['PTC TIN/PNC'], minutes: ['Internet: ký tay'] },
-            shots: [doneShot('Ảnh thật do tool Tao_DH chụp, đơn Thanh toán tại nhà 0000N1WNE7HC.', 'COD: Chưa thanh toán')],
-            out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Chưa thanh toán</b> nên chưa xuất hóa đơn dịch vụ.', DONE_SEE],
-            data: [['Mã đơn hàng', '0000N1WNE7HC (12 ký tự)'], ['Số hợp đồng', 'SGH835870, SGD663379'], ['Khoản thu', '208.000đ'], ['Phiếu', 'Internet: phiếu thi công TIN/PNC'], ['BBĐT', 'Internet: ký tay']],
+            badge: { order: ['Mã đơn 0000OY48NSTC'], contract: ['Số HĐ SGABP6786'], receipt: ['974.000đ · Chưa TT'], deploy: ['PTC Chưa phân công'], minutes: ['BBĐT cần ký'] },
+            shots: [doneShot('05-hoan-tat.jpg', CAP, 'COD: Chưa thanh toán', [585, 374, 725, 413])],
+            out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Chưa thanh toán</b> nên chưa xuất hóa đơn dịch vụ.'],
+            data: [['Mã đơn hàng', '0000OY48NSTC (12 ký tự)'], ['Số hợp đồng', 'SGABP6786'], ['Khoản thu', '974.000đ'], ['Phiếu', 'TK.SGABP6786.2612090941 · Triển khai mới']],
             warn: [DONE_TOOL] }
         } },
-      { phase: 'Sau khi có đơn', src: 'doc',
-        screen: [{ n: 'SPF Web admin › chi tiết đơn', url: SPF, link: 1 }],
-        by: {
-          online: {
-            t: 'Triển khai, ký BBĐT, hóa đơn thiết bị, gạch nợ',
-            hit: ['deploy', 'minutes', 'invoice', 'postproc', 'revenue'], rel: ['receipt'],
-            badge: { invoice: ['TB: sau khi giao hàng xong'] },
-            act: [DO_PTC, DO_SIGN],
-            out: ['Phiếu hoàn tất → xuất hóa đơn <b>thiết bị</b> (hóa đơn dịch vụ đã đi theo thanh toán ở bước trước).', AFTER_INV] },
-          cod: {
-            t: 'Triển khai, ký BBĐT, thu tiền → hóa đơn, gạch nợ',
-            hit: ['deploy', 'minutes', 'receipt', 'invoice', 'postproc', 'revenue'],
-            badge: { receipt: ['208.000đ · Đã TT'], invoice: ['DV: sau thu tiền · TB: sau giao'] },
-            screen: [{ n: 'SPF Web admin › chi tiết đơn', url: SPF, link: 1 }, { n: 'Thanh toán khoản thu', url: STG + '/pay', link: 1 }],
-            act: [DO_PTC, DO_SIGN, 'Thanh toán khoản thu ở staging.fpt.vn/pay, App HiFPT › Thanh toán › Trả hộ ngay, hoặc SPF › Receipt › Thanh toán online.'],
-            out: ['Khoản thu Đã thanh toán → nhập cọc → xuất hóa đơn <b>dịch vụ</b> (sau 18:00 xuất ngay, trước giờ chốt chờ đợt 12:05 / 18:05).', 'Phiếu hoàn tất → xuất hóa đơn <b>thiết bị</b>.', AFTER_INV] }
-        } }
+      { phase: 'Hậu kỳ', t: 'Hậu kỳ: kiểm tra đơn hàng, hợp đồng, khoản thu, phiếu thi công, BBĐT', src: 'real', who: 'qc',
+        goal: 'Sau khi có đơn, QC mở từng nơi để kiểm tra dữ liệu sinh ra đúng chính sách và đúng thông tin đã nhập, rồi làm tiếp các việc hậu kỳ (hoàn tất phiếu, ký BBĐT, thu tiền).',
+        tabs: [
+          { tab: 'Đơn hàng', hit: ['order'], rel: ['policy'],
+            screen: [{ n: 'SPF Web admin › Order › tìm mã đơn › Chi tiết đơn hàng', url: SPF, link: 1 }],
+            shots: [
+              { img: DIR + '07-don-hang-thong-tin-chung.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên SPF Web admin staging ngày 09/12/2026, tab Thông tin chung (SĐT đã che).', marks: [
+                [546, 74, 1114, 104, 'HiFPT đã xác nhận · Chưa thanh toán · Chưa ký', '', 'r'],
+                [293, 236, 520, 278, 'Mã đơn · Số HĐ · Tổng 974.000', '', 't'],
+                [293, 508, 520, 550, '', '', 'r'],
+                [293, 563, 520, 605, '', '', 'r'],
+                [564, 278, 1205, 652, 'Thông tin KH = nhập ở màn Thông tin đăng ký', 'green', 'in'],
+                [1220, 350, 1862, 375, 'Thanh toán khi triển khai = COD', '', 't'],
+                [1220, 418, 1862, 445, 'Chưa thanh toán', '', 'b'],
+                [564, 692, 1205, 792, 'Cá nhân · Gia đình · Đối tượng khác: khớp chính sách', '', 'r'],
+                [564, 798, 1205, 826, 'SaleChannel DKOL', '', 'r']] },
+              { img: DIR + '08-don-hang-thong-tin-dich-vu.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên SPF Web admin staging ngày 09/12/2026, tab Thông tin dịch vụ.', marks: [
+                [564, 312, 1862, 382, 'Dịch vụ: Giga trả trước 3 tháng + PLĐ Net; PromotionName = CL giá của chính sách', 'green', 'b'],
+                [564, 503, 1862, 573, 'Sản phẩm: 2 thiết bị đi kèm theo chính sách', '', 'b']] }],
+            act: ['Đăng nhập SPF Web admin, tìm đơn theo mã đơn hoặc số hợp đồng, mở <b>Chi tiết đơn hàng</b>.', 'Xem tab <b>Thông tin chung</b> rồi tab <b>Thông tin dịch vụ</b>.'],
+            qc: ['Thông tin khách hàng (FullName, PhoneSMS, FullAddressMain) là thông tin nhập ở màn Thông tin đăng ký.',
+              'CusType Cá nhân, CusTypeL2 Gia đình, ObjectType Đối tượng khác, SaleChannel DKOL: khớp điều kiện của chính sách.',
+              'PaymentType "Thanh toán khi triển khai" (đơn COD), StatusOrder Chưa thanh toán.',
+              'Thông tin dịch vụ: Giga Prepaid 3, PromotionName "Tra truoc 3T 675k/3T, 299k PHM" theo CL giá; 2 thiết bị Internet Hub AX1800C, Access Point AC1200T.'],
+            data: [['Mã đơn', '0000OY48NSTC'], ['Loại đơn', 'Bán mới'], ['Tạo bởi', 'HCM.ECOM.fptvn'], ['Loại kí biên bản', 'Các dịch vụ billing cần ký BBĐT']] },
+          { tab: 'Hợp đồng', hit: ['contract'],
+            screen: [{ n: 'Inside › Quản lý Hợp đồng › Tình trạng (tra số HĐ)', url: 'http://inside.fpt.net/default.asp' }],
+            shots: [{ img: DIR + '11-hop-dong.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên Inside ngày 09/12/2026, hợp đồng SGABP6786 (SĐT hệ thống tự che).', marks: [
+              [409, 150, 585, 178, 'Số HĐ SGABP6786', '', 'r'],
+              [409, 282, 720, 310, 'Tình trạng Bình thường', '', 'r'],
+              [409, 378, 995, 406, 'Gói tính cước Giga', '', 'b'],
+              [414, 902, 1015, 930, 'Khuyến mãi = CL giá trả trước 3 tháng của chính sách', 'green', 't'],
+              [1270, 581, 1856, 609, 'Địa chỉ lắp đặt = màn đăng ký', '', 'b']] }],
+            act: ['Mở Inside › Quản lý Hợp đồng › <b>Tình trạng</b>, nhập số hợp đồng.'],
+            qc: ['Số HĐ trùng số HĐ trên đơn; tình trạng Bình thường; gói tính cước Giga.', 'Khuyến mãi "Tra truoc 3T 675k/3T, 299k PHM" ngày tạo đơn; địa chỉ lắp đặt đúng địa chỉ nhập trên web.'],
+            data: [['Số HĐ', 'SGABP6786'], ['Tên truy nhập', 'Sgfdl-260508-6786'], ['Khách hàng của', 'HCM_16']] },
+          { tab: 'Khoản thu', hit: ['receipt'], rel: ['invoice', 'postproc'],
+            screen: [{ n: 'Inside › Foxpay › Thanh toán online › Đối soát khoản thu online', url: 'http://inside.fpt.net/default.asp' }, { n: 'Thanh toán khoản thu (COD)', url: STG + '/pay', link: 1 }],
+            shots: [{ img: DIR + '09-khoan-thu.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên Inside ngày 09/12/2026, báo cáo đối soát khoản thu online.', marks: [
+              [901, 342, 1201, 376, 'Tìm theo Số hợp đồng', '', 'r'],
+              [154, 537, 1918, 566, 'Khoản thu: 885.454 + VAT 88.546 = 974.000', 'green', 'b'],
+              [1553, 537, 1692, 566, 'COD: Chưa thanh toán', '', 't']] }],
+            act: ['Mở báo cáo đối soát khoản thu online, chọn ngày phát hành, tìm theo <b>Số hợp đồng</b> → Xem báo cáo.', 'Đơn COD: thanh toán khoản thu ở staging.fpt.vn/pay, App HiFPT › Thanh toán › Trả hộ ngay, hoặc SPF › Receipt › Thanh toán online.'],
+            qc: ['Tổng tiền khoản thu = tổng đơn 974.000.', 'Tình trạng: COD <b>Chưa thanh toán</b> lúc vừa tạo đơn; đơn trả online (ZaloPay) là <b>Đã thanh toán</b>.'],
+            out: ['Khoản thu Đã thanh toán → nhập cọc → xuất hóa đơn <b>dịch vụ</b> (sau 18:00 xuất ngay, trước giờ chốt chờ đợt 12:05 / 18:05).', 'Có cọc → gạch nợ; dịch vụ trả trước → add tiền trả trước; phát hành xong → phân bổ doanh thu.'],
+            data: [['Số khoản thu', 'SG2608686653'], ['Người tạo', 'Sale Platform']] },
+          { tab: 'Phiếu thi công', hit: ['deploy'], rel: ['invoice'],
+            screen: [{ n: 'Partner portal › Thông tin triển khai (TKBT)', url: 'http://partner-stag.fpt.net/tkbt/' }, { n: 'SPF Web admin › Chi tiết đơn › PTC', url: SPF, link: 1 }],
+            shots: [{ img: DIR + '10-phieu-thi-cong.jpg', w: 1920, h: 2183, cap: 'Ảnh chụp trên partner portal staging ngày 09/12/2026, phiếu TK.SGABP6786.2612090941 (SĐT, tài khoản và hợp đồng trùng đã che).', marks: [
+              [13, 502, 306, 705, 'Phiếu thi công: Triển khai mới', '', 'b'],
+              [516, 453, 630, 472, 'Chưa phân công', '', 'r'],
+              [1042, 318, 1114, 334, 'BBĐT cần kí', '', 't'],
+              [347, 897, 1890, 998, 'Đơn, gói Giga 3T + PLĐ Net, kênh bán ĐKOL', '', 't'],
+              [347, 1153, 1890, 1226, 'Vật tư triển khai: Mã chính sách INT.26120059', 'green', 'b'],
+              [1262, 1607, 1903, 2050, 'Khoản thu: 675.000 + 299.000, Chưa thanh toán', '', 'l']] }],
+            act: ['Mở phiếu thi công từ SPF › chi tiết đơn › <b>PTC</b> hoặc partner portal.', 'Hoàn tất phiếu: SPF › PTC › <b>Hoàn tất PTC</b> (hoặc Inside + partner portal bypass).'],
+            qc: ['Thông tin dịch vụ: đúng mã đơn, gói Giga 3T + PLĐ Net, kênh bán ĐKOL.', 'Vật tư triển khai mang <b>mã chính sách INT.26120059</b> (đúng chính sách ở bước 1).', 'Khung Khoản thu: trả trước Internet 675.000 + phí lắp đặt 299.000, tình trạng giống khoản thu.'],
+            out: ['Phiếu hoàn tất → xuất hóa đơn <b>thiết bị</b>.'],
+            warn: ['Phiếu có thể báo cảnh báo trùng hợp đồng khi địa chỉ test đã dùng cho đơn khác.'] },
+          { tab: 'BBĐT', hit: ['minutes'],
+            screen: [{ n: 'Hi FPT › Hợp đồng/Phụ lục › Xác nhận HĐ/PLHĐ (mở từ nút Xác nhận hợp đồng)', url: 'https://staging-hi.fpt.vn/support/hop-dong-dien-tu' }],
+            shots: [
+              { img: DIR + '06-bbdt.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên Hi FPT staging ngày 09/12/2026, màn Xác nhận HĐ/PLHĐ (SĐT đã che).', marks: [
+                [953, 155, 1600, 203, 'Tab Xác nhận HĐ/PLHĐ', '', 'b'],
+                [488, 340, 898, 371, 'Số HĐ', '', 'l'],
+                [463, 515, 1502, 790, 'Bên A = thông tin nhập ở màn Thông tin đăng ký', 'green', 'r'],
+                [1169, 907, 1585, 961, 'Ký bằng Xác thực với VNeID', '', 't']] },
+              { img: DIR + '06b-bbdt-trang-1-3.jpg', w: 1040, h: 4322, cap: 'Trang 1–3 của hợp đồng (bỏ danh mục kênh truyền hình và điều khoản chung; SĐT đã che).', marks: [
+                [140, 262, 958, 488, 'Bên sử dụng dịch vụ (Bên A)', 'green', 'in'],
+                [185, 1534, 600, 1564, 'Gói Giga-3T', '', 'r'],
+                [140, 2204, 960, 2400, 'Giá dịch vụ 974.000, chi phí lắp đặt 299.000', '', 'in']] }],
+            act: ['Ở màn Hoàn tất bấm <b>Xác nhận hợp đồng</b> (hoặc SPF › Thông tin khác › Ký BBĐT, App HiFPT › Tài khoản › Hợp đồng/Phụ lục).', 'Đọc hợp đồng, bấm <b>Xác thực với VNeID</b> để ký.'],
+            qc: ['Thông tin Bên sử dụng dịch vụ (họ tên, SĐT, địa chỉ lắp đặt) là thông tin nhập ở màn Thông tin đăng ký.', 'HĐ số trùng số hợp đồng; gói Giga-3T; Tổng giá dịch vụ 974.000, chi phí lắp đặt 299.000.'],
+            data: [['HĐ số', 'SGABP6786/FTEL-DVVT'], ['Cách ký', 'Xác thực với VNeID']] }
+        ] }
     ]
   });
 })();

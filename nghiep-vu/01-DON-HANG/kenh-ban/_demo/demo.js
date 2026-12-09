@@ -44,12 +44,13 @@ document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidd
      badge: { mã ô: [chữ, 'guess' | 'temp' (chưa dùng được, viền đứt)?] } = dữ liệu mẫu hiện dưới ô trên sơ đồ (giữ lại ở các bước sau)
      Cho người mới (không bắt buộc): goal = 1 câu "bước này để làm gì" · who: tool (tool chạy hộ được) | qc (QC tự thao tác)
      qc: [điểm QC cần kiểm tra, luôn hiện] · terms: [[thuật ngữ, giải thích]]
+     tabs: [{ tab: tên tab, ...trường ghi đè (shots, act, out, data, warn, qc, hit, rel…) }] = chia 1 bước thành nhiều tab (vd Hậu kỳ: Đơn hàng / Hợp đồng / Khoản thu…)
    Guide: { node, title, tab?: tên tab khi 1 ô có nhiều hướng dẫn (vd Bán mới / Bán thêm), tool?: tên tool hiện ở nhãn who }
    Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · nghiep-vu/01-DON-HANG/kenh-ban/DKOL/DKOL.md · 00-CHUNG.md */
 /* Dữ liệu hướng dẫn nằm ở file riêng của từng kênh (nghiep-vu/.../<KÊNH>/huong-dan-demo/huong-dan.js), nạp bằng <script src> phía trên */
 const GUIDES = window.GD_GUIDES || {};
 
-const gd = { key: null, i: 0, mode: null, badges: null };
+const gd = { key: null, i: 0, sub: 0, mode: null, badges: null, cur: null };
 // Kênh có nhiều phương án (modes): bước có only chỉ hiện ở phương án đó, by[phương án] ghi đè nội dung bước
 const gdSteps = () => GUIDES[gd.key].steps.filter(s => !s.only || s.only === gd.mode).map(s => Object.assign({}, s, s.by && s.by[gd.mode]));
 const gdEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -78,8 +79,11 @@ function gdCloseAll() {
   SVG.querySelectorAll('.gd-on').forEach(g => g.classList.remove('gd-on'));
   if (gd.badges) gd.badges.replaceChildren();
 }
-function gdShow(i) {
-  const G = GUIDES[gd.key], S = gdSteps(), s = S[i]; gd.i = i;
+function gdShow(i, sub = 0) {
+  const G = GUIDES[gd.key], S = gdSteps(), b = S[i]; gd.i = i;
+  // Bước chia tab: nội dung tab đang chọn ghi đè lên bước
+  gd.sub = b.tabs ? Math.min(sub, b.tabs.length - 1) : 0;
+  const s = b.tabs ? Object.assign({}, b, b.tabs[gd.sub]) : b; gd.cur = s;
   const mode = (G.modes || []).find(m => m.id === gd.mode), picked = S.findIndex(x => x.pick);
   // Danh sách bước (vạch ngăn giữa 2 giai đoạn)
   const ol = document.getElementById('gdSteps'); ol.replaceChildren();
@@ -100,6 +104,7 @@ function gdShow(i) {
   let h = '<div class="gd-phase">Bước ' + (i + 1) + '/' + S.length + ' · ' + gdEsc(s.phase) + (mode && picked >= 0 && i > picked ? ' · ' + gdEsc(mode.t) : '') + '</div>';
   const who = s.who && GD_WHO[s.who] ? ' <span class="gd-who ' + GD_WHO[s.who][0] + '">' + GD_WHO[s.who][1](G.tool || '') + '</span>' : '';
   h += '<h4>' + gdEsc(s.t) + ' <span class="gd-src ' + cls + '">' + lbl + '</span>' + who + '</h4>';
+  if (b.tabs) h += '<div class="gd-tabs gd-subtabs" role="tablist" aria-label="Chọn mục">' + b.tabs.map((x, k) => '<button type="button" role="tab" data-sub="' + k + '" aria-selected="' + (k === gd.sub) + '">' + gdEsc(x.tab) + '</button>').join('') + '</div>';
   if (s.pick && mode) h += '<div class="gd-modes" role="group" aria-label="Chọn phương án">' + G.modes.map(m => '<button type="button" class="gd-ch" data-mode="' + gdEsc(m.id) + '" aria-pressed="' + (m.id === gd.mode) + '">' + gdEsc(m.t) + '</button>').join('') + '</div><div class="gd-cap">' + gdEsc(mode.desc) + '</div>';
   if (s.goal) h += '<p class="gd-goal"><b>Bước này để làm gì?</b> ' + s.goal + '</p>';
   const qcBox = s.qc && s.qc.length ? '<div class="gd-qc"><b>QC cần kiểm tra</b>' + list(s.qc, 'ul') + '</div>' : '';
@@ -141,7 +146,7 @@ function gdShow(i) {
     const v = on.has(g.dataset.a) && on.has(g.dataset.b);
     g.classList.toggle('gd-on', v); if (g._label) g._label.classList.toggle('gd-on', v);
   });
-  gdBadges(S, i);
+  gdBadges(S, i, hit);
 }
 function gdShot(sh, idx = 0, n0 = 0) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
@@ -156,18 +161,20 @@ function gdShot(sh, idx = 0, n0 = 0) {
 document.getElementById('gdBody').addEventListener('click', e => {
   const m = e.target.closest('[data-mode]');
   if (m) { e.stopPropagation(); gd.mode = m.dataset.mode; gdShow(gd.i); document.querySelector('#gdBody [data-mode="' + gd.mode + '"]').focus(); return; }
+  const t = e.target.closest('[data-sub]');
+  if (t) { e.stopPropagation(); gdShow(gd.i, +t.dataset.sub); document.querySelector('#gdBody [data-sub="' + gd.sub + '"]').focus(); return; }
   const f = e.target.closest('.gd-shot'); if (!f) return;
-  const s = gdSteps()[gd.i], lb = document.getElementById('gdLb'), k = +f.dataset.k;
+  const s = gd.cur, lb = document.getElementById('gdLb'), k = +f.dataset.k;
   lb.innerHTML = gdShot(s.shots[k], k, +f.dataset.n0); lb.hidden = false;
 });
 document.getElementById('gdLb').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('gdLb').hidden = true; });
-function gdBadges(S, i) {
+function gdBadges(S, i, hit) {
   const svg = SVG;
   if (!gd.badges) { gd.badges = sv('g', { class: 'gd-badges', 'pointer-events': 'none' }); }
   svg.append(gd.badges); gd.badges.replaceChildren();
   // Số bước trên góc ô sáng
-  (S[i].hit || []).map(A).forEach(id => { const n = box(id); if (!n) return;
+  (hit || []).forEach(id => { const n = box(id); if (!n) return;
     const g = sv('g', { class: 'gd-num' }); g.append(sv('circle', { cx: n.x + n.w - 4, cy: n.y + 4, r: 10 }), sv('text', { x: n.x + n.w - 4, y: n.y + 8, 'text-anchor': 'middle' }, i + 1)); gd.badges.append(g); });
   // Dữ liệu mẫu: lấy bước mới nhất có badge cho mỗi ô, tới bước hiện tại
   const last = {};

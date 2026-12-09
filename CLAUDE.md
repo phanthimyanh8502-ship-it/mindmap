@@ -49,9 +49,9 @@ Conventional Commits + tag `[AI]`, scope theo vùng sửa:
 
 ## 6. Hướng dẫn demo lên đơn (gắn cả lite và v2)
 
-Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải hướng dẫn từng bước: ảnh màn hình thật có khoanh đỏ + số, ô liên quan trên sơ đồ sáng lên, dữ liệu mẫu hiện dưới ô (mã đơn, số HĐ, khoản thu…). Tắt demo thì ô kênh hiện thẻ thông tin như cũ. Mẫu đã làm: DKOL · FPT.vn (6 bước, 02/12/2026); SOP (ô `grp-sop`, 2 tab **Bán mới** Internet 10 bước + **Bán thêm** 5 bước, 04/12/2026, viết cho QC mới vào). Gắn cả `mindmap-don-hang-lite.html` và `mindmap-don-hang-v2.html` (04/12/2026).
+Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải hướng dẫn từng bước: ảnh màn hình thật có khoanh đỏ + số, ô liên quan trên sơ đồ sáng lên, dữ liệu mẫu hiện dưới ô (mã đơn, số HĐ, khoản thu…). Tắt demo thì ô kênh hiện thẻ thông tin như cũ. Mẫu đã làm: DKOL · FPT.vn (7 bước, làm lại 09/12/2026 theo đơn COD thật, phương án online = ZaloPay QR theo đơn trả thật: bước 1 kiểm tra chính sách trên BP, bước cuối **Hậu kỳ** chia 5 tab Đơn hàng · Hợp đồng · Khoản thu · Phiếu thi công · BBĐT); SOP (ô `grp-sop`, 2 tab **Bán mới** Internet 10 bước + **Bán thêm** 5 bước, 04/12/2026, viết cho QC mới vào). Gắn cả `mindmap-don-hang-lite.html` và `mindmap-don-hang-v2.html` (04/12/2026).
 
-**Viết cho người mới (QC intern):** mỗi bước nên có `goal` (1 câu "Bước này để làm gì?"), `who` (`tool` = tool chạy hộ được · `qc` = QC tự thao tác), `qc` (điểm QC cần kiểm tra, luôn hiện); bước đầu có `terms` (thuật ngữ). Tách rõ **tạo đơn** (tool làm được) với **hậu kỳ** (thanh toán, phiếu, ký BBĐT → hóa đơn: QC tự làm). 1 ô có nhiều hướng dẫn (cùng `node`) thì khung hiện tab chọn, tên tab = `tab` của hướng dẫn.
+**Viết cho người mới (QC intern):** mỗi bước nên có `goal` (1 câu "Bước này để làm gì?"), `who` (`tool` = tool chạy hộ được · `qc` = QC tự thao tác), `qc` (điểm QC cần kiểm tra, luôn hiện); bước đầu có `terms` (thuật ngữ). Tách rõ **tạo đơn** (tool làm được) với **hậu kỳ** (thanh toán, phiếu, ký BBĐT → hóa đơn: QC tự làm). 1 ô có nhiều hướng dẫn (cùng `node`) thì khung hiện tab chọn, tên tab = `tab` của hướng dẫn. 1 bước cần xem nhiều nơi (vd hậu kỳ) thì khai `tabs: [{ tab, ...trường ghi đè }]` trong bước: khung hiện tab con, mỗi tab có ảnh, điểm kiểm, ô sáng riêng.
 
 **Cấu trúc file**
 | Đường dẫn | Vai trò |

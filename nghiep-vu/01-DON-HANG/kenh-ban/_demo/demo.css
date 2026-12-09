@@ -116,6 +116,7 @@ span.gd-url { color: var(--muted); }
 .gd-tabs button { font: inherit; font-size: 13px; padding: 4px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .gd-tabs button[aria-selected="true"] { background: var(--b15); border-color: var(--b15); color: var(--on-br); font-weight: 600; }
 .gd-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gd-subtabs { flex-wrap: wrap; margin: 4px 0 10px; }
 .gd-who { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; color: var(--on-br); }
 .gd-who.tool { background: var(--b4); }
 .gd-who.qc { background: var(--b6); }
