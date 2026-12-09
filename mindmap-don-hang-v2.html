@@ -518,13 +518,8 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
 <div class="wrap">
   <header>
     <h1>Mindmap Đơn hàng</h1>
-    <p class="sub">Đơn hàng đến từ nhiều kênh bán. Mỗi đơn sinh ra <b>Hợp đồng</b>, <b>Khoản thu</b>, <b>Giao & lắp đặt</b> (kèm biên bản điện tử). Tín hiệu thanh toán và giao hàng hoàn tất đẩy về INVOICE để xuất hóa đơn, rồi gạch nợ và hậu kỳ.</p>
   </header>
 
-  <div class="stats" id="stats"></div>
-
-  <h2>Sơ đồ liên kết</h2>
-  <p class="hint">Luồng chính đi từ trái sang phải: kênh bán → Đơn hàng → Hợp đồng, Khoản thu, Giao & lắp đặt, BBĐT → Xuất hóa đơn → Gạch nợ, phân bổ doanh thu. Mũi tên đậm là luồng chính, mang màu của chủ thể. Rê chuột vào ô để làm nổi đường nối và xem chữ trên đường. Bấm ô kênh để mở sơ đồ luồng bán hàng của kênh (ô SOP, TMĐT mở luồng chung của nhóm); bấm ô khác để mở chi tiết chủ thể. Ô nhạt màu là chủ thể phụ.</p>
   <div class="gsearch" role="search">
     <label class="gs-box" for="gq"><span aria-hidden="true">⌕</span>
       <input id="gq" type="search" placeholder="Tìm kiếm theo từ khóa" autocomplete="off" aria-describedby="gqHits">
@@ -1152,12 +1147,6 @@ const DATA = {
     ]}
   ]
 };
-
-/* ---------- Số liệu nhanh ---------- */
-const STATS = [
-  { v: '26', l: 'kênh bán · 15 đang tạo đơn', col: 2, go: 'channel' },
-  { v: '3', l: 'đầu ra chính: HĐ, khoản thu, phiếu', col: 3, go: 'order' }
-];
 
 /* ---------- Sơ đồ liên kết ---------- */
 const W = 210, H = 82; // ô chủ thể cao hơn để mô tả công dụng (2 dòng)
@@ -2791,21 +2780,6 @@ document.getElementById('up').onclick = () => {
 document.getElementById('home').onclick = () => setFocus('order', false);
 window.addEventListener('popstate', () => render(location.hash.slice(1) || 'order'));
 
-function buildStats() {
-  const box = document.getElementById('stats');
-  STATS.forEach(s => {
-    const d = el('div', 'stat');
-    d.style.setProperty('--br', 'var(--b' + s.col + ')');
-    d.append(el('b', null, s.v));
-    const b = el('button', 'jump', s.l);
-    b.type = 'button';
-    b.style.fontWeight = '400'; b.style.fontSize = '12.5px'; b.style.color = 'var(--muted)';
-    b.addEventListener('click', () => setFocus(s.go));
-    d.append(b);
-    box.append(d);
-  });
-}
-
 /* Owner của kênh: lấy từ "Owner X" trong mô tả kênh; nhóm thì gộp owner các kênh con */
 function ownerOf(node) {
   if (!node) return '';
@@ -2919,7 +2893,6 @@ function liftLabels(svg, labels) {
   labels.forEach(([g, tx]) => { const o = sv('g', { class: g.getAttribute('class') }); if (g.style.getPropertyValue('--ec')) o.style.setProperty('--ec', g.style.getPropertyValue('--ec')); o.append(tx); svg.append(o); g._label = o; });
 }
 
-buildStats();
 buildFlow();
 // Font Be Vietnam Pro tải xong sau lần vẽ đầu thì chữ rộng hơn lúc đo → vẽ lại để ngắt dòng theo font thật, không tràn khỏi ô
 if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { document.getElementById('flow').replaceChildren(); buildFlow(); if (window.gdDemo) gdDemo.refresh(); });
