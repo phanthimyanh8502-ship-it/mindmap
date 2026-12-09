@@ -39,16 +39,15 @@
         ['BBĐT', 'Biên bản điện tử / hợp đồng: khách ký bằng VNeID trên trang Hi FPT (link gửi qua SMS).']] },
 
     { phase: 'Đặt đơn trên App Hi FPT', t: 'Vào cửa hàng Internet, chọn gói Internet Giga', src: 'real', who: 'qc',
-      hit: ['ch-hifpt'], rel: ['policy'],
+      hit: ['ch-hifpt'],
       badge: { 'ch-hifpt': ['App Hi FPT · Internet Giga'] },
-      goal: 'Khách chọn sản phẩm muốn mua. Giá hiển thị là giá theo chính sách tại địa chỉ đang chọn ở đầu trang.',
+      goal: 'Khách chọn sản phẩm muốn mua.',
       shots: [
         ph('01-cua-hang-internet.jpg', CAP + ' Cửa hàng › Internet.', [
           [30, 182, 522, 225, 'Địa chỉ đang chọn', 'dash', 'b'], [22, 257, 522, 305, 'Tab Bán chạy / Internet / Tiện ích', '', 'b'], [22, 845, 260, 1125, 'Internet Giga 235.000đ', 'green', 'r']]),
         ph('02-chi-tiet-san-pham.jpg', 'Chi tiết sản phẩm Internet Giga.', [
-          [45, 795, 300, 830, 'Giá 235.000đ = Giga 1 tháng trong chính sách', 'green', 'r'], [45, 875, 495, 1000, 'Tốc độ 1.000 / 300 Mbps', 'dash', 't'], [22, 1057, 517, 1120, 'Mua ngay', '', 't']])],
-      act: ['Trang chủ › cửa hàng › <b>Internet</b> › chọn <b>Internet Giga</b>.', 'Màn Chi tiết sản phẩm › bấm <b>Mua ngay</b>.'],
-      qc: ['Giá "235.000đ" load theo chính sách: khớp Tiền dịch vụ dòng Giga 1 tháng.'] },
+          [45, 795, 300, 830, 'Giá 235.000đ', 'green', 'r'], [45, 875, 495, 1000, 'Tốc độ 1.000 / 300 Mbps', 'dash', 't'], [22, 1057, 517, 1120, 'Mua ngay', '', 't']])],
+      act: ['Trang chủ › cửa hàng › <b>Internet</b> › chọn <b>Internet Giga</b>.', 'Màn Chi tiết sản phẩm › bấm <b>Mua ngay</b>.'] },
 
     { phase: 'Đặt đơn trên App Hi FPT', t: 'Chọn địa chỉ lắp đặt', src: 'real', who: 'qc',
       hit: ['ch-hifpt'], rel: ['policy', 'contract'],
