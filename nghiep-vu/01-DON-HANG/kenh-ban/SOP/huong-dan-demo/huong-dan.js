@@ -1,7 +1,7 @@
 /* Hướng dẫn demo lên đơn · kênh SOP · 4 hướng dẫn: Desktop (Web SOP, ảnh thật 09/12/2026) Bán mới / Bán thêm · Mobile (App SOP) Bán mới / Bán thêm
    Viết cho QC mới vào: mỗi bước có "Bước này để làm gì", ai thao tác (tool Don_SOP chạy hộ / QC tự làm), điểm QC cần kiểm tra.
    Cấu trúc bước: xem đầu file _demo/demo.js. Toạ độ đánh dấu theo pixel ảnh (540 × 1230).
-   Nguồn: tool Don_SOP (README, khao-sat/KHAO_SAT.md, ảnh chạy app ngày 05/11 và 10/11/2026 (đơn Internet HCMUU0026VDL), đơn bán thêm tạo qua API ngày 04/12/2026)
+   Nguồn: ảnh thật 09/12/2026 (Desktop: Web SOP trong Chrome của QC · Mobile Bán mới: tool Don_SOP tab Mobile, đơn HCMXL0026Z57 · Mobile Bán thêm: App SOP qua adb, đơn HCMXL0026Z5H)
    · SOP/MOBILE.md · SOP/DESKTOP.md · 00-CHUNG.md · QC cung cấp 19–20/11/2026. Ảnh đã che số điện thoại và dữ liệu của người khác. */
 (function () {
   const DIR = 'nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/';   // đường dẫn ảnh tính từ file mindmap
@@ -289,173 +289,137 @@
       ] }
   ] };
 
-  /* ================= BÁN MỚI ================= */
-  G['sop-ban-moi'] = { node: 'grp-sop', group: 'Mobile', tab: 'Bán mới', tool: 'Don_SOP', title: 'Lên đơn SOP: Bán mới Internet (App SOP)', steps: [
-    { phase: 'Chuẩn bị', t: 'Trước khi bắt đầu: SOP là gì, demo đi những đâu', src: 'doc',
-      hit: ['grp-sop'],
-      badge: { 'grp-sop': ['App SOP · chưa chọn gói'] },
-      goal: 'Nắm bức tranh trước khi bấm: ai tạo đơn, tạo ở đâu, cuối cùng hệ thống sinh ra những gì.',
-      screen: [{ n: 'App SOP (bản staging) trên điện thoại Android', url: '' }, { n: 'Web SOP (Desktop), cùng các bước', url: SOP, link: 1 }],
-      act: [
-        'Đơn SOP do <b>nhân viên kinh doanh</b> tạo cho khách (khách không tự đặt).',
-        'Demo theo <b>App SOP</b>. Web SOP có cùng các bước: tìm địa chỉ, chọn dịch vụ, nhập khách hàng, tạo báo giá, tạo hợp đồng.',
-        'Bước <b>1 → 8</b> là <b>tạo đơn</b>: tool Don_SOP chạy hộ được. Bước <b>9</b> là <b>hậu kỳ</b> (thanh toán, lắp đặt, ký biên bản…): QC tự thao tác.',
-        'Làm nhanh bằng tool Don_SOP (mở ở cổng 3008): tab <b>Mobile</b> điều khiển App SOP trên điện thoại cắm USB, có ảnh từng màn hình; tab <b>Desktop</b> gọi thẳng hệ thống, nhanh hơn nhưng không có màn hình. Chọn Loại đơn <b>Bán mới</b>, điền địa chỉ, dịch vụ, khách hàng rồi bấm tạo.',
-        'Trên sơ đồ bên trái: ô nào sáng là ô bước đó tạo ra hoặc dùng tới. Dữ liệu mẫu (mã đơn, số hợp đồng) hiện ngay dưới ô.'
-      ],
-      qc: ['Biết mình đang test kênh nào: tạo trên App SOP là kênh <b>Mobile</b>, trên Web SOP là kênh <b>Desktop</b>.', 'Chỉ dùng địa chỉ, số điện thoại test; ghi lại mã đơn và số hợp đồng sau mỗi lần tạo.'],
+  /* ================= APP SOP MOBILE · BÁN MỚI =================
+     Ảnh thật 09/12/2026: tool Don_SOP (tab Mobile) điều khiển App SOP staging, tạo đơn HCMXL0026Z57 / HĐ SGABP6748
+     (Internet Giga · Gói 3T, Gia đình, VNPay-QR, 974.000đ). Hậu kỳ: QC mở từng nơi, Claude chụp. Đã che SĐT, link + QR báo giá, đơn / HĐ của người khác. */
+  const MPOL = 'Chính sách load theo <b>địa chỉ + đối tượng khách hàng + kênh bán Mobile</b>; gói, giá, thiết bị, PTTT trên App SOP đều load theo chính sách đó.';
+  G['sop-ban-moi'] = { node: 'grp-sop', group: 'Mobile', tab: 'Bán mới', tool: 'App SOP', title: 'Lên đơn App SOP Mobile: Bán mới Internet Giga 3T', steps: [
+    { phase: 'Chuẩn bị', t: 'Kiểm tra chính sách trên BP', src: 'real', who: 'qc',
+      hit: ['policy'], rel: ['grp-sop'],
+      badge: { policy: ['CS INT.26120081 (ID 28920)'], 'grp-sop': ['App SOP · chưa chọn gói'] },
+      goal: '<b>Phải có chính sách thì mới tạo được đơn.</b> App SOP chỉ hiện gói khi có chính sách thỏa địa chỉ, đối tượng khách hàng và <b>kênh bán Mobile</b>.',
+      screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
+      act: ['Mở BP › CS giá, tìm mã chính sách INT.26120081 (hoặc tra theo dịch vụ, kênh).', 'Đối chiếu từng điều kiện với khách hàng, địa chỉ sẽ nhập trên App SOP.'],
+      qc: ['Chính sách <b>thỏa</b> khi: Phân loại KH có <b>KH mới</b> · Loại KH có <b>Gia đình</b> · Kênh bán hàng có <b>Mobile</b> · PT thanh toán có <b>VNPay-QR</b> · Khu vực có <b>Hồ Chí Minh</b> · đang trong hiệu lực.',
+        'Bảng Dịch vụ: Giga trả trước 3 tháng <b>675.000</b>, phí lắp đặt <b>299.000</b> (tổng đơn 974.000đ). Bảng Thiết bị: AC1200T, AX1800C.',
+        'Không có chính sách thỏa: App SOP không hiện gói, không tạo được đơn.'],
+      out: ['Đơn mẫu tool Don_SOP tạo trên App SOP ngày 09/12/2026: <b>Internet Giga · Gói 3T</b>, khách Gia đình, PTTT VNPay-QR. Bước 2 → 8 tạo đơn, bước 9 – 10 Hậu kỳ.', MPOL],
+      data: [['Mã chính sách', 'INT.26120081 (PolicyId 28920)'], ['Giá Giga 3T', '675.000 + phí lắp đặt 299.000'], ['Thiết bị', 'Access Point AC1200T · Internet Hub AX1800C']],
+      guess: ['Chưa có ảnh BP của chính sách INT.26120081; mã, giá, thiết bị lấy từ đơn SPF và hợp đồng của đơn mẫu.'],
       terms: TERMS },
 
-    { phase: 'Tạo đơn', t: 'Mở danh sách đơn, bấm + ở tab Bán mới', src: 'real', who: 'tool',
+    { phase: 'Tạo đơn', t: 'Theo dõi đơn hàng › tab Bán mới › bấm +', src: 'real', who: 'tool',
       hit: ['grp-sop'],
       goal: 'Vào đúng chỗ tạo đơn bán mới. Danh sách này cũng là nơi tìm lại đơn đã tạo.',
-      shots: [shot('01-don-hang-ban-moi.jpg', 'Ảnh App SOP staging do tool Don_SOP chụp ngày 10/11/2026 (đã che SĐT và các đơn khác).', [
-        [27, 135, 152, 196, 'Đứng ở tab Bán mới (Trang chủ › ô Đơn hàng › màn Theo dõi đơn hàng).'],
-        [14, 216, 527, 450, 'Mỗi thẻ là 1 đơn: tên khách, dịch vụ, mã đơn, số hợp đồng (nếu có).'],
-        [335, 236, 507, 272, 'Nhãn trạng thái: Báo giá đã khởi tạo, Chưa thanh toán…'],
-        [442, 1066, 520, 1144, 'Bấm + để tạo đơn mới.']])],
-      act: ['Trang chủ › ô <b>Đơn hàng</b> › tab <b>Bán mới</b> › bấm <b>+</b>.'],
+      shots: [
+        shot('mm01-theo-doi-don-hang.jpg', 'Trang chủ › ô Đơn hàng › Theo dõi đơn hàng (đã che các đơn khác).', [
+          [30, 142, 147, 192, 'Tab Bán mới', '', 'b'],
+          [15, 217, 525, 1050, 'Danh sách đơn đã tạo', 'dash', 'in'],
+          [442, 1065, 518, 1143, 'Bấm +', 'green', 'l']]),
+        shot('mm02-popup-don-cu.jpg', 'Popup hỏi tiếp tục đơn cũ chưa hoàn thành.', [
+          [63, 670, 255, 735, 'Không = tạo đơn mới', 'green', 'b']])],
+      act: ['Trang chủ › ô <b>Đơn hàng</b> › tab <b>Bán mới</b> › bấm <b>+</b>.', 'Popup "Bạn đang có một đơn hàng trước đó chưa hoàn thành…": bấm <b>Không</b>.'],
       out: ['App mở màn <b>Tạo báo giá</b>.'],
-      warn: ['Có thể hiện popup "Bạn đang có một đơn hàng trước đó chưa hoàn thành…": chọn <b>Không</b> để tạo đơn mới.', 'Popup "Cảnh báo!!! … phiếu chưa nhập cọc / chưa xác nhận OTP…": bấm <b>Xác nhận</b> để đi tiếp.'],
-      qc: ['Đơn vừa tạo phải hiện ở đầu tab Bán mới, đúng tên khách, dịch vụ, trạng thái.'] },
+      warn: ['Popup "Cảnh báo!!! … phiếu chưa nhập cọc / chưa xác nhận OTP…": bấm <b>Xác nhận</b> để đi tiếp.'] },
 
     { phase: 'Tạo đơn', t: 'Nhập địa chỉ lắp đặt', src: 'real', who: 'tool',
       hit: ['grp-sop'], rel: ['policy'],
-      goal: 'Địa chỉ quyết định khách được bán gói nào, giá bao nhiêu (chính sách bán theo khu vực).',
-      shots: [shot('02-nhap-dia-chi.jpg', 'Ảnh App SOP staging do tool Don_SOP chụp ngày 10/11/2026.', [
-        [270, 135, 513, 196, 'Ở màn Tạo báo giá bấm biểu tượng kính lúp, rồi chọn tab Nhập địa chỉ.'],
-        [27, 265, 513, 321, 'Loại nhà: Nhà phố, Chung cư hoặc Nhà không số.'],
-        [27, 382, 513, 438, 'Xã/Phường: gõ để tìm rồi chọn.'],
-        [27, 499, 513, 555, 'Đường: chờ danh sách tải xong mới gõ tìm.'],
-        [27, 616, 513, 672, 'Số nhà.'],
-        [27, 733, 513, 790, 'Toạ độ: không bắt buộc, dùng để book port.', 'dash'],
-        [27, 1072, 513, 1138, 'Bấm Xác nhận.']])],
-      act: ['Kính lúp › tab <b>Nhập địa chỉ</b> › Loại nhà › Xã/Phường › Đường › Số nhà › <b>Xác nhận</b>.'],
-      out: ['Quay về màn Tạo báo giá, địa chỉ hiện ở đầu màn, phần Combo gợi ý hiện gói theo địa chỉ.'],
-      data: [['Địa chỉ mẫu', '55 Huỳnh Tấn Phát, Phường Phú Thuận, Hồ Chí Minh'], ['Loại nhà', 'Nhà phố']],
-      warn: ['Chưa nhập địa chỉ thì Combo gợi ý báo "Không tìm thấy dữ liệu phù hợp. Vui lòng lựa chọn địa chỉ chính xác".', 'Loại nhà Chung cư và Nhà không số chưa chạy thử.'],
-      qc: ['Địa chỉ hiện ở đầu màn đúng như đã nhập.', 'Địa chỉ không có chính sách: không có gói để chọn.'] },
-
-    { phase: 'Tạo đơn', t: 'Chọn đối tượng khách hàng và nhóm dịch vụ', src: 'real', who: 'tool',
-      hit: ['grp-sop'], rel: ['policy'],
-      goal: 'Chọn khách thuộc nhóm nào và muốn mua dịch vụ gì. Gói, giá hiện ra đều lấy từ chính sách.',
-      shots: [shot('03-chon-dich-vu.jpg', 'Ảnh App SOP staging do tool Don_SOP chụp ngày 10/11/2026.', [
-        [21, 212, 520, 304, 'Địa chỉ vừa nhập.'],
-        [21, 386, 520, 442, 'Đối tượng khách hàng (mẫu: Gia đình).'],
-        [21, 470, 520, 850, 'Combo gợi ý: gói Internet bán được ở địa chỉ này, bấm để chọn nhanh.', 'dash'],
-        [21, 925, 520, 1165, 'Combo tùy chọn: các nhóm dịch vụ (FPT Play, FPT Camera…).'],
-        [30, 975, 135, 1095, 'Mẫu này bấm Internet để tự chọn gói.']])],
-      act: ['Chọn <b>Đối tượng khách hàng</b>.', 'Bấm 1 gói Internet ở <b>Combo gợi ý</b>, hoặc bấm <b>Internet</b> ở <b>Combo tùy chọn</b> để tự chọn gói.'],
-      out: ['App mở khung chọn gói Internet.'],
-      qc: ['Gói, giá trong Combo gợi ý đúng chính sách của khu vực và đối tượng đã chọn.'] },
-
-    { phase: 'Tạo đơn', t: 'Chọn gói Internet, xem giỏ hàng', src: 'real', who: 'tool',
-      hit: ['grp-sop'], rel: ['policy'],
-      badge: { 'grp-sop': ['Gói Giga · 6T (6T+0)'] },
-      goal: 'Chốt khách mua gì, bao nhiêu. Giỏ hàng là danh sách sẽ thành các dòng của đơn.',
+      goal: 'Địa chỉ là điều kiện đầu tiên để load chính sách (gói, giá bán được).',
       shots: [
-        shot('04a-chon-goi.jpg', 'Khung chọn gói Internet. Ảnh tool Don_SOP chụp ngày 10/11/2026.', [
-          [21, 262, 262, 315, 'Gói dịch vụ: tốc độ / loại gói (mẫu: Giga).'],
-          [278, 262, 520, 315, 'Gói tính cước: số tháng trả trước (mẫu: Gói 6T (6T+0) = trả 6 tháng, tặng 0 tháng).'],
-          [486, 325, 522, 362, 'Extra: thêm dịch vụ đi kèm nếu có.', 'dash'],
-          [21, 1068, 520, 1134, 'Bấm Xác nhận để cho vào giỏ.']]),
-        shot('04b-gio-hang.jpg', 'Giỏ hàng (màn Chi tiết). Ảnh tool Don_SOP chụp ngày 10/11/2026.', [
-          [10, 125, 530, 280, 'Gói đã chọn: Giga (Gói 6T (6T+0)), số lượng 1.'],
-          [476, 68, 518, 108, 'Thêm dịch vụ khác vào cùng đơn (đơn combo, vd Internet + FPT Play).', 'dash'],
-          [14, 1089, 526, 1153, 'Bấm Xác nhận để quay về màn Tạo báo giá.']])],
+        shot('mm03-tao-bao-gia.jpg', 'Màn Tạo báo giá khi chưa có địa chỉ.', [
+          [472, 150, 518, 195, 'Kính lúp', '', 'l'],
+          [20, 400, 520, 680, 'Chưa có địa chỉ: không có gói gợi ý', 'dash', 'in']]),
+        shot('mm04-nhap-dia-chi.jpg', 'Thông tin địa chỉ › tab Nhập địa chỉ.', [
+          [273, 135, 510, 192, 'Tab Nhập địa chỉ', '', 'b'],
+          [27, 264, 510, 320, 'Loại nhà', '', 'in'], [27, 381, 510, 437, 'Xã/Phường', '', 'in'],
+          [27, 498, 510, 554, 'Đường', '', 'in'], [27, 615, 510, 671, 'Số nhà', '', 'in'],
+          [27, 733, 510, 789, 'Toạ độ: để book port', 'dash', 'in'],
+          [27, 1072, 510, 1137, 'Xác nhận', 'green', 't']])],
+      act: ['Kính lúp › tab <b>Nhập địa chỉ</b> › Loại nhà › Xã/Phường › Đường › Số nhà › <b>Xác nhận</b>.'],
+      data: [['Địa chỉ mẫu', '55 Huỳnh Tấn Phát, Phường Phú Thuận, Hồ Chí Minh · Nhà phố']],
+      qc: ['Địa chỉ không có chính sách: không có gói để chọn.'] },
+
+    { phase: 'Tạo đơn', t: 'Chọn đối tượng khách hàng, bấm Internet', src: 'real', who: 'tool',
+      hit: ['grp-sop'], rel: ['policy'],
+      goal: 'Đối tượng khách hàng + địa chỉ quyết định Combo gợi ý và chính sách sẽ áp.',
+      shots: [shot('mm05-chon-dich-vu.jpg', 'Màn Tạo báo giá sau khi có địa chỉ.', [
+        [22, 217, 518, 300, 'Địa chỉ vừa nhập', '', 'b'],
+        [22, 385, 518, 440, 'Đối tượng KH: Gia đình', '', 'b'],
+        [22, 457, 518, 840, 'Combo gợi ý theo địa chỉ + đối tượng', 'dash', 'in'],
+        [37, 945, 128, 1072, 'Combo tùy chọn › Internet', 'green', 'r']])],
+      act: ['Chọn <b>Đối tượng khách hàng</b>.', 'Bấm 1 gói ở <b>Combo gợi ý</b>, hoặc <b>Internet</b> ở <b>Combo tùy chọn</b> để tự chọn gói.'],
+      qc: ['Đổi đối tượng khách hàng thì Combo gợi ý đổi theo.'] },
+
+    { phase: 'Tạo đơn', t: 'Chọn gói Giga · Gói 3T, xem giỏ hàng', src: 'real', who: 'tool',
+      hit: ['grp-sop'], rel: ['policy'],
+      badge: { 'grp-sop': ['Gói Giga · 3T (3T+0)'] },
+      goal: 'Chốt gói dịch vụ và gói tính cước.',
+      shots: [
+        shot('mm06-chon-goi.jpg', 'Khung chọn gói Internet.', [
+          [18, 262, 262, 308, 'Gói dịch vụ Giga', '', 'b'],
+          [277, 262, 525, 308, 'Gói tính cước 3T (3T+0)', '', 'b'],
+          [483, 324, 521, 362, 'Extra', 'dash', 'l'],
+          [20, 1065, 520, 1130, 'Xác nhận', 'green', 't']]),
+        shot('mm07-gio-hang.jpg', 'Giỏ hàng (màn Chi tiết).', [
+          [0, 187, 532, 270, 'Giga (Gói 3T (3T+0)) · SL 1', '', 'b'],
+          [15, 1085, 525, 1152, 'Xác nhận', 'green', 't']])],
       act: ['Chọn <b>Gói dịch vụ</b> và <b>Gói tính cước</b> › <b>Xác nhận</b>.', 'Mở giỏ hàng kiểm tra › <b>Xác nhận</b>.'],
-      out: ['Màn Tạo báo giá hiện phần Thông tin dịch vụ và Tổng tiền.'],
-      data: [['Dịch vụ', 'Internet'], ['Gói dịch vụ', 'Giga'], ['Gói tính cước', 'Gói 6T (6T+0)'], ['Tổng tiền', '1.439.000đ']],
-      warn: ['Danh sách Gói tính cước trên app có thể khác danh sách hệ thống trả về (vd có thêm "Gói 3T (2T+1)").'],
-      qc: ['Giỏ hàng đúng gói dịch vụ, gói tính cước đã chọn; tổng tiền đúng chính sách.'] },
+      data: [['Gói', 'Internet Giga · Gói 3T (3T+0)']] },
 
     { phase: 'Tạo đơn', t: 'Nhập thông tin khách hàng', src: 'real', who: 'tool',
       hit: ['grp-sop'],
-      goal: 'Lưu người mua: tên, số điện thoại nhận SMS. Hợp đồng và biên bản sẽ mang thông tin này.',
-      shots: [shot('05-thong-tin-khach-hang.jpg', 'Ảnh App SOP staging do tool Don_SOP chụp ngày 10/11/2026 (đã che SĐT).', [
-        [48, 297, 493, 352, 'Thêm ảnh CCCD / Hộ chiếu, hoặc Quét QR trên CCCD để tự điền.', 'dash'],
-        [21, 521, 520, 578, 'Họ tên (bắt buộc).'],
-        [21, 640, 520, 697, 'Số điện thoại giao dịch, nhận SMS (bắt buộc). Dùng SĐT test.'],
-        [21, 759, 520, 815, 'Email: không bắt buộc.', 'dash'],
-        [21, 1079, 520, 1144, 'Bấm Xác nhận & Lưu.']])],
-      act: ['Ở màn Tạo báo giá bấm <b>Cập nhật</b> phần Thông tin khách hàng.', 'Nhập Họ tên, Số điện thoại › <b>Xác nhận &amp; Lưu</b>.'],
-      data: [['Họ tên', 'QC test'], ['Số điện thoại', 'SĐT test của QC']],
-      warn: ['Bàn phím Telex có thể đổi "test" thành "tét": nhìn lại ô Họ tên trước khi lưu.'],
+      goal: 'Lưu người mua: tên, số điện thoại nhận SMS. Hợp đồng, BBĐT và link Hi FPT gửi theo số này.',
+      shots: [shot('mm08-thong-tin-khach-hang.jpg', 'Màn Thông tin khách hàng (đã che SĐT).', [
+        [20, 180, 495, 352, 'Ảnh CCCD / Quét QR', 'dash', 'b'],
+        [20, 520, 520, 578, 'Họ tên', '', 'b'],
+        [20, 639, 520, 696, 'SĐT nhận SMS', '', 'b'],
+        [20, 757, 520, 815, 'Email', 'dash', 'b'],
+        [20, 1080, 520, 1145, 'Xác nhận & Lưu', 'green', 't']])],
+      act: ['Màn Tạo báo giá › <b>Cập nhật</b> phần Thông tin khách hàng › nhập Họ tên, Số điện thoại › <b>Xác nhận &amp; Lưu</b>.'],
+      data: [['Họ tên', 'QC test'], ['Số điện thoại', 'SĐT test của QC (nhận SMS)']],
       qc: ['Bỏ trống Họ tên hoặc Số điện thoại thì không lưu được.'] },
 
-    { phase: 'Tạo đơn', t: 'Chọn PTTT, bấm Tạo báo giá: có mã đơn hàng', src: 'real', who: 'tool',
-      hit: ['order'], rel: ['grp-sop'],
-      badge: { order: ['Mã đơn HCMUU0026VDL'] },
-      goal: 'Chốt báo giá. Từ lúc này đơn đã có mã đơn hàng, nhưng <b>chưa có hợp đồng</b>.',
-      shots: [
-        shot('06a-canh-bao-trung-don.jpg', 'Bấm Tạo báo giá, app cảnh báo trùng đơn. Ảnh tool Don_SOP chụp ngày 10/11/2026 (đã che danh sách hợp đồng của người khác).', [
-          [21, 1008, 520, 1045, 'Tổng tiền của đơn.'],
-          [278, 1074, 513, 1139, 'Bấm Tạo báo giá.'],
-          [271, 820, 481, 885, 'Cảnh báo trùng đơn (trùng địa chỉ hoặc SĐT): bấm Xác nhận để vẫn tạo.']]),
-        shot('06b-chi-tiet-bao-gia.jpg', 'Màn Chi tiết báo giá ngay sau khi tạo. Ảnh khảo sát ngày 05/11/2026, một đơn Internet Giga khác (đã che link báo giá).', [
-          [21, 224, 263, 349, 'Mã đơn hàng: ghi lại mã này.'],
-          [277, 224, 520, 349, 'Mã hợp đồng còn trống: chưa có hợp đồng.'],
-          [21, 455, 520, 512, 'Link báo giá để gửi khách.'],
-          [284, 567, 499, 632, 'Thu hồi báo giá nếu cần làm lại.', 'dash'],
-          [27, 1079, 513, 1144, 'Bấm Tạo hợp đồng (bước tiếp theo).']])],
-      act: ['Chọn <b>PTTT</b> trên màn Tạo báo giá (phải chọn trước khi tạo báo giá).', 'Bấm <b>Tạo báo giá</b>; gặp cảnh báo trùng đơn thì bấm <b>Xác nhận</b>.'],
-      out: ['Có <b>mã đơn hàng</b>, trạng thái "Báo giá đã khởi tạo", chưa có hợp đồng.', 'PTTT Online: lúc này đơn <b>Chưa thanh toán</b>, chưa có khoản thu.'],
-      data: [['Mã đơn hàng', 'HCMUU0026VDL'], ['Trạng thái', 'Báo giá đã khởi tạo']],
-      warn: ['Chưa có ảnh phần chọn PTTT (nằm phía dưới màn Tạo báo giá).', 'Môi trường test hay gặp cảnh báo trùng vì nhiều người dùng chung địa chỉ, SĐT. Đây không phải lỗi.'],
-      qc: ['Màn Chi tiết báo giá hiện mã đơn hàng, ô Mã hợp đồng còn trống.', 'Đơn hiện trong tab Bán mới với nhãn "Báo giá đã khởi tạo".'] },
+    { phase: 'Tạo đơn', t: 'Chọn PTTT, bấm Tạo báo giá', src: 'real', who: 'tool',
+      hit: ['order'], rel: ['grp-sop', 'policy'],
+      badge: { order: ['Báo giá · 974.000đ'] },
+      goal: 'Chốt báo giá: chính sách (giá, PTTT) được chốt vào đơn, có <b>mã đơn hàng</b>, chưa có hợp đồng.',
+      shots: [shot('mm09-canh-bao-trung-don.jpg', 'Bấm Tạo báo giá, app cảnh báo trùng đơn (đã che danh sách HĐ của người khác).', [
+        [60, 468, 485, 562, 'Trùng địa chỉ / SĐT với đơn khác', 'dash', 'b'],
+        [270, 819, 480, 885, 'Xác nhận để vẫn tạo', 'green', 'b'],
+        [21, 1002, 519, 1047, 'Tổng 974.000đ', '', 't'],
+        [277, 1072, 519, 1137, 'Tạo báo giá', '', 't']])],
+      act: ['Chọn <b>PTTT</b> (mẫu: VNPay-QR) trên màn Tạo báo giá.', 'Bấm <b>Tạo báo giá</b>; gặp cảnh báo trùng đơn thì bấm <b>Xác nhận</b>.'],
+      out: ['Có <b>mã đơn hàng</b>, trạng thái "Báo giá đã khởi tạo".', MPOL],
+      warn: ['STG hay gặp cảnh báo trùng vì nhiều người dùng chung địa chỉ, SĐT. Đây không phải lỗi.'],
+      qc: ['Tổng tiền = giá trong chính sách (675.000 + 299.000 = 974.000đ).'] },
 
-    { phase: 'Tạo đơn', t: 'Bấm Tạo hợp đồng, trả lời định danh khách hàng', src: 'real', who: 'tool',
-      hit: ['contract'], rel: ['order'],
-      goal: 'Biến báo giá thành hợp đồng. Bán mới chỉ có hợp đồng sau bước này.',
+    { phase: 'Tạo đơn', t: 'Tạo hợp đồng: định danh, có số HĐ, nút Thanh toán', src: 'real', who: 'tool',
+      hit: ['order', 'contract', 'receipt', 'minutes'],
+      badge: { order: ['Mã đơn HCMXL0026Z57'], contract: ['Số HĐ SGABP6748'], receipt: ['974.000đ · Chưa TT'], minutes: ['BBĐT chờ ký'] },
+      goal: 'Báo giá thành hợp đồng: có <b>số hợp đồng</b>, <b>khoản thu Chưa thanh toán</b>, BBĐT gửi khách ký trên Hi FPT.',
       shots: [
-        shot('07a-dang-tao-hop-dong.jpg', 'Màn Đang tạo hợp đồng. Ảnh khảo sát ngày 05/11/2026.', [
-          [52, 500, 480, 680, 'Hệ thống làm lần lượt: kiểm tra đơn → tạo phiếu thông tin khách hàng → tạo hợp đồng.']]),
-        shot('07b-dinh-danh.jpg', 'Màn Định danh khách hàng. Ảnh tool Don_SOP chụp ngày 10/11/2026.', [
-          [20, 160, 520, 960, '3 câu bắt buộc: số tầng, nhà riêng hay thuê, có chia phòng cho thuê không.'],
-          [27, 1086, 513, 1151, 'Bấm Hoàn tất.']])],
+        shot('mm10-dinh-danh.jpg', 'Màn Định danh khách hàng.', [
+          [20, 157, 520, 960, '3 câu bắt buộc', '', 'in'],
+          [27, 1085, 513, 1152, 'Hoàn tất', 'green', 't']]),
+        shot('mm11-co-hop-dong.jpg', 'Chi tiết báo giá sau khi tạo hợp đồng (đã che link + QR).', [
+          [20, 225, 262, 348, 'Mã đơn', '', 'b'],
+          [277, 225, 520, 348, 'Số HĐ', 'green', 'b'],
+          [337, 397, 517, 435, 'Báo giá đã khởi tạo', 'dash', 'l'],
+          [20, 975, 520, 1050, 'Đối tượng KH', '', 't'],
+          [27, 1077, 513, 1145, 'Nút đổi thành Thanh toán', 'green', 't']])],
       act: ['Ở Chi tiết báo giá bấm <b>Tạo hợp đồng</b>.', 'Trả lời 3 câu định danh › <b>Hoàn tất</b>.'],
-      out: ['Có <b>mã hợp đồng</b>, quay về màn Chi tiết báo giá, nút Tạo hợp đồng đổi thành Thanh toán.'],
-      data: [['Định danh mẫu', '1 tầng · Nhà riêng · Không chia phòng']],
-      warn: ['Tạo hợp đồng có thể báo lỗi tạm thời ("Đã có lỗi xảy ra!"): bấm Thử lại.'],
-      qc: ['Ô Mã hợp đồng đã có số.'] },
+      out: ['Có số hợp đồng, khoản thu Chưa thanh toán, BBĐT chờ ký (kiểm ở bước Hậu kỳ ①).', 'PTTT online (VNPay-QR): khách thanh toán xong mới sinh <b>khoản thu</b> và <b>phiếu thi công</b>.'],
+      data: [['Mã đơn hàng', 'HCMXL0026Z57'], ['Hợp đồng', 'SGABP6748'], ['Định danh mẫu', '1 tầng · Nhà riêng · Không chia phòng']],
+      warn: ['Tạo hợp đồng có thể báo lỗi tạm thời ("Đã có lỗi xảy ra!"): bấm Thử lại.'] },
 
-    { phase: 'Tạo đơn', t: 'Kết quả: đơn có mã đơn hàng và hợp đồng', src: 'real', who: 'tool',
+    { phase: 'Hậu kỳ', t: 'Hậu kỳ: kiểm đơn, Hi FPT, hợp đồng, khoản thu, phiếu thi công', src: 'real', who: 'qc',
       hit: ['order', 'contract', 'receipt', 'minutes', 'deploy'],
-      badge: { contract: ['Số HĐ SGABP5960'], receipt: ['1.439.000đ · Chưa TT'], minutes: ['BBĐT chờ ký'], deploy: ['Phiếu: theo PTTT', 'guess'] },
-      goal: 'Kiểm tra đơn đã tạo xong và biết hệ thống vừa sinh thêm những gì. Đây là bước cuối của phần tạo đơn.',
-      shots: [shot('08-co-hop-dong.jpg', 'Màn Chi tiết báo giá sau khi tạo hợp đồng. Ảnh tool Don_SOP chụp ngày 10/11/2026 (đã che link báo giá).', [
-        [20, 226, 264, 347, 'Mã đơn hàng.'],
-        [277, 226, 520, 347, 'Mã hợp đồng: đã có (trước đó còn trống).'],
-        [20, 457, 520, 512, 'Link báo giá vẫn gửi khách được.', 'dash'],
-        [26, 1082, 514, 1147, 'Nút Tạo hợp đồng đổi thành Thanh toán: phần hậu kỳ, QC tự làm (bước 9).', 'dash']])],
-      act: ['Ghi lại mã đơn hàng, mã hợp đồng. Tool Don_SOP tự lưu vào lịch sử đơn (orders.csv).'],
-      out: [
-        '<b>PTTT Thanh toán khi triển khai:</b> hệ thống sinh cùng lúc khoản thu, phiếu thi công, biên bản điện tử; đơn Chưa thanh toán.',
-        '<b>PTTT Online:</b> có khoản thu Chưa thanh toán và biên bản điện tử; khách thanh toán xong khoản thu Đã thanh toán, <b>mới sinh phiếu thi công</b>.'],
-      data: [['Mã đơn hàng', 'HCMUU0026VDL'], ['Mã hợp đồng', 'SGABP5960'], ['Gói', 'Internet Giga · Gói 6T (6T+0)'], ['Tổng tiền', '1.439.000đ']],
-      qc: ['Mã đơn, mã hợp đồng, địa chỉ, khách hàng, dịch vụ, tổng tiền đúng như đã nhập.', 'Khoản thu, phiếu thi công, biên bản có hay chưa đúng theo PTTT (xem "Hệ thống trả ra").'] },
-
-    { phase: 'Hậu kỳ', t: 'Sau khi có đơn: thanh toán, lắp đặt, ký biên bản → hóa đơn', src: 'doc', who: 'qc',
-      hit: ['receipt', 'deploy', 'minutes', 'invoice', 'postproc', 'revenue'], rel: ['contract'],
-      goal: 'Đưa đơn đi hết vòng đời để có hóa đơn. Phần này tool Don_SOP <b>không làm</b>, QC tự thao tác.',
-      screen: [{ n: 'App SOP › Chi tiết báo giá › nút Thanh toán', url: '' }],
-      act: [
-        '<b>Thanh toán khoản thu:</b> bấm Thanh toán ở màn Chi tiết báo giá.',
-        '<b>Hoàn tất phiếu thi công</b> (lắp đặt, giao thiết bị).',
-        '<b>Ký biên bản điện tử.</b>'],
-      out: [
-        'Khoản thu Đã thanh toán → nhập cọc → xuất hóa đơn; có cọc thì gạch nợ, hóa đơn Đã thanh toán.',
-        'Dịch vụ trả trước thì add tiền trả trước; phát hành xong thì phân bổ doanh thu.'],
-      guess: ['Thao tác chi tiết từng việc trên SOP (thanh toán, hoàn tất phiếu, ký biên bản) chưa chạy thử; khi QC làm, Claude sẽ chụp màn hình bổ sung.'],
-      qc: ['Lúc đầu đơn Chưa thanh toán; khách thanh toán xong mới sinh thông tin khoản thu (Đã thanh toán).', 'PTTT Online: phiếu thi công chỉ xuất hiện sau khi thanh toán.', 'Có hóa đơn sau khi đủ điều kiện.'],
-      // Ảnh hậu kỳ thật: đơn Mobile HCMXL0026Z57 / SGABP6748 (Internet Giga 3T, VNPay-QR) tool Don_SOP tạo ngày 09/12/2026, QC mở từng nơi, Claude chụp (đã che SĐT, QR, tài khoản)
+      goal: 'Kiểm từng chủ thể hệ thống sinh ra từ đơn trên đúng công cụ.',
       tabs: [
-        { tab: 'Tổng quan' },
         { tab: 'Đơn hàng', src: 'real', hit: ['order'], rel: ['grp-sop'], badge: { order: ['Mã đơn HCMXL0026Z57'], 'grp-sop': ['Gói Giga · 3T (3T+0)'] }, screen: [{ n: 'SPF Web Admin › Order › Chi tiết đơn hàng', url: '' }],
-          goal: 'Kiểm đơn trên SPF. Ảnh của đơn mẫu HCMXL0026Z57 (Giga 3T, tạo ngày 09/12/2026), chụp lúc chưa thanh toán.',
           shots: [
             D9('mh01-don-hang-chung.jpg', 'SPF › Thông tin chung (đã che SĐT).', [[546, 74, 1090, 104, 'HiFPT đã xác nhận · Chưa thanh toán · Chưa ký', '', 'b'], [293, 312, 350, 330, 'Bán mới'],
-              [558, 275, 1205, 650, 'Thông tin khách hàng = thông tin tool nhập trên app', 'blue', 'tr'], [1220, 375, 1860, 398, 'PaymentType VNPay-QR', '', 'b'], [563, 800, 1200, 822, 'SaleChannel Mobile', 'green', 'r']]),
+              [558, 275, 1205, 650, 'Thông tin khách hàng = thông tin đã nhập trên app', 'blue', 'tr'], [1220, 375, 1860, 398, 'PaymentType VNPay-QR', '', 'b'], [563, 800, 1200, 822, 'SaleChannel Mobile', 'green', 'r']]),
             D9('mh02-don-hang-dich-vu.jpg', 'SPF › Thông tin dịch vụ: PolicyId 28920 (INT.26120081).', [[564, 312, 1860, 384, 'Dịch vụ: Net 3T 675k/3T + phí lắp đặt · PolicyId 28920', '', 'b'], [564, 502, 1860, 574, 'Sản phẩm: AC1200T, AX1800C = thiết bị trong chính sách', 'green', 'b']]),
             D9('mh03-don-hang-khac.jpg', 'SPF › Thông tin khác.', [[564, 240, 1860, 280, 'Không có voucher', 'dash', 'r']])],
           qc: ['Tab Thông tin chung › Thông tin khách hàng load đúng thông tin nhập trên app (họ tên, SĐT, địa chỉ, loại nhà).', 'ORDERTYPE Bán mới · <b>SaleChannel Mobile</b> · PaymentType VNPay-QR.', 'Thông tin dịch vụ: gói Giga 3T, PolicyId 28920.', 'Thông tin dịch vụ › block <b>Sản phẩm</b> load theo <b>thiết bị trong chính sách</b> (bảng Thiết bị của chính sách giá): Access Point AC1200T, Internet Hub AX1800C (chính sách INT.26120081).'] },
@@ -483,7 +447,20 @@
   ] };
 
   /* ================= BÁN THÊM ================= */
-  G['sop-ban-them'] = { node: 'grp-sop', group: 'Mobile', tab: 'Bán thêm', tool: 'App SOP', title: 'Lên đơn SOP: Bán thêm thiết bị vào hợp đồng có sẵn (App SOP)', steps: [
+  G['sop-ban-them'] = { node: 'grp-sop', group: 'Mobile', tab: 'Bán thêm', tool: 'App SOP', title: 'Lên đơn App SOP Mobile: Bán thêm thiết bị vào HĐ có sẵn', steps: [
+    { phase: 'Chuẩn bị', t: 'Kiểm tra chính sách thiết bị trên BP', src: 'real', who: 'qc',
+      hit: ['policy'], rel: ['grp-sop'],
+      badge: { policy: ['CS TB.26120012 (ID 28903)'], 'grp-sop': ['App SOP · chưa chọn thiết bị'] },
+      goal: '<b>Phải có chính sách thì mới bán được thiết bị.</b> Danh sách Sản phẩm khác trên App SOP load theo <b>chính sách giá nền thiết bị</b> có kênh bán Mobile, đúng khu vực.',
+      screen: [{ n: 'BP › CS giá › Chính sách giá nền - thiết bị (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
+      shots: [ds('bh12-chinh-sach-thiet-bi.jpg', 1920, 993, 'BP › CS giá › Chính sách giá nền - thiết bị TB.26120012 "QC-CS test thiết bị lẻ - moderm - 08/12" (đã che tài khoản).', [
+        [395, 215, 620, 240, 'Mã CS', '', 'l'], [1165, 245, 1320, 290, 'Kênh Mobile, Desktop, DKOL', 'green', 'b'], [230, 870, 1900, 915, 'Thiết bị AX1800AZ: 1.000.000 / 1.100.000', 'green', 't']])],
+      act: ['Mở BP › CS giá › Chính sách giá nền - thiết bị, tìm TB.26120012.', 'Đối chiếu kênh, khu vực, thiết bị với hợp đồng sẽ bán thêm.'],
+      qc: ['Kênh bán hàng có <b>Mobile</b>; khu vực có <b>Hồ Chí Minh</b>; đang trong hiệu lực.', 'Bảng Thiết bị: Access Point AX1800AZ giá <b>1.000.000</b> (chưa VAT) / <b>1.100.000</b> (có VAT) = tổng tiền của đơn.', 'Thiết bị không có trong chính sách: không hiện ở khung Sản phẩm khác.'],
+      out: ['Đơn mẫu tạo tay trên App SOP ngày 09/12/2026: bán thêm <b>Access Point AX1800AZ</b> vào HĐ SGABP6647, PTTT VNPay-QR. Bước 2 → 7 tạo đơn, bước 8 – 9 Hậu kỳ.'],
+      data: [['Chính sách', 'TB.26120012 (ID 28903)'], ['Thiết bị', 'Access Point AX1800AZ · 1.100.000đ']],
+      terms: TERMS },
+
     // Ảnh thật: đơn HCMXL0026Z5H bán thêm Access Point AX1800AZ vào HĐ SGABP6647, Claude thao tác App SOP staging qua adb ngày 09/12/2026; hậu kỳ QC mở, Claude chụp (đã che SĐT, tài khoản)
     { phase: 'Tạo đơn', t: 'Mở Theo dõi đơn hàng, tab Bán thêm, bấm +', src: 'real', who: 'qc',
       hit: ['grp-sop'], rel: ['contract'],
@@ -492,8 +469,7 @@
       shots: [shot('bm01-tab-ban-them.jpg', 'App SOP › Theo dõi đơn hàng › tab Bán thêm. Ảnh App SOP staging ngày 09/12/2026.', [
         [150, 135, 270, 195, 'Tab Bán thêm', '', 'b'], [442, 1066, 520, 1144, 'Bấm +', '', 'l']])],
       act: ['Trang chủ › ô <b>Đơn hàng</b> › tab <b>Bán thêm</b> › bấm <b>+</b>.'],
-      warn: ['Tool Don_SOP chưa tạo được đơn bán thêm trên App (chỉ tạo qua Desktop): QC tự thao tác.'],
-      terms: TERMS },
+      warn: ['Tool Don_SOP chưa tạo được đơn bán thêm trên App (chỉ tạo qua Desktop): QC tự thao tác.'] },
 
     { phase: 'Tạo đơn', t: 'Tìm hợp đồng theo số hợp đồng, mở hợp đồng, bấm + ở địa chỉ', src: 'real', who: 'qc',
       hit: ['contract'], rel: ['grp-sop'],
@@ -508,16 +484,14 @@
       warn: ['Hợp đồng đã chấm dứt thì không bán thêm được.'],
       qc: ['Thông tin hợp đồng hiện đúng khách, đối tượng KH, địa chỉ.'] },
 
-    { phase: 'Tạo đơn', t: 'Chọn Sản phẩm khác, chọn thiết bị (theo chính sách thiết bị lẻ)', src: 'real', who: 'qc',
-      hit: ['policy'], rel: ['grp-sop', 'contract'],
+    { phase: 'Tạo đơn', t: 'Chọn Sản phẩm khác, chọn thiết bị', src: 'real', who: 'qc',
+      hit: ['grp-sop'], rel: ['policy', 'contract'],
       badge: { policy: ['CS TB.26120012 (ID 28903)'], 'grp-sop': ['Access Point AX1800AZ · SL 1'] },
       goal: 'Chọn thiết bị bán thêm. Danh sách thiết bị load theo <b>chính sách giá nền thiết bị</b> có kênh bán Mobile, đúng khu vực.',
       shots: [
         shot('bm04-chon-dich-vu.jpg', 'Màn Dịch vụ: địa chỉ, đối tượng KH lấy theo hợp đồng.', [[270, 703, 395, 809, 'Sản phẩm khác = thiết bị lẻ', '', 't']]),
         shot('bm05-chon-thiet-bi.jpg', 'Khung Sản phẩm khác: Modem › Access Point AX1800AZ · SL 1 · Mới · TIN/PNC · Thu hồi Không.', [
-          [14, 300, 526, 340, 'Loại thiết bị · Thiết bị', '', 'b'], [14, 372, 526, 412, 'Số lượng · Tình trạng', '', 'b'], [14, 443, 526, 483, 'Đơn vị triển khai · Thu hồi', 'dash', 'b'], [20, 1065, 520, 1130, 'Xác nhận', '', 't']]),
-        ds('bh12-chinh-sach-thiet-bi.jpg', 1920, 993, 'BP › CS giá › Chính sách giá nền - thiết bị TB.26120012 "QC-CS test thiết bị lẻ - moderm - 08/12" (đã che tài khoản).', [
-          [395, 215, 620, 240, 'Mã CS', '', 'l'], [1165, 245, 1320, 290, 'Kênh Mobile, Desktop, DKOL', 'green', 'b'], [230, 870, 1900, 915, 'Thiết bị AX1800AZ: 1.000.000 / 1.100.000', 'green', 't']])],
+          [14, 300, 526, 340, 'Loại thiết bị · Thiết bị', '', 'b'], [14, 372, 526, 412, 'Số lượng · Tình trạng', '', 'b'], [14, 443, 526, 483, 'Đơn vị triển khai · Thu hồi', 'dash', 'b'], [20, 1065, 520, 1130, 'Xác nhận', '', 't']])],
       act: ['Bấm <b>Sản phẩm khác</b> › chọn Loại thiết bị <b>Modem</b> › Thiết bị <b>Access Point AX1800AZ</b> › nhập Số lượng <b>1</b> › <b>Xác nhận</b>.'],
       data: [['Thiết bị', 'Access Point AX1800AZ · Mới · TIN/PNC · SL 1'], ['Chính sách', 'TB.26120012 (ID 28903)']],
       qc: ['Danh sách thiết bị = bảng Thiết bị của chính sách giá nền thiết bị (kênh Mobile, khu vực HCM).', 'Tình trạng, Đơn vị triển khai, Thu hồi tự điền theo chính sách.'] },
@@ -596,7 +570,7 @@
      ② Đã thanh toán: khách trả xong mới sinh thông tin khoản thu (Đã thanh toán) và phiếu thi công. */
   const PAID = ['Khoản thu', 'Phiếu thi công'];
   const SPLIT = {
-    'sop-desktop-ban-moi': ['1.159.000đ', 'HĐ SGABP6796'], 'sop-desktop-ban-them': ['1.199.000đ', 'HĐ SGABP6639'], 'sop-ban-moi': ['974.000đ', 'HĐ SGABP6748 (đơn mẫu HCMXL0026Z57)'] };
+    'sop-desktop-ban-moi': ['1.159.000đ', 'HĐ SGABP6796'], 'sop-desktop-ban-them': ['1.199.000đ', 'HĐ SGABP6639'], 'sop-ban-moi': ['974.000đ', 'HĐ SGABP6748'] };
   Object.entries(SPLIT).forEach(([key, [amt, hd]]) => {
     const S = G[key].steps, i = S.findIndex(x => x.phase === 'Hậu kỳ' && x.tabs);
     if (i < 0) return;
