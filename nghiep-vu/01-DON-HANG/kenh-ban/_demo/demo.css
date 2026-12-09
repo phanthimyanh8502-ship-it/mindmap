@@ -164,3 +164,8 @@ span.gd-url { color: var(--muted); }
 .gd-lbbar { position: fixed; left: 50%; bottom: 2vh; transform: translateX(-50%); z-index: 81; max-width: min(900px, 86vw); padding: 6px 14px; border-radius: 10px; background: rgba(15,20,28,.88); color: #fff; font: 600 13px/1.4 var(--font-body); text-align: center; cursor: default; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
 .gd-lbbar span { display: block; font-weight: 400; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gd-lb { padding-bottom: 12vh; }
+/* Tài liệu dài (hợp đồng, BBĐT): khung cuộn trong hướng dẫn, phóng to thì rộng gần bằng bản gốc */
+.gd-docwrap { flex: none; height: min(460px, 60vh); overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; overscroll-behavior: contain; }
+.gd-docwrap .gd-shot.doc { margin: 0; border: 0; border-radius: 0; }
+.gd-dochint { margin: 4px 0 10px; font-size: 12px; color: var(--muted, #6b7280); text-align: center; }
+.gd-lb .gd-shot.doc { width: min(1000px, 100%); }

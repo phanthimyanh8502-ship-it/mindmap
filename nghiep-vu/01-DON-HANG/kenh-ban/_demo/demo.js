@@ -160,14 +160,17 @@ function gdShow(i, sub = 0) {
 }
 function gdShot(sh, idx = 0, n0 = 0, lb = false) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
-  return '<figure class="gd-shot' + (sh.h > sh.w * 1.3 ? ' tall' : '') + '" data-k="' + idx + '" data-n0="' + n0 + '"><img src="' + gdEsc(sh.img) + '" width="' + sh.w + '" height="' + sh.h + '" alt="' + gdEsc(sh.cap) + '">' +
+  // Ảnh dọc: điện thoại (hẹp) = tall; tài liệu dài (hợp đồng, BBĐT…) = doc, trong khung hướng dẫn nằm trong ô cuộn được
+  const long = sh.h > sh.w * 1.3, doc = long && sh.w >= 800;
+  return (doc && !lb ? '<div class="gd-docwrap" title="Cuộn để xem hết, bấm để phóng to">' : '') + '<figure class="gd-shot' + (doc ? ' doc' : long ? ' tall' : '') + '" data-k="' + idx + '" data-n0="' + n0 + '"><img src="' + gdEsc(sh.img) + '" width="' + sh.w + '" height="' + sh.h + '" alt="' + gdEsc(sh.cap) + '">' +
     sh.marks.map(m => {
       // Chữ ghi thẳng lên ảnh, cạnh khung: m[6] = vị trí chữ t (trên) | b (dưới, mặc định) | l (trái) | r (phải) | in (trong, góc trên phải)
       const pos = m[6] || 'b', room = pos === 'l' || pos[1] === 'r' ? m[2] - (pos === 'l' ? m[2] - m[0] : 0) : pos === 'r' ? sh.w - m[2] : pos === 'in' ? m[2] - m[0] : sh.w - m[0];
       return '<span class="gd-mk' + (m[5] ? ' ' + m[5] : '') + '" style="left:' + pc(m[0], sh.w) + ';top:' + pc(m[1], sh.h) + ';width:' + pc(m[2] - m[0], sh.w) + ';height:' + pc(m[3] - m[1], sh.h) + '">' +
         (m[4] ? '<em class="gd-lbl ' + pos + '" style="max-width:' + (Math.min(room - 12, sh.w * .48) / sh.w * 100).toFixed(1) + 'cqw">' + gdEsc(m[4]) + '</em>' : '') + '</span>';
     }).join('') + (sh.marks.some(m => m[4]) ? '<button type="button" class="gd-lbtg" title="Ẩn / hiện chữ chú thích để xem phần ảnh bị che (rê chuột lên 1 chữ cũng làm chữ đó mờ đi)">Ẩn chữ</button>' : '') +
-    (lb ? '' : '<button type="button" class="gd-zoom" title="Phóng to ảnh" aria-label="Phóng to ảnh">⤢</button>') + '</figure>';
+    (lb ? '' : '<button type="button" class="gd-zoom" title="Phóng to ảnh" aria-label="Phóng to ảnh">⤢</button>') + '</figure>' +
+    (doc && !lb ? '</div><div class="gd-dochint">↕ Cuộn trong khung để xem hết tài liệu, hoặc bấm ⤢ để phóng to</div>' : '');
 }
 document.getElementById('gdBody').addEventListener('click', e => {
   const m = e.target.closest('[data-mode]');

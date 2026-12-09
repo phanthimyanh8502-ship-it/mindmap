@@ -123,7 +123,7 @@
     { phase: 'Tạo đơn', t: 'Nhập thông tin khách hàng', src: 'real', who: 'qc',
       hit: ['grp-sop'],
       goal: 'Người mua và SĐT nhận SMS (link thanh toán, ký hợp đồng trên Hi FPT).',
-      shots: [D9('dm05-thong-tin-khach-hang.jpg', 'Tạo báo giá › Thông tin khách hàng › Cập nhật (đã che SĐT).', [
+      shots: [D9('dm05-thong-tin-khach-hang.jpg', 'Tạo báo giá › Thông tin khách hàng › Cập nhật.', [
         [23, 362, 1897, 413, 'Họ tên (bắt buộc).'], [23, 471, 1897, 521, 'SĐT giao dịch, nhận SMS (bắt buộc): dùng SĐT test.'],
         [23, 579, 1897, 630, 'Email: không bắt buộc.', 'dash'], [23, 922, 1897, 970, 'Xác nhận & Lưu.']])] },
 
@@ -132,7 +132,7 @@
       badge: { policy: ['CS INT.26070136 · INT.26070137'] },
       goal: 'Thấy rõ chuỗi load: đối tượng khách hàng → chính sách → phương thức thanh toán.',
       shots: [
-        D9('dm06-doi-tuong-khach-hang.jpg', 'Popup Đối tượng khách hàng (đã che SĐT).', [[678, 600, 1243, 650, 'Cá nhân › Gia đình.']]),
+        D9('dm06-doi-tuong-khach-hang.jpg', 'Popup Đối tượng khách hàng.', [[678, 600, 1243, 650, 'Cá nhân › Gia đình.']]),
         D9('dm07-chon-pttt.jpg', 'Popup Chọn phương thức thanh toán: danh sách load theo chính sách.', [
           [662, 180, 1258, 240, 'Mẫu chọn VNPay-QR (thanh toán online).'], [662, 250, 1258, 320, 'Thanh toán khi triển khai (trả lúc lắp).', 'dash']])],
       act: ['Chọn <b>Đối tượng khách hàng</b>.', 'Mở ô PTTT, chọn phương thức (mẫu: <b>VNPay-QR</b>).'],
@@ -165,10 +165,10 @@
       badge: { order: ['Mã đơn HCMXL0026Z4S'], policy: ['CS INT.26070136 (ID 22131) · PMH CA5024TESTNET'] },
       goal: 'Có mã đơn hàng và link báo giá gửi khách. Chính sách (câu lệnh giá, PTTT, phiếu mua hàng) được chốt vào đơn từ bước này. <b>Chưa có hợp đồng.</b>',
       shots: [
-        ds('dm11-chi-tiet-bao-gia.jpg', 1920, 2126, 'Chi tiết báo giá ngay sau khi tạo (đã che link + QR báo giá).', [
+        ds('dm11-chi-tiet-bao-gia.jpg', 1920, 2126, 'Chi tiết báo giá ngay sau khi tạo.', [
           [22, 132, 950, 228, 'Mã đơn hàng.'], [970, 132, 1897, 228, 'Mã hợp đồng còn trống.'], [22, 335, 1897, 385, 'Link báo giá + QR gửi khách.', 'dash'],
           [22, 1498, 1897, 1550, 'PTTT VNPay-QR.'], [22, 1915, 1897, 1960, 'Chưa thanh toán.'], [20, 2047, 1897, 2096, 'Bấm Tạo hợp đồng.']]),
-        ds('dm12-link-bao-gia.jpg', 1920, 1055, 'Mở link báo giá: trang khách xem trên staging.fpt.vn (đã che email nhân viên).', [
+        ds('dm12-link-bao-gia.jpg', 1920, 1055, 'Mở link báo giá: trang khách xem trên staging.fpt.vn.', [
           [524, 295, 1396, 347, 'Mã đơn.'], [539, 665, 1380, 815, 'Internet FGame 3 tháng + phí lắp đặt + thiết bị WiFi.'],
           [539, 845, 1380, 905, 'Ưu đãi CA5024TESTNET.'], [539, 940, 1380, 990, 'Cần thanh toán 1.159.000đ.']])],
       data: [['Mã đơn', 'HCMXL0026Z4S'], ['Trạng thái', 'Báo giá đã khởi tạo · Chưa thanh toán']] },
@@ -177,7 +177,7 @@
       hit: ['contract', 'receipt', 'minutes'], rel: ['order'],
       badge: { contract: ['Số HĐ SGABP6796'], receipt: ['1.159.000đ · Chưa TT'], minutes: ['BBĐT chờ ký'] },
       goal: 'Báo giá thành hợp đồng: có <b>số hợp đồng</b>, <b>khoản thu Chưa thanh toán</b>, BBĐT gửi khách ký trên Hi FPT.',
-      shots: [ds('dm13-co-hop-dong.jpg', 1920, 2196, 'Chi tiết báo giá sau khi tạo hợp đồng (đã che link + QR).', [
+      shots: [ds('dm13-co-hop-dong.jpg', 1920, 2196, 'Chi tiết báo giá sau khi tạo hợp đồng.', [
         [968, 132, 1897, 228, 'Mã hợp đồng SGABP6796.'], [22, 1425, 1897, 1490, 'Book Port (mẫu là bookport ảo).', 'dash'],
         [20, 2125, 1897, 2175, 'Nút đổi thành Thanh toán.']])],
       act: ['Bấm <b>Tạo hợp đồng</b> (trả lời định danh nếu được hỏi).'],
@@ -190,24 +190,31 @@
       tabs: [
         { tab: 'Đơn hàng', hit: ['order'], screen: [{ n: 'SPF Web Admin › Order › Chi tiết đơn hàng', url: '' }],
           shots: [
-            D9('dh01-don-hang-chung.jpg', 'SPF › Thông tin chung (đã che SĐT).', [[558, 275, 1205, 650, 'Thông tin khách hàng = thông tin đã nhập (họ tên, SĐT, email, địa chỉ, loại nhà)', 'blue', 'tr'], [558, 690, 1205, 830, 'Phân loại = đối tượng KH đã chọn', 'dash', 'r'], [546, 74, 1090, 104, 'HiFPT đã xác nhận · Chưa thanh toán · Đã ký.'], [293, 312, 350, 330, 'Bán mới.'],
+            D9('dh01-don-hang-chung.jpg', 'SPF › Thông tin chung.', [[558, 275, 1205, 650, 'Thông tin khách hàng = thông tin đã nhập (họ tên, SĐT, email, địa chỉ, loại nhà)', 'blue', 'tr'], [558, 690, 1205, 830, 'Phân loại = đối tượng KH đã chọn', 'dash', 'r'], [546, 74, 1090, 104, 'HiFPT đã xác nhận · Chưa thanh toán · Đã ký.'], [293, 312, 350, 330, 'Bán mới.'],
               [1220, 375, 1860, 398, 'PaymentType VNPay-QR.'], [563, 800, 1200, 822, 'SaleChannel Desktop.']]),
             D9('dh02-don-hang-dich-vu.jpg', 'SPF › Thông tin dịch vụ: PolicyId 22131 (INT.26070136).', [[564, 312, 1860, 384, 'Dịch vụ: PolicyId 22131 = chính sách đã chọn', '', 'b'], [564, 502, 1860, 540, 'Sản phẩm: Access Point AC1200C = thiết bị trong chính sách', 'green', 'b']]),
             D9('dh03-don-hang-khac.jpg', 'SPF › Thông tin khác.', [[564, 235, 1860, 355, 'Voucher CA5024TESTNET −40.000.'], [564, 445, 1860, 560, 'Hợp đồng điện tử: Đã ký, Đã gen.']])],
           qc: ['Tab Thông tin chung › <b>Thông tin khách hàng</b> load đúng thông tin khách hàng đã nhập: FullName, PhoneSMS, Email (bước Thông tin KH), FullAddressMain, TypeHouseMain (bước Nhập địa chỉ).', 'Phân loại: CusType Cá nhân, CusTypeL2 Gia đình, ObjectType Đối tượng khác đúng đối tượng KH đã chọn.', 'ORDERTYPE Bán mới, SaleChannel Desktop, PaymentType đúng PTTT đã chọn.', 'Thông tin dịch vụ › block <b>Sản phẩm</b> load theo <b>thiết bị trong chính sách</b> (bảng Thiết bị của chính sách giá): Access Point AC1200C (bước 1, ⑩).'] },
         { tab: 'Hợp đồng', hit: ['contract'], screen: [{ n: 'Inside › Quản lý hợp đồng › Tình trạng', url: '' }],
-          shots: [D9('dh04-hop-dong.jpg', 'Inside › Chi tiết tình trạng hợp đồng (đã che tài khoản).', [[196, 270, 590, 298, 'Số HĐ SGABP6796.'], [612, 238, 995, 265, 'Loại thuê bao F-Game.']])] },
+          shots: [D9('dh04-hop-dong.jpg', 'Inside › Chi tiết tình trạng hợp đồng.', [[196, 270, 590, 298, 'Số HĐ SGABP6796.'], [612, 238, 995, 265, 'Loại thuê bao F-Game.']])] },
         { tab: 'Khoản thu', hit: ['receipt'], badge: { receipt: ['1.159.000đ · Đã TT'] }, goal: 'Thanh toán xong mới sinh thông tin khoản thu.', screen: [{ n: 'Inside › Foxpay › Đối soát khoản thu online', url: '' }],
           shots: [D9('dh05-khoan-thu.jpg', 'Lọc Tình trạng: Đã thanh toán, tìm theo số hợp đồng SGABP6796 (chụp sau khi khách trả VNPay-QR).', [[154, 537, 1918, 566, 'SG26S4120037 · 1.053.636 + VAT 105.364 = 1.159.000đ · Đã thanh toán.', 'green']])],
           qc: ['Lúc đầu đơn Chưa thanh toán; khách thanh toán xong mới sinh thông tin khoản thu (Đã thanh toán).'] },
         { tab: 'Thanh toán & BBĐT', hit: ['minutes', 'receipt'], screen: [{ n: 'Hi FPT › Hợp đồng/Phụ lục (link gửi qua SMS)', url: '' }],
           shots: [
-            D9('dh08-xac-nhan-vneid.jpg', 'Hi FPT › tab Xác nhận HĐ/PLHĐ. Ảnh minh hoạ: nút Xác thực với VNeID ghép từ màn chưa ký (đơn mẫu đã ký). Đã che SĐT.', [[1169, 907, 1585, 960, 'Xác thực với VNeID để ký.']]),
-            ds('dh07-bbdt.jpg', 1000, 4262, 'Hợp đồng / BBĐT trang 1–3 (đã che SĐT).', [])],
+            D9('dh08-xac-nhan-vneid.jpg', 'Hi FPT › tab Xác nhận HĐ/PLHĐ. Ảnh minh hoạ: nút Xác thực với VNeID ghép từ màn chưa ký (đơn mẫu đã ký).', [[1169, 907, 1585, 960, 'Xác thực với VNeID để ký.']]),
+            ds('dh07-bbdt.jpg', 1000, 4262, 'Hợp đồng / BBĐT trang 1–3 (đã ký).', [
+              [55, 95, 470, 128, 'HĐ số SGABP6796', '', 'r'],
+              [120, 240, 945, 560, 'Bên sử dụng dịch vụ (Bên A) = thông tin nhập trên Web SOP', 'green', 'in'],
+              [160, 1500, 640, 1532, 'Gói F-Game-3T', '', 'r'],
+              [110, 1942, 980, 1974, 'Ưu đãi đã tick (phiếu mua hàng)', 'dash', 'b'],
+              [140, 2200, 960, 2345, 'Tổng giá 1.159.000 · chi phí lắp đặt 299.000', 'green', 'in'],
+              [160, 3810, 990, 3880, 'Đã ký: thời gian, SĐT xác nhận OTP', 'green', 't']])],
+          qc: ['Bên A (họ tên, địa chỉ lắp đặt) = thông tin khách hàng nhập trên Web SOP.', 'HĐ số = số hợp đồng; gói F-Game-3T; Tổng giá 1.159.000 (đã trừ phiếu 40.000), chi phí lắp đặt 299.000.'],
           act: ['Khách mở link SMS: tab <b>Thanh Toán</b> quét QR VNPay; tab <b>Xác nhận HĐ/PLHĐ</b> ký.'] },
         { tab: 'Phiếu thi công', hit: ['deploy'], screen: [{ n: 'Inside V5 › Thông tin triển khai', url: '' }],
           badge: { deploy: ['TK.SGABP6796.2612091124'] },
-          shots: [ds('dh06-phieu-thi-cong.jpg', 1920, 1974, 'Phiếu thi công sinh sau khi thanh toán (đã che SĐT, tài khoản, thông tin Sales).', [
+          shots: [ds('dh06-phieu-thi-cong.jpg', 1920, 1974, 'Phiếu thi công sinh sau khi thanh toán.', [
             [336, 52, 560, 75, 'Mã PTC.'], [512, 372, 625, 395, 'Chưa phân công.'], [345, 1000, 1875, 1040, 'Vật tư Access Point AC1200C · CS INT.26070136.'],
             [1262, 1800, 1880, 1835, 'Khoản thu trên phiếu: Không có khoản thu (đã trả online).']])],
           qc: ['PTTT online: PTC chỉ có sau khi thanh toán.', 'Vật tư triển khai mang <b>mã chính sách INT.26070136</b> (đúng chính sách ở bước 1).'] }
@@ -269,21 +276,26 @@
       goal: 'Kiểm từng chủ thể của đơn bán thêm.',
       tabs: [
         { tab: 'Đơn hàng', hit: ['order'], screen: [{ n: 'SPF Web Admin › Chi tiết đơn hàng', url: '' }],
-          shots: [D9('bh01-don-hang-chung.jpg', 'SPF › Thông tin chung (đã che SĐT).', [[558, 275, 1205, 650, 'Thông tin khách hàng = khách hàng của HĐ gốc SGABP6639', 'blue', 'tr'], [293, 312, 355, 330, 'Bán thêm.'], [1220, 375, 1860, 398, 'VNPay-QR.'], [563, 800, 1200, 822, 'SaleChannel Desktop.']]),
+          shots: [D9('bh01-don-hang-chung.jpg', 'SPF › Thông tin chung.', [[558, 275, 1205, 650, 'Thông tin khách hàng = khách hàng của HĐ gốc SGABP6639', 'blue', 'tr'], [293, 312, 355, 330, 'Bán thêm.'], [1220, 375, 1860, 398, 'VNPay-QR.'], [563, 800, 1200, 822, 'SaleChannel Desktop.']]),
             D9('bh02-don-hang-dich-vu.jpg', 'SPF › Thông tin dịch vụ.', [[564, 312, 1860, 384, 'Dịch vụ: PolicyId 22131 = chính sách đã chọn', '', 'b'], [564, 502, 1860, 540, 'Sản phẩm: Access Point AC1200C = thiết bị trong chính sách', 'green', 'b']]),
             D9('bh03-don-hang-khac.jpg', 'SPF › Thông tin khác.', [[564, 235, 1860, 290, 'Không có voucher.'], [564, 460, 1860, 495, 'Hợp đồng điện tử: Chờ ký, Đã gen.']])],
           qc: ['Tab Thông tin chung › <b>Thông tin khách hàng</b> load theo khách hàng của HĐ gốc (họ tên, SĐT, địa chỉ lắp đặt).', 'ORDERTYPE Bán thêm, SaleChannel Desktop, PaymentType VNPay-QR.', 'Thông tin dịch vụ › block <b>Sản phẩm</b> load theo <b>thiết bị trong chính sách</b> (bảng Thiết bị của chính sách giá): Access Point AC1200C.'] },
         { tab: 'Thanh toán & BBĐT', hit: ['minutes', 'receipt'], screen: [{ n: 'Hi FPT › Hợp đồng/Phụ lục', url: '' }],
-          shots: [ds('bh04-hifpt-thanh-toan.jpg', 1920, 1200, 'Tab Thanh Toán (đã che QR).', [[329, 275, 1577, 562, 'HĐ SGABP6639 · đơn HCMXL0026Z4Z · 1.199.000đ · Chưa thanh toán.'], [840, 676, 1066, 905, 'QR VNPay.', 'dash']]),
-            D9('bh05-hifpt-xac-nhan.jpg', 'Tab Xác nhận HĐ/PLHĐ (đã che SĐT).', [[305, 890, 1600, 975, 'Tick đồng ý › Xác nhận.']]),
-            ds('bh06-bbdt.jpg', 1000, 4282, 'BBĐT trang 1–3: gói F-Game-3T, tổng 1.199.000đ (đã che SĐT).', [])] },
+          shots: [ds('bh04-hifpt-thanh-toan.jpg', 1920, 1200, 'Tab Thanh Toán.', [[329, 275, 1577, 562, 'HĐ SGABP6639 · đơn HCMXL0026Z4Z · 1.199.000đ · Chưa thanh toán.'], [840, 676, 1066, 905, 'QR VNPay.', 'dash']]),
+            D9('bh05-hifpt-xac-nhan.jpg', 'Tab Xác nhận HĐ/PLHĐ.', [[305, 890, 1600, 975, 'Tick đồng ý › Xác nhận.']]),
+            ds('bh06-bbdt.jpg', 1000, 4282, 'BBĐT trang 1–3: gói F-Game-3T, tổng 1.199.000đ.', [
+              [55, 95, 470, 128, 'HĐ số = HĐ gốc SGABP6639', '', 'r'],
+              [120, 240, 945, 560, 'Bên A = khách hàng của HĐ gốc', 'green', 'in'],
+              [160, 1500, 640, 1532, 'Gói F-Game-3T', '', 'r'],
+              [140, 2210, 960, 2355, 'Tổng giá 1.199.000 · chi phí lắp đặt 299.000', 'green', 'in']])],
+          qc: ['HĐ số giữ nguyên HĐ gốc SGABP6639; Bên A là khách hàng của HĐ gốc.', 'Gói F-Game-3T; Tổng giá 1.199.000, chi phí lắp đặt 299.000.'] },
         { tab: 'Hợp đồng', hit: ['contract'], screen: [{ n: 'Inside › Tình trạng hợp đồng', url: '' }],
-          shots: [ds('bh07-hop-dong.jpg', 1920, 2045, 'HĐ gốc SGABP6639 (đã che tài khoản).', [[196, 270, 590, 298, 'Số HĐ không đổi.']])] },
+          shots: [ds('bh07-hop-dong.jpg', 1920, 2045, 'HĐ gốc SGABP6639.', [[196, 270, 590, 298, 'Số HĐ không đổi.']])] },
         { tab: 'Khoản thu', hit: ['receipt'], badge: { receipt: ['1.199.000đ · Đã TT'] }, goal: 'Thanh toán xong mới sinh thông tin khoản thu.', screen: [{ n: 'Inside › Foxpay › Đối soát khoản thu online', url: '' }],
           shots: [D9('bh08-khoan-thu.jpg', 'Lọc Tình trạng: Đã thanh toán, tìm theo số hợp đồng SGABP6639 (chụp sau khi khách trả VNPay-QR).', [[154, 537, 1918, 566, 'SG26S3583742 · 1.090.000 + VAT 109.000 = 1.199.000đ · Đã thanh toán.', 'green']])] },
         { tab: 'Phiếu thi công', hit: ['deploy'], screen: [{ n: 'Inside V5 › Thông tin triển khai', url: '' }],
           badge: { deploy: ['TK.SGABP6639.2612091145'] },
-          shots: [ds('bh09-phieu-thi-cong.jpg', 1920, 2120, 'PTC của đơn bán thêm (đã che SĐT, tài khoản, thông tin Sales).', [
+          shots: [ds('bh09-phieu-thi-cong.jpg', 1920, 2120, 'PTC của đơn bán thêm.', [
             [13, 530, 320, 735, 'PTC mới; phiếu cũ của lần bán mới vẫn nằm dưới.'], [347, 935, 1890, 1003, 'Loại giao dịch: Bán thêm.'],
             [347, 1155, 1890, 1192, 'Vật tư AP AC1200C · INT.26070136.'], [1270, 1958, 1890, 1990, 'Không có khoản thu (đã trả online).']])] }
       ] }
@@ -327,7 +339,7 @@
       hit: ['grp-sop'],
       goal: 'Vào đúng chỗ tạo đơn bán mới. Danh sách này cũng là nơi tìm lại đơn đã tạo.',
       shots: [
-        shot('mm01-theo-doi-don-hang.jpg', 'Trang chủ › ô Đơn hàng › Theo dõi đơn hàng (đã che các đơn khác).', [
+        shot('mm01-theo-doi-don-hang.jpg', 'Trang chủ › ô Đơn hàng › Theo dõi đơn hàng.', [
           [30, 142, 147, 192, 'Tab Bán mới', '', 'b'],
           [15, 217, 525, 1050, 'Danh sách đơn đã tạo', 'dash', 'in'],
           [442, 1065, 518, 1143, 'Bấm +', 'green', 'l']]),
@@ -384,7 +396,7 @@
     { phase: 'Tạo đơn', t: 'Nhập thông tin khách hàng', src: 'real', who: 'tool',
       hit: ['grp-sop'],
       goal: 'Lưu người mua: tên, số điện thoại nhận SMS. Hợp đồng, BBĐT và link Hi FPT gửi theo số này.',
-      shots: [shot('mm08-thong-tin-khach-hang.jpg', 'Màn Thông tin khách hàng (đã che SĐT).', [
+      shots: [shot('mm08-thong-tin-khach-hang.jpg', 'Màn Thông tin khách hàng.', [
         [20, 180, 495, 352, 'Ảnh CCCD / Quét QR', 'dash', 'b'],
         [20, 520, 520, 578, 'Họ tên', '', 'b'],
         [20, 639, 520, 696, 'SĐT nhận SMS', '', 'b'],
@@ -398,7 +410,7 @@
       hit: ['order'], rel: ['grp-sop', 'policy'],
       badge: { order: ['Báo giá · 974.000đ'] },
       goal: 'Chốt báo giá: chính sách (giá, PTTT) được chốt vào đơn, có <b>mã đơn hàng</b>, chưa có hợp đồng.',
-      shots: [shot('mm09-canh-bao-trung-don.jpg', 'Bấm Tạo báo giá, app cảnh báo trùng đơn (đã che danh sách HĐ của người khác).', [
+      shots: [shot('mm09-canh-bao-trung-don.jpg', 'Bấm Tạo báo giá, app cảnh báo trùng đơn.', [
         [60, 468, 485, 562, 'Trùng địa chỉ / SĐT với đơn khác', 'dash', 'b'],
         [270, 819, 480, 885, 'Xác nhận để vẫn tạo', 'green', 'b'],
         [21, 1002, 519, 1047, 'Tổng 974.000đ', '', 't'],
@@ -416,7 +428,7 @@
         shot('mm10-dinh-danh.jpg', 'Màn Định danh khách hàng.', [
           [20, 157, 520, 960, '3 câu bắt buộc', '', 'in'],
           [27, 1085, 513, 1152, 'Hoàn tất', 'green', 't']]),
-        shot('mm11-co-hop-dong.jpg', 'Chi tiết báo giá sau khi tạo hợp đồng (đã che link + QR).', [
+        shot('mm11-co-hop-dong.jpg', 'Chi tiết báo giá sau khi tạo hợp đồng.', [
           [20, 225, 262, 348, 'Mã đơn', '', 'b'],
           [277, 225, 520, 348, 'Số HĐ', 'green', 'b'],
           [337, 397, 517, 435, 'Báo giá đã khởi tạo', 'dash', 'l'],
@@ -433,19 +445,24 @@
       tabs: [
         { tab: 'Đơn hàng', src: 'real', hit: ['order'], rel: ['grp-sop'], badge: { order: ['Mã đơn HCMXL0026Z57'], 'grp-sop': ['Gói Giga · 3T (3T+0)'] }, screen: [{ n: 'SPF Web Admin › Order › Chi tiết đơn hàng', url: '' }],
           shots: [
-            D9('mh01-don-hang-chung.jpg', 'SPF › Thông tin chung (đã che SĐT).', [[546, 74, 1090, 104, 'HiFPT đã xác nhận · Chưa thanh toán · Chưa ký', '', 'b'], [293, 312, 350, 330, 'Bán mới'],
+            D9('mh01-don-hang-chung.jpg', 'SPF › Thông tin chung.', [[546, 74, 1090, 104, 'HiFPT đã xác nhận · Chưa thanh toán · Chưa ký', '', 'b'], [293, 312, 350, 330, 'Bán mới'],
               [558, 275, 1205, 650, 'Thông tin khách hàng = thông tin đã nhập trên app', 'blue', 'tr'], [1220, 375, 1860, 398, 'PaymentType VNPay-QR', '', 'b'], [563, 800, 1200, 822, 'SaleChannel Mobile', 'green', 'r']]),
             D9('mh02-don-hang-dich-vu.jpg', 'SPF › Thông tin dịch vụ: PolicyId 28920 (INT.26120081).', [[564, 312, 1860, 384, 'Dịch vụ: Net 3T 675k/3T + phí lắp đặt · PolicyId 28920', '', 'b'], [564, 502, 1860, 574, 'Sản phẩm: AC1200T, AX1800C = thiết bị trong chính sách', 'green', 'b']]),
             D9('mh03-don-hang-khac.jpg', 'SPF › Thông tin khác.', [[564, 240, 1860, 280, 'Không có voucher', 'dash', 'r']])],
           qc: ['Tab Thông tin chung › Thông tin khách hàng load đúng thông tin nhập trên app (họ tên, SĐT, địa chỉ, loại nhà).', 'ORDERTYPE Bán mới · <b>SaleChannel Mobile</b> · PaymentType VNPay-QR.', 'Thông tin dịch vụ: gói Giga 3T, PolicyId 28920.', 'Thông tin dịch vụ › block <b>Sản phẩm</b> load theo <b>thiết bị trong chính sách</b> (bảng Thiết bị của chính sách giá): Access Point AC1200T, Internet Hub AX1800C (chính sách INT.26120081).'] },
         { tab: 'Thanh toán & BBĐT', src: 'real', hit: ['minutes', 'receipt'], screen: [{ n: 'Hi FPT › Hợp đồng/Phụ lục (link gửi qua SMS)', url: '' }],
           shots: [
-            ds('mh04-hifpt-thanh-toan.jpg', 1920, 1200, 'Hi FPT › tab Thanh Toán (đã che QR).', [[329, 275, 1577, 562, 'HĐ SGABP6748 · đơn HCMXL0026Z57 · 974.000đ · Chưa thanh toán', '', 'b'], [840, 676, 1066, 905, 'QR VNPay', 'dash', 'r']]),
-            D9('mh05-hifpt-xac-nhan.jpg', 'Hi FPT › tab Xác nhận HĐ/PLHĐ (đã che SĐT).', [[1170, 906, 1584, 960, 'Xác thực với VNeID để ký', '', 't']]),
-            ds('mh06-bbdt.jpg', 1000, 4242, 'Hợp đồng / BBĐT trang 1–3 (đã che SĐT).', [])],
+            ds('mh04-hifpt-thanh-toan.jpg', 1920, 1200, 'Hi FPT › tab Thanh Toán.', [[329, 275, 1577, 562, 'HĐ SGABP6748 · đơn HCMXL0026Z57 · 974.000đ · Chưa thanh toán', '', 'b'], [840, 676, 1066, 905, 'QR VNPay', 'dash', 'r']]),
+            D9('mh05-hifpt-xac-nhan.jpg', 'Hi FPT › tab Xác nhận HĐ/PLHĐ.', [[1170, 906, 1584, 960, 'Xác thực với VNeID để ký', '', 't']]),
+            ds('mh06-bbdt.jpg', 1000, 4242, 'Hợp đồng / BBĐT trang 1–3.', [
+              [55, 95, 470, 128, 'HĐ số SGABP6748', '', 'r'],
+              [120, 240, 945, 560, 'Bên sử dụng dịch vụ (Bên A) = thông tin nhập trên app', 'green', 'in'],
+              [160, 1490, 640, 1522, 'Gói Giga-3T', '', 'r'],
+              [140, 2190, 960, 2335, 'Tổng giá 974.000 · chi phí lắp đặt 299.000', 'green', 'in']])],
+          qc: ['Bên A (họ tên, địa chỉ lắp đặt) = thông tin khách hàng nhập trên App SOP.', 'HĐ số = số hợp đồng; gói Giga-3T; Tổng giá 974.000, chi phí lắp đặt 299.000.'],
           act: ['Khách mở link SMS: tab <b>Thanh Toán</b> quét QR VNPay; tab <b>Xác nhận HĐ/PLHĐ</b> bấm Xác thực với VNeID để ký.'] },
         { tab: 'Hợp đồng', src: 'real', hit: ['contract'], badge: { contract: ['Số HĐ SGABP6748'] }, screen: [{ n: 'Inside › Quản lý hợp đồng › Chi tiết tình trạng hợp đồng', url: '' }],
-          shots: [ds('mh07-hop-dong.jpg', 1920, 1058, 'Inside › Chi tiết tình trạng hợp đồng (cắt tới dòng Khuyến mãi; đã che tài khoản).', [
+          shots: [ds('mh07-hop-dong.jpg', 1920, 1058, 'Inside › Chi tiết tình trạng hợp đồng (cắt tới dòng Khuyến mãi).', [
             [400, 272, 590, 294, 'Số HĐ SGABP6748', '', 'r'], [756, 240, 880, 262, 'Loại thuê bao Giga', '', 'r'], [415, 1022, 1025, 1050, 'Khuyến mãi: Trả trước 3T 675k/3T, 299k PHM', 'green', 't']])],
           qc: ['Khuyến mãi trên hợp đồng = câu lệnh giá của chính sách (trả trước 3T 675.000, phí lắp đặt 299.000).'] },
         { tab: 'Khoản thu', src: 'real', hit: ['receipt'], badge: { receipt: ['974.000đ · Đã TT'] }, screen: [{ n: 'Inside › Foxpay › Đối soát khoản thu online', url: '' }],
@@ -453,7 +470,7 @@
           goal: 'Thanh toán xong mới sinh thông tin khoản thu.',
           qc: ['Lúc đầu đơn Chưa thanh toán; khách thanh toán xong mới sinh thông tin khoản thu SG26S4620046 (Đã thanh toán).'] },
         { tab: 'Phiếu thi công', src: 'real', hit: ['deploy'], badge: { deploy: ['TK.SGABP6748.2612091405'] }, screen: [{ n: 'Inside V5 › Thông tin triển khai', url: '' }],
-          shots: [ds('mh09-phieu-thi-cong.jpg', 1920, 2045, 'Phiếu thi công sinh sau khi thanh toán (đã che SĐT, tài khoản, thông tin Sales).', [
+          shots: [ds('mh09-phieu-thi-cong.jpg', 1920, 2045, 'Phiếu thi công sinh sau khi thanh toán.', [
             [336, 52, 560, 75, 'Mã PTC', '', 'r'], [520, 375, 625, 396, 'Chưa phân công', '', 'r'], [345, 856, 1890, 910, 'Đơn HCMXL0026Z57 · Giga 3T + PLĐ · Bán mới', '', 'b'],
             [345, 1083, 1890, 1142, 'Vật tư AC1200T, AX1800C · CS INT.26120081', 'green', 'b'], [1262, 1918, 1890, 1946, 'Không có khoản thu (đã trả online)', '', 't']])],
           qc: ['PTTT online: PTC chỉ có sau khi thanh toán.', 'Vật tư triển khai mang mã chính sách INT.26120081.'],
@@ -468,7 +485,7 @@
       badge: { policy: ['CS TB.26120012 (ID 28903)'], 'grp-sop': ['App SOP · chưa chọn thiết bị'] },
       goal: '<b>Phải có chính sách thì mới bán được thiết bị.</b> Danh sách Sản phẩm khác trên App SOP load theo <b>chính sách giá nền thiết bị</b> có kênh bán Mobile, đúng khu vực.',
       screen: [{ n: 'BP › CS giá › Chính sách giá nền - thiết bị (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
-      shots: [ds('bh12-chinh-sach-thiet-bi.jpg', 1920, 993, 'BP › CS giá › Chính sách giá nền - thiết bị TB.26120012 "QC-CS test thiết bị lẻ - moderm - 08/12" (đã che tài khoản).', [
+      shots: [ds('bh12-chinh-sach-thiet-bi.jpg', 1920, 993, 'BP › CS giá › Chính sách giá nền - thiết bị TB.26120012 "QC-CS test thiết bị lẻ - moderm - 08/12".', [
         [395, 215, 620, 240, 'Mã CS', '', 'l'], [1165, 245, 1320, 290, 'Kênh Mobile, Desktop, DKOL', 'green', 'b'], [230, 870, 1900, 915, 'Thiết bị AX1800AZ: 1.000.000 / 1.100.000', 'green', 't']])],
       act: ['Mở BP › CS giá › Chính sách giá nền - thiết bị, tìm TB.26120012.', 'Đối chiếu kênh, khu vực, thiết bị với hợp đồng sẽ bán thêm.'],
       qc: ['Kênh bán hàng có <b>Mobile</b>; khu vực có <b>Hồ Chí Minh</b>; đang trong hiệu lực.', 'Bảng Thiết bị: Access Point AX1800AZ giá <b>1.000.000</b> (chưa VAT) / <b>1.100.000</b> (có VAT) = tổng tiền của đơn.', 'Thiết bị không có trong chính sách: không hiện ở khung Sản phẩm khác.'],
@@ -552,11 +569,11 @@
       act: ['Mở từng tab bên dưới để kiểm.'],
       tabs: [
         { tab: 'Đơn hàng', hit: ['order'], screen: [{ n: 'SPF Web Admin › Order › Chi tiết đơn hàng', url: '' }],
-          shots: [D9('bh11-spf-san-pham.jpg', 'SPF › Thông tin dịch vụ (đã che tài khoản).', [
+          shots: [D9('bh11-spf-san-pham.jpg', 'SPF › Thông tin dịch vụ.', [
             [546, 74, 1090, 104, 'Chưa thanh toán · Đã ký', '', 'b'], [293, 312, 350, 330, 'Bán thêm', '', 'r'], [564, 230, 760, 255, 'Dịch vụ: 0', 'dash', 'r'], [564, 430, 1860, 458, 'Sản phẩm: AX1800AZ · PolicyId 28903 · Mới · TIN/PNC', 'green', 'b']])],
           qc: ['ORDERTYPE <b>Bán thêm</b>, CONTRACT = HĐ gốc SGABP6647, TOTALVAT 1.100.000.', 'Block Dịch vụ trống; block <b>Sản phẩm</b> load theo thiết bị trong chính sách TB.26120012 (PolicyId 28903).', 'Nhãn ký hiện <b>Đã ký</b> dù không có BBĐT (đơn chỉ mua thiết bị).'] },
         { tab: 'Hợp đồng', hit: ['contract'], screen: [{ n: 'Inside › Quản lý hợp đồng › Chi tiết tình trạng hợp đồng', url: '' }],
-          shots: [D9('bh13-hop-dong.jpg', 'Inside › Chi tiết tình trạng hợp đồng SGABP6647 (đã che SĐT, tài khoản).', [[405, 270, 585, 296, 'HĐ gốc SGABP6647', '', 'r']])],
+          shots: [D9('bh13-hop-dong.jpg', 'Inside › Chi tiết tình trạng hợp đồng SGABP6647.', [[405, 270, 585, 296, 'HĐ gốc SGABP6647', '', 'r']])],
           qc: ['Vẫn là hợp đồng gốc, không sinh hợp đồng mới.'] },
         { tab: 'Khoản thu', hit: ['receipt'], screen: [{ n: 'Inside › Foxpay › Đối soát khoản thu online', url: '' }],
           shots: [D9('bh14-khoan-thu-chua-tt.jpg', 'Tìm theo số hợp đồng SGABP6647.', [[154, 538, 1918, 562, 'SG26S9619487 · 1.000.000 + VAT 100.000 = 1.100.000 · Chưa thanh toán', '', 'b']])],
@@ -572,7 +589,7 @@
           shots: [D9('bh15-khoan-thu-da-tt.jpg', 'Sau khi khách thanh toán, tìm lại theo SGABP6647.', [[154, 538, 1918, 562, 'SG26S9619487 · 1.100.000 · Đã thanh toán', 'green', 'b']])],
           qc: ['Cùng số khoản thu, tình trạng chuyển Đã thanh toán.'] },
         { tab: 'Phiếu thi công', src: 'real', hit: ['deploy'], badge: { deploy: ['TK.SGABP6647.2612091440'] }, screen: [{ n: 'Inside V5 › Thông tin triển khai', url: '' }],
-          shots: [ds('bh16-phieu-thi-cong.jpg', 1920, 2000, 'Phiếu thi công sinh sau khi thanh toán (đã che SĐT, tài khoản, thông tin Sales).', [
+          shots: [ds('bh16-phieu-thi-cong.jpg', 1920, 2000, 'Phiếu thi công sinh sau khi thanh toán.', [
             [366, 54, 545, 74, 'Mã PTC', '', 'r'], [120, 508, 300, 552, 'Loại TK: Khách hàng mua đổi thiết bị', 'green', 'r'], [516, 376, 625, 400, 'Chưa phân công', '', 'r'],
             [345, 856, 1895, 892, 'Đơn HCMXL0026Z5H · Sản phẩm khác · Bán thêm · Kênh SaleClub', '', 'b'], [345, 1041, 1895, 1080, 'Vật tư AX1800AZ · SL 1 · CS TB.26120012', 'green', 'b'], [1272, 1846, 1892, 1878, 'Không có khoản thu (đã trả online)', '', 't']])],
           qc: ['PTTT online: phiếu thi công chỉ có sau khi thanh toán.', 'Loại TK <b>Khách hàng mua đổi thiết bị</b> (khác Triển khai mới của bán mới); phiếu nằm trong danh sách phiếu của HĐ gốc.', 'Vật tư triển khai mang mã chính sách thiết bị TB.26120012.'],
