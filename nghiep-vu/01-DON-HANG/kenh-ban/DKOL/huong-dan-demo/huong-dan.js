@@ -4,24 +4,26 @@
      screen [{ n, url, link }] · shots [{ img, w, h, cap, marks: [[x1, y1, x2, y2, chữ, 'dash'?]] }] (toạ độ theo pixel ảnh gốc)
      act · out · data [[trường, giá trị]] · warn · guess · note (khung nổi bật trên ảnh)
      Phương án: modes (đầu tiên = mặc định) · only · by { phương án: ghi đè } · pick (bước có nút chọn)
-   Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · DKOL.md · 00-CHUNG.md · QC xác nhận 02/12/2026 */
+   Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · DKOL.md · 00-CHUNG.md · QC xác nhận 02/12/2026
+   PTTT demo mặc định: Thẻ tín dụng (VISA test, 00-CHUNG.md §4.5) — QC yêu cầu 08/12/2026. Màn Thanh toán chụp lại 08/12/2026. */
 (function () {
   const STG = 'https://staging.fpt.vn';
   const SPF = 'http://saleplatform-stag.fpt.net/web-admin/Account/Login';
   const DIR = 'nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/';   // đường dẫn ảnh tính từ file mindmap
   // Phần dùng chung giữa 2 phương án Online / COD
-  const PAY_PICK = '<b>Thông tin sản phẩm</b>: chọn Thanh toán trả sau "Gói Giga - 1 tháng" hoặc trả trước 3 / 7 / 12 tháng.';
+  const PAY_PICK = '<b>Thông tin sản phẩm</b>: chọn Thanh toán trả sau "Gói Giga - 1 tháng" (kèm 1 khuyến mãi camera) hoặc trả trước 3 / 6 / 13 tháng.';
   const PAY_ADD = '<b>Dịch vụ, thiết bị bổ sung</b> (không bắt buộc): Gói Ultra Fast SA, Smart TV…';
   const PAY_CODE = '<b>Mã ưu đãi</b>: hệ thống tự áp; có mã thì nhập rồi bấm Áp dụng.';
   const PAY_GO = 'Kiểm tra khung Thông tin lắp đặt và Thông tin đơn hàng bên phải, bấm <b>Thanh toán</b>.';
   const PAY_RECALC = 'Mỗi lần đổi lựa chọn, giá và danh sách PTTT được tính lại theo chính sách.';
-  const PAY_PREPAID = 'Staging: Gói Giga <b>trả trước</b> lỗi "ServiceCode not found" ở mọi PTTT, hãy chọn trả sau.';
-  const payShot = pttt => ({ img: DIR + '03-thanh-toan.jpg', w: 1600, h: 1830, cap: 'Ảnh thật do tool Tao_DH chụp ngày 16/10/2026 (Gói Giga, HCM).', marks: [
-    [120, 298, 870, 436, '① TRẢ SAU: chọn "Gói Giga - 1 tháng", trả cước hàng tháng', 'green', 'in'],
-    [120, 452, 870, 782, '② TRẢ TRƯỚC 3 / 7 / 12 tháng: staging đang lỗi, chưa chọn', 'blue dash', 'in'],
-    [990, 665, 1465, 714, 'Mã ưu đãi: tự áp, có mã thì nhập + Áp dụng', '', 't'],
+  const PAY_PREPAID = 'Staging (16/10/2026): Gói Giga <b>trả trước</b> từng lỗi "ServiceCode not found" ở mọi PTTT, demo nên chọn trả sau.';
+  const VISA = [['Số thẻ', '4000 0000 0000 1091 (VISA test)'], ['Tên chủ thẻ', 'NGUYEN VAN A'], ['Hiệu lực', '12/26'], ['CVV', '111'], ['Mật khẩu 3DS', '1234']];
+  const payShot = pttt => ({ img: DIR + '03-thanh-toan.jpg', w: 1585, h: 1880, cap: 'Ảnh chụp trên staging ngày 08/12/2026 (Gói Giga, HCM, đã chọn Thẻ tín dụng).', marks: [
+    [120, 228, 870, 548, '① TRẢ SAU: chọn "Gói Giga - 1 tháng" + 1 khuyến mãi camera', 'green', 'in'],
+    [120, 565, 870, 882, '② TRẢ TRƯỚC 3 / 6 / 13 tháng (không dùng khi demo)', 'blue dash', 'in'],
+    [974, 815, 1480, 880, 'Trả ngay 299.000đ = phí lắp đặt (cước tháng thu sau)', '', 't'],
     ...pttt,
-    [1228, 818, 1362, 866, 'Tắt cookie "Không, cảm ơn" rồi bấm nút Thanh toán bên phải (bị banner che)', 'dash', 'br']] });
+    [974, 895, 1480, 943, 'Bấm Thanh toán', '', 'b']] });
   const doneShot = (cap, status) => ({ img: DIR + '04-hoan-tat-cod.jpg', w: 1600, h: 976, cap, marks: [
     [975, 230, 1480, 283, 'Mã đơn: copy để tìm đơn trên SPF Web admin', '', 'b'],
     [424, 373, 566, 414, status, '', 'r'],
@@ -37,7 +39,7 @@
   (window.GD_GUIDES = window.GD_GUIDES || {})['dkol-fptvn'] = Object.assign({ node: 'ch-dkol' }, {
     title: 'Lên đơn DKOL trên FPT.vn',
     modes: [
-      { id: 'online', t: 'Thanh toán online', desc: 'Thẻ, VietQR, ví: khách trả tiền ngay khi lên đơn.' },
+      { id: 'online', t: 'Thẻ tín dụng (VISA)', desc: 'Khách trả tiền ngay khi lên đơn bằng thẻ VISA trên cổng Foxpay (PTTT online khác: ATM, VietQR, ví… đi tương tự).' },
       { id: 'cod', t: 'COD (Thanh toán tại nhà)', desc: 'Chưa thu tiền khi lên đơn, bỏ qua bước cổng thanh toán.' }
     ],
     steps: [
@@ -72,35 +74,30 @@
         screen: [{ n: 'Bước 2/3 · Thanh toán', url: STG + '/checkout/<checkout_id>/payment' }],
         by: {
           online: {
-            shots: [payShot([[120, 932, 870, 1110, 'Bổ sung: không bắt buộc', 'gray dash', 'in'],
-              [128, 1292, 862, 1456, 'PTTT online: Thẻ tín dụng / Thẻ ATM', '', 'in'],
-              [128, 1560, 862, 1694, 'Hoặc Chuyển khoản · Xem thêm: ZaloPay, MoMo, VietQR', 'dash', 'in']])],
-            act: [PAY_PICK, PAY_ADD, PAY_CODE, '<b>Phương thức thanh toán</b>: Thẻ tín dụng, Thẻ ATM, Chuyển khoản; Xem thêm: ZaloPay, MoMo, VietQR, Apple Pay.', PAY_GO],
-            out: [PAY_RECALC, 'Bấm Thanh toán: hệ thống chốt đơn, trả về <b>mã đơn hàng</b> và chuyển sang cổng thanh toán.'],
-            data: [['Gói', 'Gói Giga - 1 tháng · 90.000đ'], ['Bổ sung', 'Gói Ultra Fast SA · 39.900đ'], ['Ưu đãi tự áp', 'CA454650KNET'], ['Mã PTTT', 'INTERNATIONAL, DOMESTIC, VIETQR…']],
-            warn: [PAY_PREPAID] },
+            shots: [payShot([[120, 983, 870, 1160, 'Bổ sung: không bắt buộc', 'gray dash', 'in'],
+              [137, 1350, 853, 1406, 'Chọn Thẻ tín dụng (VISA)', 'green', 'in'],
+              [137, 1690, 853, 1736, 'PTTT khác: Thẻ ATM, Chuyển khoản, Xem thêm (ZaloPay, MoMo, VietQR…)', 'dash', 'b']])],
+            act: [PAY_PICK, PAY_ADD, PAY_CODE, '<b>Phương thức thanh toán</b>: chọn <b>Thẻ tín dụng</b> (VISA).', PAY_GO],
+            out: [PAY_RECALC, 'Bấm Thanh toán: hệ thống chốt đơn, trả về <b>mã đơn hàng</b> và chuyển sang cổng thẻ Foxpay.'],
+            data: [['Gói', 'Gói Giga - 1 tháng · 235.000đ/tháng'], ['Khuyến mãi', 'Tặng Camera FPT Play 4 - Cloud IQ3s - 1 tháng'], ['Cần thanh toán', '299.000đ (phí lắp đặt)'], ['PTTT', 'Thẻ tín dụng · mã INTERNATIONAL']],
+            warn: [PAY_PREPAID, 'Staging 08/12/2026: bấm Thanh toán đôi khi báo "Đã có lỗi trong quá trình xử lý", bấm Đồng ý rồi bấm Thanh toán lại.'] },
           cod: {
-            shots: [payShot([[120, 932, 870, 1110, 'Bổ sung: KHÔNG tick (tick là mất COD)', 'gray dash', 'in'],
-              [128, 1470, 862, 1544, 'Chọn Thanh toán tại nhà (COD)', '', 'in']])],
+            shots: [payShot([[120, 983, 870, 1160, 'Bổ sung: KHÔNG tick (tick là mất COD)', 'gray dash', 'in'],
+              [137, 1528, 853, 1584, 'Chọn Thanh toán tại nhà (COD)', 'green', 'in']])],
             act: [PAY_PICK, '<b>Dịch vụ, thiết bị bổ sung</b>: không tick, tick vào thì mất PTTT Thanh toán tại nhà.', PAY_CODE, '<b>Phương thức thanh toán</b>: chọn <b>Thanh toán tại nhà</b>.', PAY_GO],
             out: [PAY_RECALC, 'Bấm Thanh toán: hệ thống chốt đơn, trả về <b>mã đơn hàng</b> và vào thẳng màn Hoàn tất đơn hàng.'],
-            data: [['Gói', 'Gói Giga - 1 tháng · 90.000đ'], ['Ưu đãi tự áp', 'CA454650KNET'], ['Mã PTTT', 'COD']],
+            data: [['Gói', 'Gói Giga - 1 tháng · 235.000đ/tháng'], ['Khuyến mãi', 'Tặng Camera FPT Play 4 - Cloud IQ3s - 1 tháng'], ['Mã PTTT', 'COD']],
             warn: [PAY_PREPAID, 'Tick thêm dịch vụ bổ sung thì mất PTTT "Thanh toán tại nhà".'] }
         } },
-      { phase: 'Lên đơn trên web FPT.vn', t: 'Thanh toán ngay trên FPT.vn', src: 'real', only: 'online',
+      { phase: 'Lên đơn trên web FPT.vn', t: 'Trả bằng thẻ VISA trên cổng Foxpay', src: 'doc', only: 'online',
         hit: ['ch-dkol', 'order'],
         badge: { order: ['Chờ TT · chỉ trả được trên FPT.vn'], receipt: ['Mới ghi DB, chưa thu nơi khác', 'temp'] },
         note: 'Chỉ thanh toán được trên FPT.vn; lúc này mới có khoản thu, chưa có số HĐ nên kênh/tool khác chưa thấy (mã đơn chỉ để check log).',
-        screen: [{ n: 'Thẻ tín dụng · cổng Foxpay', url: 'paygateway-stag.fpt.vn' }, { n: 'Thẻ ATM · NAPAS', url: 'dps-staging.napas.com.vn' }, { n: 'VietQR', url: STG + '/checkout/<mã đơn>/qrpayment' }],
-        shots: [{ img: DIR + '05-vietqr.jpg', w: 1600, h: 1179, cap: 'Ảnh thật do tool Tao_DH chụp, đơn VietQR 0000N1WPTF40 (Chờ thanh toán). Chưa có ảnh cổng thẻ vì mạng đang chặn.', marks: [
-          [975, 286, 1480, 339, 'Mã đơn: chỉ để check log', '', 'b'],
-          [318, 370, 673, 815, 'Quét VietQR bằng app ngân hàng', '', 'l'],
-          [395, 833, 600, 864, 'Hết hạn sau 15 phút', '', 'r'],
-          [319, 1050, 672, 1100, 'Trả xong bấm nút này', '', 'r']] }],
-        act: ['Nhập thẻ test (00-CHUNG.md §4.5) trên cổng và OTP, hoặc quét mã VietQR.'],
+        screen: [{ n: 'Cổng thẻ tín dụng Foxpay', url: 'paygateway-stag.fpt.vn/gateway-web/portal-ecom/payment/international/card/…' }, { n: 'Xác thực 3DS (Cardinal)', url: 'trong khung của cổng Foxpay' }],
+        act: ['Cổng Foxpay: nhập <b>Số thẻ</b>, <b>Tên chủ thẻ</b>, <b>Hiệu lực</b>, <b>CVV</b> → bấm <b>Thanh toán</b>.', 'Màn xác thực 3DS: nhập mật khẩu <b>1234</b> → <b>SUBMIT</b>.', 'Cổng báo "Thanh toán thành công!" rồi tự quay về FPT.vn.'],
         out: ['Trả tiền xong thì sang màn Hoàn tất đơn hàng với trạng thái Đã thanh toán.'],
-        data: [['Mã đơn mẫu (thẻ)', '0000N1XA9PJ4'], ['Mã đơn mẫu (VietQR)', '0000N1XCZ7FK']],
-        warn: ['Mạng hiện chặn cổng thanh toán nên chưa chụp được cổng thẻ. Staging từng không cập nhật trạng thái sau khi cổng báo thành công (lỗi hệ thống).'] },
+        data: VISA,
+        warn: ['Thẻ test lấy ở 00-CHUNG.md §4.5 (chỉ dùng trên staging).', 'Staging 08/12/2026: cổng Foxpay trả 503 nên chưa chụp được màn cổng thẻ / 3DS. Staging từng không cập nhật trạng thái sau khi cổng báo thành công (lỗi hệ thống).'] },
       { phase: 'Lên đơn trên web FPT.vn', t: 'Hoàn tất đơn: sinh cùng lúc hợp đồng, khoản thu, phiếu, BBĐT', src: 'real',
         hit: ['order', 'contract', 'receipt', 'deploy', 'minutes'],
         screen: [{ n: 'Bước 3/3 · Hoàn tất đơn hàng', url: STG + '/checkout/<mã đơn>/completed' }, { n: 'SPF Web admin: tìm bằng mã đơn hoặc số hợp đồng › Receipt / PTC / Ký BBĐT', url: SPF, link: 1 }],
@@ -109,7 +106,7 @@
           online: {
             rel: ['invoice'],
             badge: { order: ['Mã đơn 0000N1XA9PJ4'], contract: ['Số HĐ SGH835870'], receipt: ['Đã TT'], deploy: ['PTC TIN/PNC'], minutes: ['Internet: ký tay'], invoice: ['DV: ngay / đợt 12:05, 18:05'] },
-            shots: [doneShot('Ảnh minh hoạ chụp từ đơn COD 0000N1WNE7HC (tool Tao_DH): đơn online khác ở nhãn trạng thái.', 'Online: hiện Đã thanh toán (ảnh mẫu là đơn COD)')],
+            shots: [doneShot('Ảnh minh hoạ chụp từ đơn COD 0000N1WNE7HC (tool Tao_DH): đơn trả thẻ VISA khác ở nhãn trạng thái.', 'VISA: hiện Đã thanh toán (ảnh mẫu là đơn COD)')],
             out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Đã thanh toán</b>, tiền nhập cọc.', 'Hóa đơn <b>dịch vụ</b>: trả tiền sau 18:00 thì xuất ngay (realtime); trước giờ chốt thì chờ worker đợt <b>12:05</b> hoặc <b>18:05</b>.', 'Hóa đơn <b>thiết bị</b>: chỉ xuất khi giao hàng hoàn tất.', DONE_SEE],
             data: [['Mã đơn hàng', '0000N1XA9PJ4 (12 ký tự)'], ['Số hợp đồng', 'SGH835870, SGD663379'], ['Phiếu', 'Internet: phiếu thi công TIN/PNC'], ['BBĐT', 'Internet: ký tay']],
             warn: [DONE_TOOL, 'Đơn phải hợp lệ (đơn, hợp đồng, đủ thông tin) mới xuất hóa đơn.'] },
