@@ -37,7 +37,7 @@
       goal: 'Tìm đơn TikTok theo refcode. Đơn đã từng tạo trên STG thì hiện dòng đơn cũ: ngắt kết nối trước rồi mới tạo lại.',
       screen: [{ n: 'SPF Web Admin › E-Comercial › Retry Order', url: 'https://saleplatform-stag.fpt.net/web-admin/Account/Login', link: 1 }],
       shots: [pc('02-retry-tim-don.jpg', W, H, 'Tab Cập nhật chính sách: đơn tìm theo refcode.', [
-        [293, 226, 674, 264, 'Source Tiktok', '', 'b'],
+        [293, 226, 674, 264, 'Source Tiktok', '', 't'],
         [689, 226, 1070, 264, 'View By RefCode', 'dash', 'b'],
         [1085, 226, 1466, 264, 'Refcode', '', 'b'],
         [293, 280, 390, 318, 'Search', '', 'r'],

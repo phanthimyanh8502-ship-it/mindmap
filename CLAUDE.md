@@ -63,7 +63,7 @@ Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải h
 
 **Gắn vào trang (đã gắn lite + v2)**
 1. `<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css">` trong `<head>`.
-2. Cuối trang, **sau** script vẽ sơ đồ: 1 dòng `<script src=".../<KÊNH>/huong-dan-demo/huong-dan.js">` cho mỗi kênh, rồi `<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js">`. Đường dẫn có `?v=<ngày>` (vd `demo.js?v=2026120935`): sửa script / CSS demo thì đổi số này ở cả lite và v2 để trình duyệt (GitHub Pages cache 10 phút) tải bản mới.
+2. Cuối trang, **sau** script vẽ sơ đồ: 1 dòng `<script src=".../<KÊNH>/huong-dan-demo/huong-dan.js">` cho mỗi kênh, rồi `<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js">`. Đường dẫn có `?v=<ngày>` (vd `demo.js?v=2026120936`): sửa script / CSS demo thì đổi số này ở cả lite và v2 để trình duyệt (GitHub Pages cache 10 phút) tải bản mới.
 3. Sơ đồ phải có: ô là `<g data-id="mã">` chứa `<rect>`; đường nối `<g data-a="mã nguồn" data-b="mã đích">` (để sáng đường). Bộ chọn mặc định: svg `#flow`, khung bọc `.panel.flow`, ô kênh có mã bắt đầu `ch-` / `grp-`. v2 khác thì khai báo trước demo.js: `window.GD_DEMO_CONFIG = { svg, panel, node, edge, isChannel, toast, closeCard }`.
 4. Ở chỗ trang xử lý rê / bấm ô: `if (window.gdDemo && gdDemo.owns(id)) gdDemo.click(id); else <hiện thẻ/popup cũ>` (rê chuột: bỏ qua hiện thẻ khi `owns` = true). Không có demo.js thì trang chạy như cũ.
 5. Đường dẫn ảnh trong `huong-dan.js` (`DIR`) tính từ file HTML ở gốc repo; v2 cũng ở gốc nên dùng chung được.
