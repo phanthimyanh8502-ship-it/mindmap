@@ -44,7 +44,7 @@ document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidd
      badge: { mã ô: [chữ, 'guess' | 'temp' (chưa dùng được, viền đứt)?] } = dữ liệu mẫu hiện dưới ô trên sơ đồ (giữ lại ở các bước sau)
      Cho người mới (không bắt buộc): goal = 1 câu "bước này để làm gì" · who: tool (tool chạy hộ được) | qc (QC tự thao tác)
      qc: [điểm QC cần kiểm tra, luôn hiện] · terms: [[thuật ngữ, giải thích]]
-     tabs: [{ tab: tên tab, ...trường ghi đè (shots, act, out, data, warn, qc, hit, rel…) }] = chia 1 bước thành nhiều tab (vd Hậu kỳ: Đơn hàng / Hợp đồng / Khoản thu…)
+     tabs: [{ tab: tên tab, ...trường ghi đè (shots, act, out, data, warn, qc, hit, rel…) }] = chia 1 bước thành nhiều tab (vd Hậu kỳ: Đơn hàng / Hợp đồng / Khoản thu…); tab có by[phương án] ghi đè tiếp theo phương án đang chọn
    Guide: { node, title, tab?: tên tab khi 1 ô có nhiều hướng dẫn (vd Bán mới / Bán thêm), tool?: tên tool hiện ở nhãn who }
    Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · nghiep-vu/01-DON-HANG/kenh-ban/DKOL/DKOL.md · 00-CHUNG.md */
 /* Dữ liệu hướng dẫn nằm ở file riêng của từng kênh (nghiep-vu/.../<KÊNH>/huong-dan-demo/huong-dan.js), nạp bằng <script src> phía trên */
@@ -83,7 +83,8 @@ function gdShow(i, sub = 0) {
   const G = GUIDES[gd.key], S = gdSteps(), b = S[i]; gd.i = i;
   // Bước chia tab: nội dung tab đang chọn ghi đè lên bước
   gd.sub = b.tabs ? Math.min(sub, b.tabs.length - 1) : 0;
-  const s = b.tabs ? Object.assign({}, b, b.tabs[gd.sub]) : b; gd.cur = s;
+  const tb = b.tabs && b.tabs[gd.sub];   // tab cũng có thể có by[phương án]
+  const s = tb ? Object.assign({}, b, tb, tb.by && tb.by[gd.mode]) : b; gd.cur = s;
   const mode = (G.modes || []).find(m => m.id === gd.mode), picked = S.findIndex(x => x.pick);
   // Danh sách bước (vạch ngăn giữa 2 giai đoạn)
   const ol = document.getElementById('gdSteps'); ol.replaceChildren();

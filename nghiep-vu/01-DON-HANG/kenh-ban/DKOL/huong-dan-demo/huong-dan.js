@@ -174,7 +174,8 @@
               'CusType Cá nhân, CusTypeL2 Gia đình, ObjectType Đối tượng khác, SaleChannel DKOL: khớp điều kiện của chính sách.',
               'PaymentType "Thanh toán khi triển khai" (đơn COD), StatusOrder Chưa thanh toán.',
               'Thông tin dịch vụ: Giga Prepaid 3, PromotionName "Tra truoc 3T 675k/3T, 299k PHM" theo CL giá; 2 thiết bị Internet Hub AX1800C, Access Point AC1200T.'],
-            data: [['Mã đơn', '0000OY48NSTC'], ['Loại đơn', 'Bán mới'], ['Tạo bởi', 'HCM.ECOM.fptvn'], ['Loại kí biên bản', 'Các dịch vụ billing cần ký BBĐT']] },
+            data: [['Mã đơn', '0000OY48NSTC'], ['Loại đơn', 'Bán mới'], ['Tạo bởi', 'HCM.ECOM.fptvn'], ['Loại kí biên bản', 'Các dịch vụ billing cần ký BBĐT']],
+            by: { online: { warn: ['Ảnh là đơn COD. Đơn ZaloPay 0000OY60POV4 (ORDERID 3684694, HĐ SGABP6787): trạng thái <b>Đã thanh toán</b>, PaymentType <b>Foxpay</b>, cùng chính sách 28785.'] } } },
           { tab: 'Hợp đồng', hit: ['contract'],
             screen: [{ n: 'Inside › Quản lý Hợp đồng › Tình trạng (tra số HĐ)', url: 'http://inside.fpt.net/default.asp' }],
             shots: [{ img: DIR + '11-hop-dong.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên Inside ngày 09/12/2026, hợp đồng SGABP6786 (SĐT hệ thống tự che).', marks: [
@@ -185,7 +186,16 @@
               [1270, 581, 1856, 609, 'Địa chỉ lắp đặt = màn đăng ký', '', 'b']] }],
             act: ['Mở Inside › Quản lý Hợp đồng › <b>Tình trạng</b>, nhập số hợp đồng.'],
             qc: ['Số HĐ trùng số HĐ trên đơn; tình trạng Bình thường; gói tính cước Giga.', 'Khuyến mãi "Tra truoc 3T 675k/3T, 299k PHM" ngày tạo đơn; địa chỉ lắp đặt đúng địa chỉ nhập trên web.'],
-            data: [['Số HĐ', 'SGABP6786'], ['Tên truy nhập', 'Sgfdl-260508-6786'], ['Khách hàng của', 'HCM_16']] },
+            data: [['Số HĐ', 'SGABP6786'], ['Tên truy nhập', 'Sgfdl-260508-6786'], ['Khách hàng của', 'HCM_16']],
+            by: { online: {
+              shots: [{ img: DIR + '11b-hop-dong-zalopay.jpg', w: 1920, h: 993, cap: 'Ảnh chụp ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 · HĐ SGABP6787 (SĐT hệ thống tự che).', marks: [
+                [409, 269, 585, 297, 'Số HĐ SGABP6787', '', 'r'],
+                [409, 401, 720, 429, 'Tình trạng Bình thường', '', 'r'],
+                [409, 498, 995, 526, 'Gói tính cước Giga', '', 'b'],
+                [1270, 204, 1856, 265, 'Cá nhân · Gia đình · Đối tượng khác: khớp chính sách', 'green', 'b'],
+                [1270, 701, 1856, 729, 'Địa chỉ lắp đặt = màn đăng ký', '', 'b']] }],
+              qc: ['Số HĐ trùng số HĐ trên đơn; tình trạng Bình thường; gói tính cước Giga.', 'Loại hình Cá nhân / Gia đình, đối tượng Đối tượng khác; địa chỉ lắp đặt đúng phường nhập trên web.'],
+              data: [['Số HĐ', 'SGABP6787'], ['Tên truy nhập', 'Sgfdl-260508-6787'], ['Ngày HĐ', '09/12/2026']] } } },
           { tab: 'Khoản thu', hit: ['receipt'], rel: ['invoice', 'postproc'],
             screen: [{ n: 'Inside › Foxpay › Thanh toán online › Đối soát khoản thu online', url: 'http://inside.fpt.net/default.asp' }, { n: 'Thanh toán khoản thu (COD)', url: STG + '/pay', link: 1 }],
             shots: [{ img: DIR + '09-khoan-thu.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên Inside ngày 09/12/2026, báo cáo đối soát khoản thu online.', marks: [
@@ -195,7 +205,15 @@
             act: ['Mở báo cáo đối soát khoản thu online, chọn ngày phát hành, tìm theo <b>Số hợp đồng</b> → Xem báo cáo.', 'Đơn COD: thanh toán khoản thu ở staging.fpt.vn/pay, App HiFPT › Thanh toán › Trả hộ ngay, hoặc SPF › Receipt › Thanh toán online.'],
             qc: ['Tổng tiền khoản thu = tổng đơn 974.000.', 'Tình trạng: COD <b>Chưa thanh toán</b> lúc vừa tạo đơn; đơn trả online (ZaloPay) là <b>Đã thanh toán</b>.'],
             out: ['Khoản thu Đã thanh toán → nhập cọc → xuất hóa đơn <b>dịch vụ</b> (sau 18:00 xuất ngay, trước giờ chốt chờ đợt 12:05 / 18:05).', 'Có cọc → gạch nợ; dịch vụ trả trước → add tiền trả trước; phát hành xong → phân bổ doanh thu.'],
-            data: [['Số khoản thu', 'SG2608686653'], ['Người tạo', 'Sale Platform']] },
+            data: [['Số khoản thu', 'SG2608686653'], ['Người tạo', 'Sale Platform']],
+            by: { online: {
+              shots: [{ img: DIR + '09b-khoan-thu-zalopay.jpg', w: 1920, h: 993, cap: 'Ảnh chụp ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 · HĐ SGABP6787, báo cáo đối soát khoản thu online.', marks: [
+                [901, 342, 1201, 376, 'Tìm theo Số hợp đồng', '', 'r'],
+                [154, 537, 1918, 585, 'Khoản thu: 885.454 + VAT 88.546 = 974.000', 'green', 'b'],
+                [1553, 537, 1692, 585, 'ZaloPay: Đã thanh toán', '', 't']] }],
+              act: ['Mở báo cáo đối soát khoản thu online, chọn ngày phát hành, tìm theo <b>Số hợp đồng</b> → Xem báo cáo.'],
+              qc: ['Tổng tiền khoản thu = tổng đơn 974.000.', 'Đơn trả ZaloPay: khoản thu <b>Đã thanh toán</b> ngay khi tạo đơn, không cần thu tiền thêm.'],
+              data: [['Số khoản thu', 'SG26P8990987'], ['Người tạo', 'Sale Platform']] } } },
           { tab: 'Phiếu thi công', hit: ['deploy'], rel: ['invoice'],
             screen: [{ n: 'Partner portal › Thông tin triển khai (TKBT)', url: 'http://partner-stag.fpt.net/tkbt/' }, { n: 'SPF Web admin › Chi tiết đơn › PTC', url: SPF, link: 1 }],
             shots: [{ img: DIR + '10-phieu-thi-cong.jpg', w: 1920, h: 2183, cap: 'Ảnh chụp trên partner portal staging ngày 09/12/2026, phiếu TK.SGABP6786.2612090941 (SĐT, tài khoản và hợp đồng trùng đã che).', marks: [
@@ -208,7 +226,17 @@
             act: ['Mở phiếu thi công từ SPF › chi tiết đơn › <b>PTC</b> hoặc partner portal.', 'Hoàn tất phiếu: SPF › PTC › <b>Hoàn tất PTC</b> (hoặc Inside + partner portal bypass).'],
             qc: ['Thông tin dịch vụ: đúng mã đơn, gói Giga 3T + PLĐ Net, kênh bán ĐKOL.', 'Vật tư triển khai mang <b>mã chính sách INT.26120059</b> (đúng chính sách ở bước 1).', 'Khung Khoản thu: trả trước Internet 675.000 + phí lắp đặt 299.000, tình trạng giống khoản thu.'],
             out: ['Phiếu hoàn tất → xuất hóa đơn <b>thiết bị</b>.'],
-            warn: ['Phiếu có thể báo cảnh báo trùng hợp đồng khi địa chỉ test đã dùng cho đơn khác.'] },
+            warn: ['Phiếu có thể báo cảnh báo trùng hợp đồng khi địa chỉ test đã dùng cho đơn khác.'],
+            by: { online: {
+              shots: [{ img: DIR + '10b-phieu-thi-cong-zalopay.jpg', w: 1920, h: 2077, cap: 'Ảnh chụp ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 · HĐ SGABP6787, phiếu TK.SGABP6787.2612091033 (SĐT, tài khoản đã che).', marks: [
+                [12, 500, 306, 704, 'Phiếu thi công: Triển khai mới', '', 'b'],
+                [514, 376, 630, 398, 'Chưa phân công', '', 'r'],
+                [1040, 240, 1114, 260, 'BBĐT cần kí', '', 't'],
+                [346, 820, 1902, 910, 'Đơn 0000OY60POV4, gói Giga 3T + PLĐ Net, kênh bán ĐKOL', '', 't'],
+                [346, 1040, 1902, 1150, 'Vật tư triển khai: Mã chính sách INT.26120059', 'green', 'b'],
+                [1260, 1490, 1905, 2025, 'Đã trả online: Không có khoản thu cần thu', '', 'l']] }],
+              qc: ['Thông tin dịch vụ: đúng mã đơn, gói Giga 3T + PLĐ Net, kênh bán ĐKOL.', 'Vật tư triển khai mang <b>mã chính sách INT.26120059</b> (đúng chính sách ở bước 1).', 'Khung Khoản thu: <b>Không có khoản thu</b> vì khách đã trả bằng ZaloPay (đơn COD thì hiện khoản phải thu).'],
+              warn: [] } } },
           { tab: 'BBĐT', hit: ['minutes'],
             screen: [{ n: 'Hi FPT › Hợp đồng/Phụ lục › Xác nhận HĐ/PLHĐ (mở từ nút Xác nhận hợp đồng)', url: 'https://staging-hi.fpt.vn/support/hop-dong-dien-tu' }],
             shots: [
