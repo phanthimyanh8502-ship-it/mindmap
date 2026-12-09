@@ -43,7 +43,7 @@
     [280, 848, 1030, 896, 'Đóng', '', 'r']] });
   const DONE_GEN = 'Đơn được tạo, đồng thời hệ thống sinh <b>Hợp đồng</b>, <b>Khoản thu</b>, <b>Phiếu thi công</b> và <b>Biên bản điện tử</b>: xem từng thứ ở bước Hậu kỳ.';
   const DONE_TOOL = 'Kiểm tra lại đơn bằng tool Tao_DH: tab <b>Xem đơn hàng</b> tra theo mã đơn (chỉ xem được đơn do tool tạo).';
-  (window.GD_GUIDES = window.GD_GUIDES || {})['dkol-fptvn'] = Object.assign({ node: 'ch-dkol' }, {
+  (window.GD_GUIDES = window.GD_GUIDES || {})['dkol-fptvn'] = Object.assign({ node: 'ch-dkol', tab: 'Web FPT.vn' }, {
     title: 'Lên đơn DKOL trên FPT.vn',
     modes: [
       { id: 'online', t: 'ZaloPay (QR)', desc: 'Khách quét mã QR ZaloPay để trả tiền ngay khi lên đơn (PTTT online khác: thẻ tín dụng, ATM qua cổng Foxpay; VietQR, ví… đi tương tự).' },
