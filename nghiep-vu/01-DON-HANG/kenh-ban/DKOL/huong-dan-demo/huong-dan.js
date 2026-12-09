@@ -6,7 +6,7 @@
      Phương án: modes (đầu tiên = mặc định) · only · by { phương án: ghi đè } · pick (bước có nút chọn)
      tabs: [{ tab, ...ghi đè }] = chia 1 bước thành nhiều tab (bước Hậu kỳ)
    Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · DKOL.md · 00-CHUNG.md · QC xác nhận 02/12/2026
-   Phương án online: ZaloPay (QR), QC chọn 09/12/2026 vì cổng thẻ Foxpay staging trả 503 (đơn 0000OY60POV4 trả ZaloPay thành công).
+   Phương án online: ZaloPay (QR), QC chọn 09/12/2026 vì cổng thẻ Foxpay staging trả 503 (đơn 0000OY60POV4, HĐ SGABP6787 trả ZaloPay thành công).
    Bộ ảnh chụp lại 09/12/2026 theo đơn COD thật 0000OY48NSTC (chính sách INT.26120059, Gói Giga trả trước 3 tháng); QC mô tả cách đối chiếu chính sách ↔ màn hình. */
 (function () {
   const STG = 'https://staging.fpt.vn';
@@ -138,10 +138,10 @@
         by: {
           online: {
             rel: ['invoice'],
-            badge: { order: ['Mã đơn 0000OY60POV4'], receipt: ['974.000đ · Đã TT'], deploy: ['PTC Triển khai mới'], minutes: ['BBĐT cần ký'], invoice: ['DV: ngay / đợt 12:05, 18:05'] },
+            badge: { order: ['Mã đơn 0000OY60POV4'], contract: ['Số HĐ SGABP6787'], receipt: ['974.000đ · Đã TT'], deploy: ['PTC Triển khai mới'], minutes: ['BBĐT cần ký'], invoice: ['DV: ngay / đợt 12:05, 18:05'] },
             shots: [doneShot('05b-hoan-tat-zalopay.jpg', 'Ảnh chụp trên staging ngày 09/12/2026, đơn ZaloPay 0000OY60POV4 (SĐT đã che).', 'ZaloPay: Thanh toán thành công', [562, 374, 748, 413])],
             out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Đã thanh toán</b>, tiền nhập cọc.', 'Hóa đơn <b>dịch vụ</b>: trả tiền sau 18:00 thì xuất ngay (realtime); trước giờ chốt thì chờ worker đợt <b>12:05</b> hoặc <b>18:05</b>.', 'Hóa đơn <b>thiết bị</b>: chỉ xuất khi giao hàng hoàn tất.'],
-            data: [['Mã đơn hàng', '0000OY60POV4 (12 ký tự)'], ['Trạng thái', 'Thanh toán thành công'], ['Tổng thanh toán', '974.000đ']],
+            data: [['Mã đơn hàng', '0000OY60POV4 (12 ký tự)'], ['Số hợp đồng', 'SGABP6787'], ['Trạng thái', 'Thanh toán thành công'], ['Tổng thanh toán', '974.000đ']],
             warn: [DONE_TOOL, 'Đơn phải hợp lệ (đơn, hợp đồng, đủ thông tin) mới xuất hóa đơn.'] },
           cod: {
             badge: { order: ['Mã đơn 0000OY48NSTC'], contract: ['Số HĐ SGABP6786'], receipt: ['974.000đ · Chưa TT'], deploy: ['PTC Chưa phân công'], minutes: ['BBĐT cần ký'] },
