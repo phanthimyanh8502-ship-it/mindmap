@@ -148,11 +148,18 @@
           shots: [pc('17-khoan-thu.jpg', 1924, 898, 'Tìm theo số hợp đồng LITEA010, ngày phát hành 09/12/2026.', [
             [154, 538, 1922, 585, 'SG26L3389043 · 120.370 + VAT 9.630 = 130.000 · Đã thanh toán', 'green', 'b']])],
           qc: ['Khoản thu = tổng tiền đơn 130.000đ, tình trạng <b>Đã thanh toán</b> ngay khi mua.'] },
-        { tab: 'Hóa đơn', hit: ['invoice', 'postproc'], badge: { invoice: ['Sau 2 giờ từ lúc tạo đơn'], postproc: ['Gạch nợ theo cọc'] },
-          act: ['Sau 2 giờ từ lúc tạo đơn mới tra được hóa đơn.'],
+        { tab: 'Hóa đơn', hit: ['invoice', 'postproc'], badge: { invoice: ['HĐơn U26SG00003999'], postproc: ['Gạch nợ theo cọc'] },
+          screen: [{ n: 'Inside › Quản lý Kế toán › Liệt kê cước › tìm theo số hợp đồng › Chi tiết của Hóa đơn', url: '' }],
+          shots: [pc('18-hoa-don.jpg', 1924, 997, 'Inside › Chi tiết của hóa đơn U26SG00003999, hợp đồng LITEA010 (QC mở 09/12/2026).', [
+            [425, 108, 595, 144, 'Số hóa đơn', '', 't'],
+            [909, 108, 1080, 182, 'Ngày phát hành 04/12/2026 · 130.000', 'dash', 'b'],
+            [909, 182, 1810, 256, 'Kính gửi, địa chỉ = thông tin hợp đồng', '', 'b'],
+            [211, 410, 1787, 568, 'Khoản thu 120.370 + VAT 8% 9.630 = 130.000', 'green', 'in'],
+            [211, 769, 1787, 838, 'Cước FPT Play · Gói V.VIP 1 · sale HCM.Fplsystem', '', 'b']])],
+          act: ['Inside › Liệt kê cước: Tìm theo <b>Số hợp đồng</b> › Xem báo cáo › tab <b>Chi tiết của Hóa đơn</b>.'],
           out: ['Tiền vào <b>cọc</b> → sau <b>2 giờ</b> xuất hóa đơn (worker 2 giờ/lần, mốc 22:05; sau 22h là realtime) → <b>gạch nợ theo cọc</b>.', 'Khách không nhập thông tin hoặc quá 2 giờ: hóa đơn phát hành theo thông tin hợp đồng.'],
-          qc: ['Hóa đơn có đúng số tiền 130.000đ và thông tin khách (hoặc thông tin hợp đồng nếu khách không nhập).'],
-          warn: ['Lúc chụp (15:42) chưa đủ 2 giờ nên chưa có hóa đơn để chụp.'] }
+          qc: ['Hóa đơn: tổng 130.000đ (120.370 + VAT 8% 9.630), loại dịch vụ Cước FPT Play, gói V.VIP 1, tên sale HCM.Fplsystem.', 'Kính gửi / địa chỉ: khách không nhập được thông tin hóa đơn nên phát hành theo thông tin hợp đồng.'],
+          guess: ['Hóa đơn đang xem có ngày phát hành và khoản thu <b>04/12/2026</b>, trong khi đơn mẫu và khoản thu SG26L3389043 là <b>09/12/2026</b>: có thể là hóa đơn của lần mua V.VIP 1 trước trên cùng hợp đồng LITEA010. QC đang đối chiếu.'] }
       ] }
   ] };
 })();
