@@ -130,3 +130,30 @@ span.gd-url { color: var(--muted); }
 /* Ảnh điện thoại (khổ dọc): thu nhỏ, đặt giữa để thấy cả màn và danh sách số */
 .gd-shot.tall { width: min(300px, 100%); align-self: center; }
 .gd-lb .gd-shot.tall { width: min(460px, 100%); }
+/* Nút phóng to trên ảnh (khung) + nút ✕ đóng ảnh phóng to */
+.gd-zoom { position: absolute; right: 8px; top: 8px; z-index: 3; width: 34px; height: 34px; border: 0; border-radius: 8px; background: rgba(15,20,28,.72); color: #fff; font-size: 20px; line-height: 34px; cursor: zoom-in; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.gd-zoom:hover, .gd-zoom:focus-visible { background: #2563eb; outline: none; }
+.gd-lbx { position: fixed; right: 2vw; top: 2vh; z-index: 81; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #111; font-size: 22px; line-height: 44px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.gd-lbx:hover, .gd-lbx:focus-visible { background: #e5484d; color: #fff; outline: none; }
+/* Tab 2 cấp: nhóm (Desktop / Mobile) → hướng dẫn trong nhóm (Bán mới / Bán thêm); kiểu tab gạch chân, chia đều bề ngang */
+.gd-tabs.grouped { flex-direction: column; gap: 2px; margin-top: 10px; }
+.gd-trow { display: flex; border-bottom: 1px solid var(--line); }
+.gd-tabs.grouped .gd-trow button { flex: 1 1 0; text-align: center; border: 0; border-radius: 0; background: none; color: var(--fg); opacity: .6; padding: 8px 10px 7px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 14px; }
+.gd-tabs.grouped .gd-trow button:hover { opacity: 1; }
+.gd-tabs.grouped .gd-trow button[aria-selected="true"] { opacity: 1; font-weight: 700; background: none; color: var(--fg); border-bottom: 3px solid var(--b15); }
+.gd-tabs.grouped .gd-trow.sub { border-bottom-style: dashed; }
+.gd-tabs.grouped .gd-trow.sub button { font-size: 13px; padding: 6px 10px 5px; }
+.gd-tabs.grouped .gd-trow.sub button[aria-selected="true"] { font-weight: 600; border-bottom-width: 2px; }
+/* Tab con trong bước (vd Hậu kỳ): cũng là tab gạch chân, xếp thành lưới đều */
+.gd-body .gd-subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-bottom: 1px solid var(--line); }
+.gd-body .gd-subtabs button { border: 0; border-radius: 0; background: none; color: var(--fg); opacity: .6; padding: 7px 6px 6px; border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 13px; text-align: center; }
+.gd-body .gd-subtabs button:hover { opacity: 1; }
+.gd-body .gd-subtabs button[aria-selected="true"] { opacity: 1; font-weight: 700; background: none; color: var(--fg); border-bottom-color: var(--b15); }
+.gd-badge.in text { font-size: 10px; }
+/* Chữ chú thích không che mất thông tin: rê chuột lên chữ → chữ mờ đi; nút "Ẩn chữ" ẩn hết chữ, giữ khung */
+.gd-mk .gd-lbl { pointer-events: auto; transition: opacity .15s; }
+.gd-mk .gd-lbl:hover { opacity: .1; }
+.gd-shot.nolbl .gd-lbl { display: none; }
+.gd-lbtg { position: absolute; right: 50px; top: 8px; z-index: 3; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(15,20,28,.72); color: #fff; font: 600 13px/34px var(--font-body); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.gd-lbtg:hover, .gd-lbtg:focus-visible { background: #2563eb; outline: none; }
+.gd-lb .gd-lbtg { right: 8px; position: absolute; }

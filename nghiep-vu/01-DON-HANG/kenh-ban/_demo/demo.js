@@ -44,6 +44,7 @@ document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidd
      badge: { mã ô: [chữ, 'guess' | 'temp' (chưa dùng được, viền đứt)?] } = dữ liệu mẫu hiện dưới ô trên sơ đồ (giữ lại ở các bước sau)
      Cho người mới (không bắt buộc): goal = 1 câu "bước này để làm gì" · who: tool (tool chạy hộ được) | qc (QC tự thao tác)
      qc: [điểm QC cần kiểm tra, luôn hiện] · terms: [[thuật ngữ, giải thích]]
+     group: tên nhóm (vd 'Desktop' / 'Mobile'): các hướng dẫn cùng ô có group thì khung hiện 2 hàng tab, hàng 1 = nhóm, hàng 2 = tab trong nhóm
      tabs: [{ tab: tên tab, ...trường ghi đè (shots, act, out, data, warn, qc, hit, rel…) }] = chia 1 bước thành nhiều tab (vd Hậu kỳ: Đơn hàng / Hợp đồng / Khoản thu…); tab có by[phương án] ghi đè tiếp theo phương án đang chọn
    Guide: { node, title, tab?: tên tab khi 1 ô có nhiều hướng dẫn (vd Bán mới / Bán thêm), tool?: tên tool hiện ở nhãn who }
    Nguồn: data_tool/Tao_DH (README, CLAUDE.md, khao-sat/) · nghiep-vu/01-DON-HANG/kenh-ban/DKOL/DKOL.md · 00-CHUNG.md */
@@ -63,11 +64,19 @@ function gdOpen(key) {
   document.getElementById('gdTitle').textContent = GUIDES[key].title;
   const sib = GD_CH[A(GUIDES[key].node)] || [key], tabs = document.getElementById('gdTabs');
   tabs.hidden = sib.length < 2; tabs.replaceChildren();
-  if (sib.length > 1) sib.forEach(k => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
-    b.textContent = GUIDES[k].tab || GUIDES[k].title; b.setAttribute('aria-selected', String(k === key));
-    b.addEventListener('click', () => k !== gd.key && gdOpen(k)); tabs.append(b);
-  });
+  const tabBtn = (txt, on, go) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+    b.textContent = txt; b.setAttribute('aria-selected', String(on)); b.addEventListener('click', go); return b; };
+  // Hướng dẫn có group (vd Desktop / Mobile): hàng 1 = nhóm, hàng 2 = các hướng dẫn trong nhóm đang chọn
+  const grp = GUIDES[key].group, groups = [...new Set(sib.map(k => GUIDES[k].group).filter(Boolean))];
+  tabs.classList.toggle('grouped', !!grp && groups.length > 0);
+  if (sib.length > 1 && grp) {
+    const r1 = document.createElement('div'), r2 = document.createElement('div');
+    r1.className = 'gd-trow'; r2.className = 'gd-trow sub';
+    groups.forEach(g => r1.append(tabBtn(g, g === grp, () => g !== grp && gdOpen((gd.lastIn && gd.lastIn[g]) || sib.find(k => GUIDES[k].group === g)))));
+    sib.filter(k => GUIDES[k].group === grp).forEach(k => r2.append(tabBtn(GUIDES[k].tab || GUIDES[k].title, k === key, () => k !== gd.key && gdOpen(k))));
+    (gd.lastIn = gd.lastIn || {})[grp] = key;
+    tabs.append(r1, r2);
+  } else if (sib.length > 1) sib.forEach(k => tabs.append(tabBtn(GUIDES[k].tab || GUIDES[k].title, k === key, () => k !== gd.key && gdOpen(k))));
   C.closeCard();
   gdShow(0);
 }
@@ -149,7 +158,7 @@ function gdShow(i, sub = 0) {
   });
   gdBadges(S, i, hit);
 }
-function gdShot(sh, idx = 0, n0 = 0) {
+function gdShot(sh, idx = 0, n0 = 0, lb = false) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   return '<figure class="gd-shot' + (sh.h > sh.w * 1.3 ? ' tall' : '') + '" data-k="' + idx + '" data-n0="' + n0 + '"><img src="' + gdEsc(sh.img) + '" width="' + sh.w + '" height="' + sh.h + '" alt="' + gdEsc(sh.cap) + '">' +
     sh.marks.map(m => {
@@ -157,18 +166,26 @@ function gdShot(sh, idx = 0, n0 = 0) {
       const pos = m[6] || 'b', room = pos === 'l' || pos[1] === 'r' ? m[2] - (pos === 'l' ? m[2] - m[0] : 0) : pos === 'r' ? sh.w - m[2] : pos === 'in' ? m[2] - m[0] : sh.w - m[0];
       return '<span class="gd-mk' + (m[5] ? ' ' + m[5] : '') + '" style="left:' + pc(m[0], sh.w) + ';top:' + pc(m[1], sh.h) + ';width:' + pc(m[2] - m[0], sh.w) + ';height:' + pc(m[3] - m[1], sh.h) + '">' +
         (m[4] ? '<em class="gd-lbl ' + pos + '" style="max-width:' + (Math.min(room - 12, sh.w * .48) / sh.w * 100).toFixed(1) + 'cqw">' + gdEsc(m[4]) + '</em>' : '') + '</span>';
-    }).join('') + '</figure>';
+    }).join('') + (sh.marks.some(m => m[4]) ? '<button type="button" class="gd-lbtg" title="Ẩn / hiện chữ chú thích để xem phần ảnh bị che (rê chuột lên 1 chữ cũng làm chữ đó mờ đi)">Ẩn chữ</button>' : '') +
+    (lb ? '' : '<button type="button" class="gd-zoom" title="Phóng to ảnh" aria-label="Phóng to ảnh">⤢</button>') + '</figure>';
 }
 document.getElementById('gdBody').addEventListener('click', e => {
   const m = e.target.closest('[data-mode]');
   if (m) { e.stopPropagation(); gd.mode = m.dataset.mode; gdShow(gd.i); document.querySelector('#gdBody [data-mode="' + gd.mode + '"]').focus(); return; }
   const t = e.target.closest('[data-sub]');
   if (t) { e.stopPropagation(); gdShow(gd.i, +t.dataset.sub); document.querySelector('#gdBody [data-sub="' + gd.sub + '"]').focus(); return; }
+  const tg = e.target.closest('.gd-lbtg');
+  if (tg) { e.stopPropagation(); const fg = tg.closest('.gd-shot'); fg.classList.toggle('nolbl'); tg.textContent = fg.classList.contains('nolbl') ? 'Hiện chữ' : 'Ẩn chữ'; return; }
   const f = e.target.closest('.gd-shot'); if (!f) return;
   const s = gd.cur, lb = document.getElementById('gdLb'), k = +f.dataset.k;
-  lb.innerHTML = gdShot(s.shots[k], k, +f.dataset.n0); lb.hidden = false;
+  lb.innerHTML = '<button type="button" class="gd-lbx" title="Đóng ảnh (Esc)" aria-label="Đóng ảnh">✕</button>' + gdShot(s.shots[k], k, +f.dataset.n0, true); lb.hidden = false;
 });
-document.getElementById('gdLb').addEventListener('click', e => { e.stopPropagation(); e.currentTarget.hidden = true; });
+document.getElementById('gdLb').addEventListener('click', e => {
+  e.stopPropagation();
+  const tg = e.target.closest('.gd-lbtg');
+  if (tg) { e.stopPropagation(); const fg = tg.closest('.gd-shot'); fg.classList.toggle('nolbl'); tg.textContent = fg.classList.contains('nolbl') ? 'Hiện chữ' : 'Ẩn chữ'; return; }
+  e.currentTarget.hidden = true;
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('gdLb').hidden = true; });
 function gdBadges(S, i, hit) {
   const svg = SVG;
@@ -179,14 +196,19 @@ function gdBadges(S, i, hit) {
     const g = sv('g', { class: 'gd-num' }); g.append(sv('circle', { cx: n.x + n.w - 4, cy: n.y + 4, r: 10 }), sv('text', { x: n.x + n.w - 4, y: n.y + 8, 'text-anchor': 'middle' }, i + 1)); gd.badges.append(g); });
   // Dữ liệu mẫu: lấy bước mới nhất có badge cho mỗi ô, tới bước hiện tại
   const last = {};
-  S.slice(0, i + 1).forEach((s, k) => Object.entries(s.badge || {}).forEach(([id, b]) => { last[A(id)] = [b, k]; }));
+  // Bước chia tab: gộp badge của mọi tab (bước đang xem: tab đang chọn ghi đè sau cùng)
+  S.slice(0, i + 1).forEach((s, k) => [s, ...(s.tabs || []), k === i && s.tabs ? s.tabs[gd.sub] : null].forEach(x => x && Object.entries(x.badge || {}).forEach(([id, b]) => { last[A(id)] = [b, k]; })));
   Object.entries(last).forEach(([id, [[txt, kind], k]]) => {
     const n = box(id); if (!n) return;
     const g = sv('g', { class: 'gd-badge' + (kind ? ' ' + kind : '') + (k < i ? ' old' : '') });
-    const r = sv('rect', { x: n.x + 8, y: n.y + n.h + 4, height: 20, rx: 10 });
-    const t = sv('text', { x: n.x + 18, y: n.y + n.h + 18 }, txt);
+    // Ô kênh xếp sát nhau: badge nằm trong ô, đè dòng phụ (góc dưới phải) để không che ô kênh bên dưới
+    const ch = C.isChannel(id), y = ch ? n.y + n.h - 19 : n.y + n.h + 4;
+    const r = sv('rect', { x: n.x + 8, y, height: ch ? 16 : 20, rx: ch ? 8 : 10 });
+    const t = sv('text', { x: n.x + 18, y: y + (ch ? 12 : 14) }, txt);
     g.append(r, t); gd.badges.append(g);
-    r.setAttribute('width', Math.min(n.w + 90, t.getComputedTextLength() + 20));
+    const wd = Math.min(ch ? n.w - 8 : n.w + 90, t.getComputedTextLength() + 20);
+    r.setAttribute('width', wd);
+    if (ch) { g.classList.add('in'); r.setAttribute('x', n.x + n.w - 4 - wd); t.setAttribute('x', n.x + n.w - 4 - wd + 10); }
   });
 }
 /* Chế độ demo: bật thì bấm ô kênh mở hướng dẫn thay cho thẻ owner / nơi thao tác. Kênh nào có hướng dẫn thì thêm vào GD_CH */
