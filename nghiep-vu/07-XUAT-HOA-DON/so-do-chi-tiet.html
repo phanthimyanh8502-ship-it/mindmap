@@ -32,7 +32,7 @@
   "id": "invoice",
   "folder": "07-XUAT-HOA-DON",
   "title": "Hóa đơn",
-  "desc": "Tổng quan: INVOICE + Billing System, hệ thống tự chạy.\nMục đích: Tự xuất hóa đơn: dịch vụ khi Đã thanh toán, thiết bị khi giao xong.\nDự án: Xuất hóa đơn (Invoice Issuance Architecture v2.2)\nLuồng chính: Nhận tín hiệu → kiểm tra đơn hợp lệ → worker theo đợt (gộp) hoặc realtime → Billing phát hành → sang gạch nợ, hậu kỳ.\nThay thế / điều chỉnh giảm: tạo đề nghị rồi duyệt đề nghị trên Fox ERP › Quản lý hóa đơn.",
+  "desc": "Tổng quan: INVOICE + Billing System, hệ thống tự chạy.\nMục đích: Tự xuất hóa đơn: dịch vụ khi Đã thanh toán, thiết bị khi giao xong.\nDự án: Xuất hóa đơn (Invoice Issuance Architecture v2.2)\nOwner: Leltm\nLuồng chính: Nhận tín hiệu → kiểm tra đơn hợp lệ → worker theo đợt (gộp) hoặc realtime → Billing phát hành → sang gạch nợ, hậu kỳ.\nThay thế / điều chỉnh giảm: tạo đề nghị rồi duyệt đề nghị trên Fox ERP › Quản lý hóa đơn.",
   "nodes": [
     ["kt",0,0,"Khoản thu Đã TT","Tín hiệu đã thanh toán → DV","SPF","B","receipt"],
     ["gh",0,2,"Giao hàng hoàn tất","Tín hiệu của phiếu → TB","Tool theo phiếu","dep","deploy"],
