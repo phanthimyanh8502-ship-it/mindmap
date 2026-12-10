@@ -27,7 +27,6 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 - Chính sách đi qua các bước đề xuất ⇒ xem xét ⇒ phê duyệt ⇒ ban hành; ban hành xong các kênh bán mới lấy được giá.
 - Voucher do khách hoặc nhân viên nhập lúc tạo đơn; voucher phân phối theo quyền tài khoản HRIS.
 - Hình thức triển khai khai báo trên chính sách quyết định đơn đi phiếu nào: TIN/PNC, FTI ⇒ phiếu thi công; Quầy, Sale ⇒ phiếu tại quầy; NCC ⇒ phiếu giao hàng NCC; Không ⇒ không có phiếu.
-- Đơn có dịch vụ đi TIN/PNC trộn với Quầy / Sale / Không ⇒ cả đơn đi luồng TIN/PNC.
 
 ## Ý chính tài liệu
 

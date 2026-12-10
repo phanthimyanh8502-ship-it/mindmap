@@ -964,7 +964,7 @@ const DATA = {
           { t: 'Tài khoản FPT Play', n: 'Kích hoạt sau khi ký biên bản điện tử', see: ['minutes'] },
           { id: 'fptplay-sa', t: 'FPT Play SA (BBĐT auto ký)', tag: '2 hình thức', steps: ['Gửi code qua SMS → khách hàng nhập code để kích hoạt', 'Hoặc auto kích hoạt'], see: ['nophieu'] }
         ]},
-        { t: 'Nhận tiền trả trước', n: 'Hậu kỳ add tiền gói trả trước vào hợp đồng, mỗi đơn 1 lần, sau khi hóa đơn Đã gạch nợ. Kiểm tra ở Inside › Quản lý kế toán › Cước trả trước › Tra cứu new', see: ['prepaid'] }
+        { t: 'Nhận tiền trả trước', n: 'Hậu kỳ add tiền gói trả trước vào hợp đồng, mỗi đơn 1 lần, sau khi hóa đơn Đã gạch nợ. Kiểm tra ở Inside › Quản lý kế toán › Cước trả trước › Tra cứu new', see: ['invoice'] }
       ]},
       { id: 'contract-status', t: 'Trạng thái hợp đồng', tag: '4 trạng thái', n: 'Bình thường · Tạm ngưng · Đã chấm dứt · Ngưng vì thanh toán', see: ['invoice'], c: [
         { t: 'Hợp đồng phải còn hiệu lực', n: 'Tạm ngưng, đã chấm dứt, ngưng vì thanh toán → không xuất hóa đơn', see: ['invoice'] },
@@ -1195,12 +1195,16 @@ const DATA = {
         { t: 'Nội dung', n: 'Tên dịch vụ + số tháng sử dụng' },
         { t: 'Thông tin dịch vụ, thiết bị trên hóa đơn', n: 'Load từ SPF (Web admin). SPF nhận dữ liệu từ QLCS, QLCS lấy dữ liệu từ Quản lý vật tư', see: ['policy', 'order-info', 'mat-ptc'] },
         { t: 'Một đơn nhiều hóa đơn', n: 'DV và TB xuất ở các đợt khác nhau' }
+      ]},
+      { t: 'Add tiền trả trước', tag: 'Hậu kỳ · Internet, FPT Play', n: 'Gạch nợ xong, hóa đơn có dịch vụ trả trước thì hệ thống add tiền gói trả trước vào hợp đồng', see: ['postproc', 'contract'], c: [
+        { t: 'Kiểm tra tiền trả trước', tag: 'Inside · Cần host', url: 'http://inside.fpt.net/default.asp', n: 'Vào Inside › Quản lý kế toán › Cước trả trước › Tra cứu new, nhập số hợp đồng, bấm Tìm kiếm để xem đã add tiền trả trước hay chưa (QC cung cấp 10/12/2026)', menus: ['Inside › Quản lý kế toán › Cước trả trước › Tra cứu new'], see: ['contract'] },
+        { t: 'Quy tắc add tiền trả trước', n: 'Chỉ đơn mua Internet hoặc FPT Play mới có tiền trả trước. Chỉ đẩy khi hóa đơn Đã gạch nợ. Add vào hợp đồng, mỗi đơn 1 lần. Hóa đơn chỉ thiết bị không add. Áp cả bán mới, bán thêm', see: ['contract'] }
       ]}
     ]},
 
     { id: 'postproc', col: 8, t: 'Gạch nợ hóa đơn', tag: 'GN', c: [
       { t: 'Quy trình tổng quan', tag: 'URD XHD v2.2 · B.II, B.III', steps: ['Đồng bộ Paid từ kênh thanh toán (luôn ghi nhận)', '3 điểm chạm xét gạch nợ: đồng bộ Paid xong · sau khi xuất hóa đơn · worker 30 phút', 'Lấy nợ, chọn luồng Paid hoặc Cọc (1 đơn 1 luồng)', 'Paid: đơn sàn gạch nợ tạm, Paid hoàn tất thì gỡ tạm rồi gạch thật · Cọc: đủ cọc mới trừ', 'Hóa đơn Đã gạch nợ khi tổng Payment = tổng tiền', 'Hậu kỳ: hóa đơn phát hành xong → đẩy hóa đơn điện tử ngay · tiền trả trước chờ hóa đơn Đã gạch nợ mới add (mỗi đơn 1 lần)'], see: ['invoice', 'contract'] },
-      { t: 'Cách gạch nợ', tag: 'Theo loại đơn', steps: ['Đơn TMĐT (Shopee, TikTok): hệ thống gạch nợ theo Paid', 'Đơn khác TMĐT: hệ thống gạch nợ bằng cọc, cập nhật hóa đơn Đã thanh toán', 'Gạch nợ xong, hóa đơn có dịch vụ trả trước: hệ thống add tiền trả trước'], see: ['tmdt', 'receipt', 'prepaid'] },
+      { t: 'Cách gạch nợ', tag: 'Theo loại đơn', steps: ['Đơn TMĐT (Shopee, TikTok): hệ thống gạch nợ theo Paid', 'Đơn khác TMĐT: hệ thống gạch nợ bằng cọc, cập nhật hóa đơn Đã thanh toán', 'Gạch nợ xong, hóa đơn có dịch vụ trả trước: hệ thống add tiền trả trước'], see: ['tmdt', 'receipt', 'invoice'] },
       { t: 'Gạch nợ TMĐT', n: 'Lần 1: gạch nợ hóa đơn tạm khi đơn đã thanh toán cho sàn · Lần 2: gạch nợ hóa đơn thật sau quyết toán', see: ['tmdt'] },
       { t: 'Kiểm tra tiền đặt cọc', tag: 'Inside', n: 'Vào Inside › Quản lý kế toán › Tiền đặt cọc › Tra cứu để xem tồn cọc dùng gạch nợ (QC cung cấp 25/11/2026)', menus: ['Inside › Quản lý kế toán › Tiền đặt cọc › Tra cứu'], see: ['receipt'] },
       { t: 'Kiểm tra gạch nợ tạm', tag: 'Inside', n: 'Vào tool Inside › Quản lý kế toán › Bảng kê TT để xem hóa đơn đơn sàn TMĐT đã gạch nợ tạm (QC cung cấp 25/11/2026)', menus: ['Inside › Quản lý kế toán › Bảng kê TT'], see: ['tmdt'] },
@@ -1214,10 +1218,7 @@ const DATA = {
       ]},
     ]},
 
-    { id: 'prepaid', col: 8, t: 'Add tiền trả trước', tag: 'Hậu kỳ', n: 'Gạch nợ xong, hóa đơn có dịch vụ trả trước thì hệ thống add tiền gói trả trước vào hợp đồng', see: ['postproc', 'contract'], c: [
-      { t: 'Kiểm tra tiền trả trước', tag: 'Inside · Cần host', url: 'http://inside.fpt.net/default.asp', n: 'Vào Inside › Quản lý kế toán › Cước trả trước › Tra cứu new, nhập số hợp đồng, bấm Tìm kiếm để xem đã add tiền trả trước hay chưa (QC cung cấp 10/12/2026)', menus: ['Inside › Quản lý kế toán › Cước trả trước › Tra cứu new'], see: ['contract'] },
-      { t: 'Quy tắc add tiền trả trước', n: 'Chỉ đơn mua Internet hoặc FPT Play mới có tiền trả trước. Chỉ đẩy khi hóa đơn Đã gạch nợ. Add vào hợp đồng, mỗi đơn 1 lần. Hóa đơn chỉ thiết bị không add. Áp cả bán mới, bán thêm', see: ['contract'] }
-    ]},
+
 
 
     { id: 'systems', col: 10, t: 'Hệ thống STG', tag: 'URL', c: [
@@ -1270,7 +1271,6 @@ const FN = [
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử HĐ/PLHĐ', s: 'Khách ký xác nhận dịch vụ đã mua; có dịch vụ hệ thống tự ký' },
   // Gạch nợ hóa đơn không còn ô trên sơ đồ tổng quan (QC yêu cầu 10/12/2026); popup Gạch nợ vẫn mở từ cây
   { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Hóa đơn',            s: 'Hệ thống tự phát hành khi khách trả tiền hoặc nhận hàng' },
-  { id: 'prepaid',  x: 1224, y: 215, col: 8, t: 'Add tiền trả trước', s: 'Hệ thống tự cộng tiền trả trước gói Internet, FPT Play' },
   { id: 'mat-ptc',  x: 950,  y: 418, col: 11, t: 'Quản lý vật tư',    s: 'Nhân viên kỹ thuật nhận vật tư về để lắp đặt cho đơn', minor: 1 },
   { id: 'mat-counter', x: 950, y: 518, col: 11, t: 'Quản lý vật tư quầy', s: 'Nhân viên quầy giao thiết bị, vật tư cho khách tại quầy', minor: 1 },
   { id: 'scm',      x: 1224, y: 468, col: 11, t: 'Tool SCM',          s: 'Thủ kho tổng duyệt cho kỹ thuật, quầy mượn vật tư', minor: 1 }
@@ -1293,7 +1293,6 @@ const FE = [
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
   // Nhãn Đã giao hàng đặt dưới đường. end.at = 'lane': khung Kết thúc nằm thẳng hàng sau góc rẽ của đường (đường đi thẳng vào khung, rẽ lên Hóa đơn); end.x = mép trái khung
   { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['⚡ xuất HĐ thiết bị'], nx: 943, ny: 318, lx: 826, ly: 361, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
-  { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   // Vật tư cung cấp cho Giao & lắp đặt (QC 10/12/2026): rev = mũi tên chỉ về ô nguồn (Giao & lắp đặt), màu theo ô vật tư
   { a: 'deploy', b: 'mat-ptc', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
   { a: 'deploy', b: 'mat-counter', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
@@ -1363,11 +1362,17 @@ const GEN_BY_CH = {
 const SVGNS = 'http://www.w3.org/2000/svg';
 const tree = document.getElementById('tree');
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+const dropSrc = t => { const D = '\\d{1,2}\\/\\d{1,2}(?:\\/\\d{4})?';
+  return t.replace(new RegExp('\\s*\\((?:[^()]*?\\b(?:QC|BA|nguồn|Nguồn|theo|chốt|xác nhận|cung cấp)\\b[^()]*?)?' + D + '(?:\\s*(?:,|và|·)\\s*' + D + ')*[^()]*\\)', 'g'), '')
+          .replace(new RegExp('[,;]?\\s*\\bQC (?:cung cấp|xác nhận)\\s+' + D + '(?:\\s*(?:,|và)\\s*' + D + ')*', 'g'), ''); };
 const TITLES = {}, NODES = {}, PARENT = new Map(), ALL = [];
 (function index(n, p) {
   ALL.push(n);
   if (p) PARENT.set(n, p);
   if (n.id) { TITLES[n.id] = n.t; NODES[n.id] = n; }
+  // Lite (QC 10/12/2026): bỏ ghi chú nguồn / ngày như "(QC cung cấp 26/11/2026)" khỏi chữ hiển thị
+  ['n', 'tag'].forEach(k => { if (typeof n[k] === 'string') n[k] = dropSrc(n[k]); });
+  if (Array.isArray(n.steps)) n.steps = n.steps.map(x => typeof x === 'string' ? dropSrc(x) : x);
   (n.c || []).forEach(ch => index(ch, n));
 })(DATA, null);
 const ancestors = n => { const a = []; let p = PARENT.get(n); while (p) { a.unshift(p); p = PARENT.get(p); } return a; };
@@ -1375,7 +1380,7 @@ const nearestId = n => { while (n && !n.id) n = PARENT.get(n); return n ? n.id :
 // Thực thể = đối tượng nghiệp vụ. Nhánh Liên kết chỉ hiện thực thể (không hiện kênh bán)
 // Bảng thời điểm sinh và ma trận kênh × đầu ra nằm trong thực thể Đơn hàng (order-entity)
 // Phiếu thi công / phiếu quầy / Vendor quy về Giao & lắp đặt; 3 tool vật tư (Quản lý vật tư, Quản lý vật tư quầy, SCM) là 3 thực thể riêng
-const ENTITY = new Set(['order-entity', 'policy', 'contract', 'receipt', 'deploy', 'minutes', 'mat-ptc', 'mat-counter', 'scm', 'cancel', 'invoice', 'postproc', 'prepaid']);
+const ENTITY = new Set(['order-entity', 'policy', 'contract', 'receipt', 'deploy', 'minutes', 'mat-ptc', 'mat-counter', 'scm', 'cancel', 'invoice', 'postproc']);
 const entityOf = n => { while (n && !(n.id && ENTITY.has(n.id))) n = PARENT.get(n); return n ? n.id : null; };
 const topCol = n => { if (n === DATA) return undefined; while (PARENT.get(n) !== DATA) n = PARENT.get(n); return n.col; };
 let focusId = 'order', VIEW = null, currentView = 'outline', MPATH = [];
@@ -1396,7 +1401,7 @@ function sv(tag, attrs, text) {
 }
 
 /* Tài liệu: mỗi chủ thể 1 thư mục nghiep-vu/<chủ thể>/ (input/ + quy-trinh-nghiep-vu.md), nội dung quy trình nhúng sẵn vào trang (scripts/embed-docs.py) */
-const DOC_OF = { 'order-entity': '01-DON-HANG', policy: '02-QUAN-LY-CHINH-SACH', contract: '03-HOP-DONG', receipt: '04-KHOAN-THU', deploy: '05-GIAO-LAP-DAT', ptc: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG', mobix: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX', counter: '05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY', vendor: '05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR', minutes: '06-BIEN-BAN-DIEN-TU', invoice: '07-XUAT-HOA-DON', postproc: '08-GACH-NO-HAU-KY', prepaid: '08-GACH-NO-HAU-KY', cancel: '09-HUY-DON-HANG', 'mat-ptc': '10-QUAN-LY-VAT-TU', 'mat-counter': '11-QUAN-LY-VAT-TU-QUAY', scm: '12-TOOL-SCM', 'contract-sr': '14-SR', 'sr-ttkh': '14-SR/01-THAY-DOI-THONG-TIN-KH', 'sr-cdd': '14-SR/02-CHUYEN-DIA-DIEM', 'sr-cdv': '14-SR/03-CHUYEN-DICH-VU', 'sr-tltn': '14-SR/04-THANH-LY-TAM-NGUNG', 'sr-kpdv': '14-SR/05-KHOI-PHUC-DICH-VU', 'sr-tltsd': '14-SR/06-THANH-LY-TRUOC-SU-DUNG', 'sr-fplock': '14-SR/07-KHOA-UNG-DUNG-FPT-PLAY', 'sr-pay': '14-SR/08-THU-TUC-THANH-TOAN', 'sr-refund': '14-SR/09-HOAN-TIEN' };
+const DOC_OF = { 'order-entity': '01-DON-HANG', policy: '02-QUAN-LY-CHINH-SACH', contract: '03-HOP-DONG', receipt: '04-KHOAN-THU', deploy: '05-GIAO-LAP-DAT', ptc: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG', mobix: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX', counter: '05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY', vendor: '05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR', minutes: '06-BIEN-BAN-DIEN-TU', invoice: '07-XUAT-HOA-DON', postproc: '08-GACH-NO-HAU-KY', cancel: '09-HUY-DON-HANG', 'mat-ptc': '10-QUAN-LY-VAT-TU', 'mat-counter': '11-QUAN-LY-VAT-TU-QUAY', scm: '12-TOOL-SCM', 'contract-sr': '14-SR', 'sr-ttkh': '14-SR/01-THAY-DOI-THONG-TIN-KH', 'sr-cdd': '14-SR/02-CHUYEN-DIA-DIEM', 'sr-cdv': '14-SR/03-CHUYEN-DICH-VU', 'sr-tltn': '14-SR/04-THANH-LY-TAM-NGUNG', 'sr-kpdv': '14-SR/05-KHOI-PHUC-DICH-VU', 'sr-tltsd': '14-SR/06-THANH-LY-TRUOC-SU-DUNG', 'sr-fplock': '14-SR/07-KHOA-UNG-DUNG-FPT-PLAY', 'sr-pay': '14-SR/08-THU-TUC-THANH-TOAN', 'sr-refund': '14-SR/09-HOAN-TIEN' };
 /* Nút 📋 Tổng quan: mở popup thông tin của chủ thể ở tab Tổng quan (trang nghiep-vu/<thư mục>/so-do-chi-tiet.html: Giới thiệu · Tool · Thao tác · Tài liệu nhận được,
    lấy từ input/README.md của thư mục). v2 không giữ tài liệu; DOC_PAGES (thư mục → tiêu đề, có "Ý chính tài liệu" không) do scripts/embed-docs.py sinh.
    Chỉ hiện nút khi thư mục có tài liệu gốc (input/README.md nhắc file .docx/.xlsx/.pdf, URD/PRD hoặc có mục ## Tool). */
@@ -1854,7 +1859,7 @@ const END3 = (c, quayTool) => [
   ['h3', c, 7, 'Hoàn tất đơn Vendor', 'Phiếu giao hàng NCC', 'Fox ERP · M-Vendor', 'done', 'how:vendor-done'],
   ['it', c + 1, 6, 'Hóa đơn thiết bị', 'Khi hoàn tất phiếu (giao hàng xong)', 'INVOICE', 'inv', 'invoice'],
   ['gn', c + 2, 6, 'Gạch nợ theo cọc', 'Có cọc: gạch nợ, hóa đơn → Đã thanh toán', 'INVOICE', 'gn', 'postproc'],
-  ['pp', c + 3, 6, 'Add tiền trả trước', 'Hóa đơn dịch vụ trả trước', 'INVOICE', 'gn', 'prepaid']
+  ['pp', c + 3, 6, 'Add tiền trả trước', 'Hóa đơn dịch vụ trả trước', 'INVOICE', 'gn', 'invoice']
 ];
 const SOP_BASE = (tool) => ({
   desc: 'Tổng quan: Kênh SOP (Web SOP, App SOP) của sale, đơn tạo trên SPF.\nMục đích: Bán mới cho khách sau khi có hợp đồng; đi nhánh theo PTTT.\nLuồng chính: Thanh toán khi triển khai: tạo đơn → khoản thu Chưa TT, BBĐT, phiếu thi công cùng lúc. Online: Tạo hợp đồng → khoản thu, BBĐT → khách thanh toán → mới gen phiếu.',
@@ -2457,13 +2462,15 @@ function howFromDemo(keys) {
     [prev, demo, next].forEach(b => b.type = 'button'); prev.disabled = si === 0; next.disabled = si + 1 >= S.length;
     prev.addEventListener('click', () => show(gi, si - 1)); next.addEventListener('click', () => show(gi, si + 1));
     demo.addEventListener('click', () => { closeFlowModal(); gdDemo.open(key, si, mode); });
-    nav.append(prev, demo, next);
+    nav.append(...(DEMO_HIDE.has(G[key].node) ? [prev, next] : [prev, demo, next]));
     body.append(strip, card, nav);
   };
   keys.forEach((kk, i) => { const b = el('button', null, G[kk].tab || G[kk].title); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => show(i, 0)); tabs.append(b); });
   box.append(tabs, body); show(0, 0);
   return box;
 }
+/* Lite ẩn demo của các kênh này (QC 10/12/2026): bỏ nút ▶ Demo trên ô và nút mở demo trong Cách tạo đơn; bước hướng dẫn vẫn giữ */
+const DEMO_HIDE = new Set(['ch-hifpt', 'ch-fpl', 'ch-crm', 'grp-tmdt', 'ch-tiktok']);
 function howStepper(node, guide) {
   const wrap = el('div', 'hw');
   const chs = howChannels(guide), c = chs[0];
@@ -2472,7 +2479,7 @@ function howStepper(node, guide) {
   if (c.web) { const a = el('a', 'how-btn', 'Mở ' + c.web.t + ' ↗'); a.href = c.web.url; a.target = '_blank'; a.rel = 'noopener'; top.append(a); }
   const al = (window.GD_DEMO_CONFIG && GD_DEMO_CONFIG.alias) || {}, G = window.GD_GUIDES || {};
   const gk = Object.keys(G).filter(k => G[k].node === node.id || al[G[k].node] === node.id);
-  if (gk.length && window.gdDemo) {
+  if (gk.length && window.gdDemo && !DEMO_HIDE.has(node.id)) {
     const b = el('button', 'how-btn primary', '▶ Xem demo có ảnh'); b.type = 'button';
     b.addEventListener('click', () => { closeFlowModal(); gdDemo.open(gk[0]); });
     top.append(b);
@@ -2829,7 +2836,6 @@ const DETAIL_HIDE = {
   scm: ['Quy trình tổng quan', 'Web SCM', 'Nhập kho và xác nhận tạm ứng'],
   invoice: ['Thay thế / điều chỉnh giảm hóa đơn', 'Kiểm tra hóa đơn đã xuất'],
   postproc: ['Quy trình tổng quan', 'Kiểm tra tiền đặt cọc', 'Kiểm tra gạch nợ tạm'],
-  prepaid: ['Kiểm tra tiền trả trước'],
 };
 function fillPopupDetail(node) {
   const box = document.getElementById('fcmDetail');
@@ -2974,7 +2980,6 @@ const REL = {};
   ['policy', 'receipt', 'Phương thức thanh toán khai báo trong chính sách quyết định khi nào có khoản thu'],
   ['policy', 'deploy', 'Hình thức triển khai khai báo trong chính sách quyết định đơn đi loại phiếu nào'],
   ['contract', 'invoice', 'Hóa đơn in tên khách, chi nhánh, mã tỉnh theo hợp đồng; hợp đồng tạm ngưng hoặc đã chấm dứt thì không xuất'],
-  ['contract', 'prepaid', 'Sau khi gạch nợ, tiền gói trả trước được cộng vào hợp đồng, mỗi đơn 1 lần'],
   ['contract', 'receipt', 'Mỗi khoản thu thuộc 1 hợp đồng; khách trả tiền xong thì dịch vụ trong hợp đồng được kích hoạt'],
   ['contract', 'minutes', 'Đơn có FPT Play: ký BBĐT xong thì tài khoản FPT Play trong hợp đồng mới được kích hoạt'],
   ['contract', 'deploy', 'Phiếu thi công hiện thông tin hợp đồng; ngoài đơn hàng, phiếu thi công còn sinh từ hợp đồng khi có SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ'],
@@ -2993,7 +2998,6 @@ const REL = {};
   ['mat-ptc', 'invoice', 'Thông tin thiết bị trên hóa đơn bắt nguồn từ tool Quản lý vật tư (qua chính sách và SPF)'],
   ['cancel', 'invoice', 'Đơn đã hủy thì không được xuất hóa đơn'],
   ['invoice', 'postproc', 'Phát hành hóa đơn xong thì chuyển sang gạch nợ hóa đơn'],
-  ['postproc', 'prepaid', 'Hóa đơn Đã gạch nợ, có dịch vụ trả trước thì hệ thống add tiền trả trước vào hợp đồng, mỗi đơn 1 lần'],
 ].forEach(([a, b, t]) => { REL[a + '|' + b] = REL[b + '|' + a] = t; });
 function render(id) {
   const node = NODES[id] || DATA;
@@ -3576,8 +3580,10 @@ render(location.hash.slice(1) || 'order');
 setView(savedView);
 </script>
 <!-- Chế độ demo lên đơn (CLAUDE.md §6). Ô DKOL của hướng dẫn FPT.vn trên v2 là ch-fptvn -->
+<style>#flow :is(g[data-id="ch-hifpt"], g[data-id="ch-fpl"], g[data-id="ch-crm"], g[data-id="grp-tmdt"]) .gd-btn { display: none; }   /* lite: ẩn demo các kênh này */</style>
 <script>window.GD_DEMO_CONFIG = { alias: { 'ch-dkol': 'ch-fptvn', 'ch-tiktok': 'grp-tmdt' } };</script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/huong-dan.js?v=2026121006"></script>
+<script>/* lite: demo SOP chỉ giữ đơn Desktop · Bán mới (QC 10/12/2026), ẩn Desktop Bán thêm, Mobile Bán mới, Mobile Bán thêm */ ['sop-desktop-ban-them', 'sop-ban-moi', 'sop-ban-them'].forEach(k => delete (window.GD_GUIDES || {})[k]);</script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/huong-dan.js?v=2026121006"></script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/HIFPT/huong-dan-demo/huong-dan.js?v=2026121006"></script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js?v=2026121006"></script>

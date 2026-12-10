@@ -11,6 +11,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 ### Tool kiểm tra
 - **SPF Web admin** — xem thời gian tạo đơn của đơn hàng (BR-DB-01).
 - **Inside – Liệt kê cước** — Quản lý kế toán › Liệt kê cước — kiểm tra hóa đơn đã xuất của hợp đồng (QC cung cấp 25/11/2026).
+- **Inside – Tra cứu new** — Quản lý kế toán › Cước trả trước › Tra cứu new — nhập số hợp đồng, tìm kiếm, xem hợp đồng đã được add tiền trả trước hay chưa (QC cung cấp 10/12/2026).
 
 ## Thao tác
 
@@ -31,13 +32,22 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 1. Vào Inside › Quản lý kế toán › Liệt kê cước.
 2. Tìm theo hợp đồng, xem hóa đơn đã xuất.
 
+### Kiểm tra add tiền trả trước (người dùng)
+1. Vào Inside › Quản lý kế toán › Cước trả trước › Tra cứu new.
+2. Nhập số hợp đồng, bấm Tìm kiếm.
+3. Có dòng tiền trả trước của hợp đồng ⇒ đã add; không có ⇒ xem lại hóa đơn đã gạch nợ chưa, đơn có mua Internet hoặc FPT Play không.
+
 ## Nghiệp vụ chính
 
 - Hệ thống tự xuất hóa đơn cho đơn SPF của mọi kênh trong phạm vi.
 - Dịch vụ xuất hóa đơn khi khách thanh toán xong; thiết bị xuất khi giao hàng xong; 1 đơn có thể có nhiều hóa đơn.
-- Hóa đơn chạy theo lịch chốt 12:00 và 18:00 (FPL 2 giờ/lần); tín hiệu đến sau giờ chốt cuối xử lý ngay.
+- Lịch xuất hóa đơn theo kênh bán:
+  - Kênh FPL: chạy 2 giờ/lần, thêm mốc 22:05.
+  - Các kênh khác: chạy theo 2 đợt chốt trong ngày, 12:00 và 18:00.
+  - Tín hiệu đến sau giờ chốt cuối trong ngày: hệ thống xử lý ngay (realtime), không chờ đợt sau.
 - Đơn không hợp lệ hoặc thiếu dữ liệu thì không xuất, ghi log; mỗi dòng chỉ xuất 1 lần.
 - Chi nhánh xuất là chi nhánh quản lý hợp đồng; xuất xong gửi bản tin báo đã phát hành để gạch nợ, hậu kỳ.
+- Add tiền trả trước: hóa đơn Đã gạch nợ thì hệ thống tự cộng tiền gói trả trước vào hợp đồng, mỗi đơn 1 lần. Chỉ đơn mua Internet hoặc FPT Play mới có tiền trả trước; hóa đơn chỉ có thiết bị không add (QC cung cấp 25/11/2026, 10/12/2026).
 
 ## Ý chính tài liệu
 

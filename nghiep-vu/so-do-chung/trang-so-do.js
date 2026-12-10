@@ -94,6 +94,12 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
       l = l.replace(new RegExp('^(\\s*(?:[-*]|\\d+\\.)\\s+)' + LIST + '\\s*:\\s*'), '$1');  // - BR-GH-01: …
       l = l.replace(new RegExp('(^|[.;]\\s+)' + LIST + '\\s*:\\s*([a-zà-ỹđ]?)', 'g'), (m, a, c) => a + (/\./.test(a) ? c.toUpperCase() : c));  // . BR-GH-02: … (viết hoa sau dấu chấm)
       l = l.replace(new RegExp('\\s*' + LIST, 'g'), '');                                   // còn sót: tiêu đề, giữa câu
+      // Mindmap lite (?only=ov, QC 10/12/2026): bỏ ghi chú nguồn / ngày như "(QC cung cấp 26/11/2026)", "(04/11/2026)", "QC xác nhận 19/11/2026"
+      if (onlyOv) {
+        const D = '\\d{1,2}\\/\\d{1,2}(?:\\/\\d{4})?';
+        l = l.replace(new RegExp('\\s*\\((?:[^()]*?\\b(?:QC|BA|nguồn|Nguồn|theo|chốt|xác nhận|cung cấp)\\b[^()]*?)?' + D + '(?:\\s*(?:,|và|·)\\s*' + D + ')*[^()]*\\)', 'g'), '');
+        l = l.replace(new RegExp('[,;]?\\s*\\bQC (?:cung cấp|xác nhận)\\s+' + D + '(?:\\s*(?:,|và)\\s*' + D + ')*', 'g'), '');
+      }
       l = l.replace(/\(\s*\)/g, '').replace(/\s+([,.;:)])/g, '$1').replace(/\(\s+/g, '(').replace(/ {2,}/g, ' ').replace(/[,;]\s*$/, '');
       l = l.replace(/^(\s*(?:[-*]|\d+\.)\s+)([a-zà-ỹđ])/, (m, a, b) => a + b.toUpperCase());   // viết hoa đầu mục sau khi bỏ nhãn
       return l;
