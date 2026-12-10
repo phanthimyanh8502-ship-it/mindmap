@@ -8,7 +8,6 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 - **App MobiX** — nhân sự TIN/PNC hoàn tất phiếu thi công (TIN/PNC, TIN/PNC giao hàng, FTI).
 - **Tool quầy (QLVT)** — Fox ERP › Quản lý chuỗi cung ứng › Giao dịch thiết bị — hoàn tất phiếu giao dịch thiết bị tại quầy (Quầy, Sale).
 - **M-Vendor trên Fox ERP** — Quản lý NCU › Giao hàng, triển khai NCU — hoàn tất phiếu giao hàng NCC. https://fox-erp-stag.fpt.net/
-- **Không / None** — không có phiếu, không dùng tool.
 
 ### Tool test nhanh
 - **SPF Web admin** — Chi tiết đơn hàng › PTC › Hoàn tất PTC — hoàn tất phiếu thi công (TIN/PNC, TIN/PNC giao hàng, FTI). http://saleplatform-stag.fpt.net/web-admin/Account/Login
@@ -16,11 +15,27 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 
 ## Thao tác
 
-### Hoàn tất giao & lắp đặt theo loại triển khai
-1. TIN/PNC, TIN/PNC giao hàng, FTI: hoàn tất phiếu thi công trên SPF Web admin hoặc app MobiX (xem `01-PHIEU-THI-CONG`).
-2. Quầy, Sale: hoàn tất phiếu giao dịch thiết bị trên Tool quầy / QLVT (xem `02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY`).
-3. NCC Samsung / Sony / Casper: cập nhật phiếu giao hàng NCC tới Đã hoàn tất trên M-Vendor (xem `03-DON-DAT-HANG-VENDOR`).
-4. Không / None: không có phiếu; thiết bị chỉ xuất hóa đơn khi quầy gửi tín hiệu.
+Hình thức triển khai trên đơn quyết định loại phiếu và nơi hoàn tất. Phiếu hoàn tất thì hệ thống gửi tín hiệu giao hàng để xuất hóa đơn.
+
+### 1. Phiếu thi công: TIN/PNC, TIN/PNC giao hàng, FTI (nhân viên kỹ thuật lắp tại nhà khách)
+1. Kiểm tra phiếu: Inside new v5 › Thông tin chung › Triển khai, nhập số hợp đồng, xem phiếu thi công và trạng thái.
+2. Phân tuyến, phân công nhân viên kỹ thuật TIN/PNC cho phiếu.
+3. Nhân viên kỹ thuật nhận phiếu trên app MobiX, lấy vật tư từ tool Quản lý vật tư, lắp đặt tại nhà khách.
+4. Nhân viên kỹ thuật bấm hoàn tất phiếu trên app MobiX ⇒ phiếu Hoàn tất.
+5. Test nhanh trên STG: SPF Web admin › Chi tiết đơn hàng › PTC › Hoàn tất PTC; hoặc Partner portal › Bypass (tích tất cả, nhập hợp đồng, thời hạn tối đa 24 giờ, nguyên nhân) rồi quay lại phiếu chọn Đã xử lý hoàn tất.
+6. Hủy phiếu hoặc chuyển thi công lại: Inside › Quản lý hợp đồng › HĐ NOT OK V3 › PTC NOT OK.
+
+### 2. Phiếu giao dịch thiết bị tại quầy: Quầy, Sale (nhân viên quầy giao thiết bị)
+1. Mở Fox ERP › Quản lý chuỗi cung ứng › Giao dịch thiết bị, tìm phiếu theo số hợp đồng.
+2. Chưa có MAC thiết bị: tool Quản lý vật tư quầy › Tạm ứng vật tư › Đề nghị tạm ứng; thủ kho xác nhận tạm ứng trên SCM, nhập MAC.
+3. Khách nhận tại quầy (không có shipper): chọn đối tác, tổ → Chỉnh sửa → chọn MAC → Lưu → kết quả Hoàn tất → Xác nhận ⇒ phiếu Hoàn tất.
+4. Giao qua shipper: Nhận xử lý phiếu → chọn kho xuất → Đề nghị xuất vật tư (xác nhận tạm ứng trên SCM) → Lưu và đóng hàng (tạo vận đơn) → đơn vị vận chuyển giao xong thì phiếu Hoàn tất (STG: GHTK Webhook, nhập mã vận đơn, cập nhật trạng thái 5).
+
+### 3. Phiếu giao hàng nhà cung ứng: Samsung, Sony, Casper (nhà cung ứng giao tivi)
+1. Đăng nhập Fox ERP, mở Quản lý NCU › Giao hàng, triển khai NCU › tab Quản lý phiếu giao hàng, tìm phiếu theo mã đơn hàng.
+2. Chuyển Chưa giao hàng → Đang giao hàng, nhập hóa đơn NCU và hóa đơn điện tử.
+3. Giao xong: chuyển Đang giao hàng → Đã hoàn tất.
+4. Hủy phiếu: chọn Hủy đơn hàng, chỉ làm được khi phiếu còn Chưa giao hàng.
 
 ## Ý chính tài liệu
 
@@ -30,6 +45,7 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 - Quầy (DVKH CN), Sale (nhân viên bán hàng) ⇒ phiếu giao dịch thiết bị loại Bán thiết bị. Sale chỉ áp dụng thiết bị lẻ quản lý MAC.
 - NCC Samsung / Sony / Casper ⇒ phiếu giao hàng NCC + mã vận đơn NCC gửi lại; 1 NCC = 1 Vendor Order = 1 Delivery Order.
 - Đơn trộn TIN/PNC với Quầy/Sale ⇒ tự đi luồng TIN/PNC. Trộn "Không" + TIN/PNC ⇒ phiếu thi công. Chỉ có "Không" ⇒ không đẩy triển khai.
+- Hình thức Không / None: không có phiếu, không dùng tool; thiết bị chỉ xuất hóa đơn khi quầy gửi tín hiệu.
 
 ### URD Xuất hóa đơn REQ-XHD-043
 - Hoàn tất phiếu sinh tín hiệu giao hàng hoàn tất, đi thẳng về INVOICE để xuất hóa đơn thiết bị.

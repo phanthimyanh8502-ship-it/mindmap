@@ -1282,10 +1282,10 @@ const FN = [
   { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Nhân viên chính sách khai báo:', bullets: ['Gói cước dịch vụ, thiết bị, giá', 'Cách thanh toán, hình thức triển khai'], minor: 1, h: 106, ml: 1 },
   { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Khách tự đặt hoặc nhân viên lên đơn; lưu khách mua gì' },
   // Hủy đơn (QC 10/12/2026): hủy từ Đơn hàng, kể cả khi đơn đã sinh Hợp đồng, Khoản thu, Giao & lắp đặt ⇒ ô nằm cùng cột các chủ thể đơn sinh ra, mũi tên đi từ Đơn hàng chung trục phân nhánh
-  { id: 'cancel',   x: 606,  y: 548, h: 165, ml: 2, bs: 2, col: 9, t: 'Hủy đơn hàng', s: 'Nhân viên hủy khi khách yêu cầu, kể cả đã có hợp đồng:', bullets: ['Chưa trả tiền: hủy luôn phiếu, khoản thu', 'Đã trả tiền: trưởng phòng duyệt, hoàn tiền', 'Đơn đã hủy không xuất hóa đơn'], minor: 1 },
+  { id: 'cancel',   x: 606,  y: 548, h: 150, ml: 1, col: 9, t: 'Hủy đơn hàng', s: 'Nhân viên hủy theo yêu cầu:', bullets: ['Chưa trả tiền: hủy luôn phiếu, khoản thu', 'Đã trả tiền: trưởng phòng duyệt, hoàn tiền', 'Đơn đã hủy không xuất hóa đơn'], minor: 1 },
   { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Hệ thống tự tạo khi có đơn; lưu khách, dịch vụ để tra cứu' },
   { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Hệ thống tự sinh theo đơn; trả xong mới có hóa đơn' },
-  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Kỹ thuật, quầy hoặc nhà cung ứng giao, lắp cho khách' },
+  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Nhân viên kỹ thuật, quầy hoặc nhà cung ứng giao, lắp đặt' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử HĐ/PLHĐ', s: 'Khách ký xác nhận dịch vụ đã mua; có dịch vụ hệ thống tự ký' },
   // Gạch nợ hóa đơn không còn ô trên sơ đồ tổng quan (QC yêu cầu 10/12/2026); popup Gạch nợ vẫn mở từ cây
   { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Hóa đơn',            s: 'Hệ thống tự phát hành khi khách trả tiền hoặc nhận hàng' },
@@ -1317,8 +1317,9 @@ const FE = [
   // Vật tư cung cấp cho Giao & lắp đặt (QC 10/12/2026): rev = mũi tên chỉ về ô nguồn (Giao & lắp đặt), màu theo ô vật tư
   { a: 'deploy', b: 'mat-ptc', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
   { a: 'deploy', b: 'mat-counter', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
-  { a: 'mat-ptc', b: 'scm', l: 'Tạm ứng' },
-  { a: 'mat-counter', b: 'scm', l: 'Tạm ứng' }
+  // Kho tổng SCM cấp vật tư tạm ứng cho 2 tool vật tư (QC 10/12/2026): rev = mũi tên chỉ về tool vật tư; 2 đường chung 1 làn, nhãn ghi 1 lần cạnh ô SCM
+  { a: 'mat-ptc', b: 'scm', l: 'Cấp vật tư tạm ứng', rev: 1, lx: 1226, ly: 460, anchor: 'start' },
+  { a: 'mat-counter', b: 'scm', rev: 1 }
 ];
 
 /* ---------- Ma trận kênh × đầu ra ---------- */
@@ -2990,8 +2991,8 @@ const REL = {};
   ['deploy', 'mat-counter', 'Tool Quản lý vật tư quầy cung cấp thiết bị, vật tư cho phiếu giao dịch tại quầy'],
   ['deploy', 'cancel', 'Hủy đơn thì hủy luôn phiếu thi công; đơn đã trả tiền phải chờ TPKD duyệt, phiếu đã hoàn tất thì không hủy'],
   ['deploy', 'minutes', 'BBĐT không chờ phiếu; đơn không có phiếu hoặc đơn Vendor thì BBĐT tự ký'],
-  ['mat-ptc', 'scm', 'Vật tư lắp đặt (TIN/PNC) được tạm ứng từ kho SCM'],
-  ['mat-counter', 'scm', 'Vật tư quầy được tạm ứng từ kho SCM'],
+  ['mat-ptc', 'scm', 'Kho tổng SCM cấp vật tư tạm ứng cho tool Quản lý vật tư (kỹ thuật TIN/PNC)'],
+  ['mat-counter', 'scm', 'Kho tổng SCM cấp vật tư tạm ứng cho tool Quản lý vật tư quầy'],
   ['mat-ptc', 'invoice', 'Thông tin thiết bị trên hóa đơn bắt nguồn từ tool Quản lý vật tư (qua chính sách và SPF)'],
   ['cancel', 'invoice', 'Đơn đã hủy thì không được xuất hóa đơn'],
   ['invoice', 'postproc', 'Phát hành hóa đơn xong thì chuyển sang gạch nợ hóa đơn'],
