@@ -36,6 +36,9 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     viewBar.append(b);
   });
   bar.before(viewBar);
+  // Popup kênh trên mindmap tự có tab Tổng quan: trang chỉ hiện Workflow (?…&only=flow)
+  const onlyFlow = new URLSearchParams(location.search).get('only') === 'flow';
+  if (onlyFlow) viewBar.hidden = true;
   // Tab sơ đồ chính: Tổng quan / Mục đích đã ở chế độ Tổng quan nên Workflow chỉ giữ phần còn lại (Luồng chính, lưu ý)
   const flowDesc = (t, i) => i ? t.desc : String(t.desc || '').split('\n').filter(l => !/^(Tổng quan|Mục đích):/.test(l)).join('\n');
   const pick = i => {
@@ -50,7 +53,7 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
   tabs.forEach((t, i) => { const b = el('button', 'btn', t.tab); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); bar.append(b); });
   bar.hidden = tabs.length < 2;
   const showView = () => {
-    const want = decodeURIComponent(location.hash.slice(1)), docsOnly = !want || want === 'tong-quan' || want === 'tai-lieu';
+    const want = decodeURIComponent(location.hash.slice(1)), docsOnly = !onlyFlow && (!want || want === 'tong-quan' || want === 'tai-lieu');
     document.body.classList.toggle('docs-only', docsOnly);
     [...viewBar.children].forEach(b => b.setAttribute('aria-selected', String((b.dataset.view === 'tong-quan') === docsOnly)));
     if (docsOnly) { docsView(); return; }
@@ -102,7 +105,31 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     const card = (icon, title, sub, cls) => { const c = el('section', 'doc-card' + (cls ? ' ' + cls : '')); c.append(el('h3', null, icon + ' ' + title)); if (sub) c.append(el('p', 'doc-sub', sub)); wrap.append(c); return c; };
     // Giới thiệu: dòng Tổng quan / Mục đích trong mô tả sơ đồ chính
     const intro = String(F.desc || '').split('\n').filter(l => /^(Tổng quan|Mục đích):/.test(l)).join('\n');
-    if (intro) { const c0 = card('🧭', 'Giới thiệu', '', 'doc-intro'), d = el('div', 'sd-intro'); setDesc(d, intro); c0.append(d); }
+    // Link thao tác: tool ở "### Tool thao tác, cập nhật" (không có thì "### Tool test nhanh") của input/README.md — tên tool · đường dẫn menu (›) · link STG
+    const toolSub = name => { const m = new RegExp('^###\\s+' + name + '[^\\n]*\\n([\\s\\S]*?)(?=^###?\\s|(?![\\s\\S]))', 'mi').exec(docSection(inp, 'Tool')); return m ? m[1] : ''; };
+    const opLinks = (toolSub('Tool thao tác') || toolSub('Tool test nhanh')).split('\n').map(l => {
+      const m = /^\s*[-*]\s+\*\*(.+?)\*\*(.*)$/.exec(l); if (!m) return null;
+      const url = (/https?:\/\/[^\s)]+/.exec(m[2]) || [''])[0].replace(/[.,;]+$/, '');
+      const seg = m[2].split(/\s+—\s+/).map(x => x.trim()).filter(x => x && !/https?:/.test(x));
+      // Menu: đoạn có "›", hoặc đoạn đầu ngắn viết hoa (vd "Service Request"); bỏ đoạn mô tả
+      const menu = seg.find(x => x.includes('›')) || (seg[0] && seg[0].length <= 40 && /^[A-ZÀ-ỸĐ]/.test(seg[0]) ? seg[0] : '');
+      return url || menu ? { name: m[1], menu, url, host: /cần host/i.test(m[2]) } : null;
+    }).filter(Boolean);
+    if (intro || opLinks.length) {
+      const c0 = card('🧭', 'Giới thiệu', '', 'doc-intro'), d = el('div', 'sd-intro'); setDesc(d, intro); c0.append(d);
+      if (opLinks.length) {
+        const row = el('div', 'desc-row sd-oplinks'); row.append(el('b', null, 'Link thao tác:'));
+        const ul = el('ul');
+        opLinks.forEach(x => {
+          const li = el('li'); li.append(el('span', 'op-name', x.name));
+          if (x.menu) li.append(el('span', 'op-menu', x.menu));
+          if (x.url) { const a = el('a', 'op-url', '↗ ' + x.url.replace(/^https?:\/\//, '').replace(/\/$/, '')); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); }
+          if (x.host) li.append(el('span', 'tag', 'Cần host'));
+          ul.append(li);
+        });
+        row.append(ul); c0.append(row);
+      }
+    }
     const sTool = docSection(inp, 'Tool'), sOps = docSection(inp, 'Thao tác'), sMain = docSection(inp, 'Ý chính tài liệu'), sSrc = docSection(inp, 'Nguồn'), sBiz = docSection(inp, 'Nghiệp vụ chính');
     if (sTool) md(card('🛠', 'Tool'), sTool);
     if (sOps) md(card('▶', 'Thao tác'), sOps);

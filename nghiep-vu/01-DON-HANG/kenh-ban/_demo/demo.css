@@ -2,6 +2,7 @@
 /* ---------- Chế độ hướng dẫn lên đơn (chọn kênh → bấm từng bước → ô tương ứng sáng lên) ---------- */
 .gd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .gd-bar .gd-lbl { font-weight: 600; font-size: 13px; }
+.gd-bar .gd-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-ch { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .gd-ch:hover:not(:disabled) { border-color: var(--b15); }
 .gd-ch[aria-pressed="true"] { background: var(--b15); border-color: var(--b15); color: var(--on-br); font-weight: 600; }

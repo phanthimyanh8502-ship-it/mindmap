@@ -108,12 +108,13 @@ body { margin: 0; }
 /* Trong popup của mindmap */
 body.in-frame .crumb, body.in-frame .page > h1 { display: none; }
 body.in-frame .page { padding-top: 6px; }
-/* 2 chế độ xem: 📋 Tổng quan · 🔀 Workflow (thanh chọn dạng nút gạt, nằm trên cùng) */
-.sd-view { display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--fg) 4%, var(--surface)); }
-.sd-view button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 7px; padding: 6px 16px; cursor: pointer; }
-.sd-view button:hover { color: var(--fg); }
-.sd-view button[aria-selected="true"] { background: var(--surface); color: var(--focus); box-shadow: 0 1px 3px color-mix(in srgb, var(--fg) 18%, transparent); }
-.sd-view button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+/* 2 tab chế độ xem: 📋 Tổng quan · 🔀 Workflow (dải tab gạch chân, nằm trên cùng, kéo hết chiều ngang) */
+.sd-view[hidden] { display: none; }
+.sd-view { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.sd-view button { font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 9px 18px 8px; cursor: pointer; }
+.sd-view button:hover { color: var(--fg); border-bottom-color: var(--line); }
+.sd-view button[aria-selected="true"] { color: var(--focus); border-bottom-color: var(--focus); }
+.sd-view button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 6px 6px 0 0; }
 /* Chế độ Tổng quan: thẻ Giới thiệu + Tool · Thao tác (2 cột khi đủ rộng) + Tài liệu nhận được */
 .doc-sum { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 @media (max-width: 760px) { .doc-sum { grid-template-columns: 1fr; } }
@@ -125,6 +126,12 @@ body.in-frame .page { padding-top: 6px; }
 .doc-sum .doc-card:nth-of-type(4) { --card: var(--b13); }
 .doc-sum .doc-intro { background: color-mix(in srgb, var(--b15) 5%, var(--surface)); }
 .doc-sum .doc-intro .desc-row { margin: 3px 0; }
+.doc-sum .sd-oplinks { margin-top: 8px; }
+.doc-sum .sd-oplinks ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.doc-sum .sd-oplinks li { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.doc-sum .sd-oplinks .op-name { font-weight: 600; }
+.doc-sum .sd-oplinks .op-menu { color: var(--muted); font-size: 13px; }
+.doc-sum .sd-oplinks .op-url { font-family: var(--font-mono); font-size: 12px; word-break: break-all; }
 .doc-sum .doc-card h3 { margin: 0 0 6px; font-size: 14px; }
 .doc-sum ul.doc-srcs { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .doc-sum ul.doc-srcs li { margin: 0; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); }

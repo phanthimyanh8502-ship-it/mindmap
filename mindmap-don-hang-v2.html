@@ -65,6 +65,7 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fn .fs { font-size: 12px; fill: var(--muted); }
 .fn.small .ft { font-size: 13px; }
 .fn.small .fs { font-size: 11px; }
+.fn.sub .ft { font-size: 13px; } .fn.sub .fs { font-size: 11px; }   /* ô con nằm trong ô chủ thể (Gạch nợ trong Xuất hóa đơn) */
 .fn.root .ft, .fn.root .fs { fill: var(--bg); }
 .fe path { fill: none; stroke: var(--line); stroke-width: 1.5; opacity: .75; stroke-dasharray: 1 4; stroke-linecap: round; stroke-linejoin: round; transition: opacity .15s, stroke-width .15s; }
 .fe.back path { stroke-dasharray: 7 4; stroke-linecap: butt; }
@@ -128,6 +129,33 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fcm-svc details > div { padding: 0 0 6px 18px; }
 .fcm-svc[hidden] { display: none; }
 .fcm-tabs { margin: 0 18px 8px; flex: none; }
+/* Popup kênh: 2 tab Tổng quan · Workflow (cùng kiểu thanh tab của trang so-do-chi-tiet.html) */
+.fcm-view { display: flex; gap: 4px; margin: 2px 18px 8px; border-bottom: 1px solid var(--line); flex: none; }
+.fcm-view[hidden] { display: none; }
+.fcm-view button { font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 9px 18px 8px; cursor: pointer; }
+.fcm-view button:hover { color: var(--fg); border-bottom-color: var(--line); }
+.fcm-view button[aria-selected="true"] { color: var(--focus); border-bottom-color: var(--focus); }
+.fcm-box:not(.ov-on) .fcm-ov { display: none; }
+.fcm-box.ov-on :is(#fcmNote, #fcmDesc, #fcmTabs, #fcmSvc, #fcmLegend, #fcmSvg, #fcmDetail, #fcmFrame) { display: none !important; }
+.ch-ov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 8px; align-items: start; font-size: 13.5px; }
+@media (max-width: 760px) { .ch-ov { grid-template-columns: 1fr; } }
+.ch-ov .wide { grid-column: 1 / -1; }
+.ch-card { border: 1px solid var(--line); border-top: 3px solid var(--card, var(--b10)); border-radius: 10px; padding: 10px 14px; background: var(--surface); }
+.ch-card:nth-child(1) { --card: var(--b15); background: color-mix(in srgb, var(--b15) 5%, var(--surface)); }
+.ch-card:nth-child(2) { --card: var(--b2); } .ch-card:nth-child(3) { --card: var(--b5); } .ch-card:nth-child(4) { --card: var(--b13); }
+.ch-card h4 { margin: 0 0 8px; font-size: 14px; }
+.ch-card .ch-row { margin: 3px 0; }
+.ch-card .ch-none { margin: 0; color: var(--muted); font-size: 12.5px; }
+.ch-card details summary { cursor: pointer; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.ch-card details > summary > span:first-child { display: none; }   /* thẻ đã có tiêu đề Dịch vụ đang bán */
+.ch-card details summary .sv-n, .ch-card .sv-n { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.ch-card details ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.ch-card .sv-ch { font-weight: 600; margin-top: 6px; }
+.ch-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ch-links li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.ch-links .op-name { font-weight: 600; }
+.ch-links .op-menu { color: var(--muted); font-size: 12.5px; }
+.ch-links .op-url { font-family: var(--font-mono); font-size: 12px; color: var(--focus); word-break: break-all; }
 .fcm-tabs[hidden] { display: none; }
 .fcm-svc b { font-size: 13px; }
 .fcm-svc .sv-n { color: var(--muted); }
@@ -513,7 +541,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
 .mn-br > .lk-open { align-self: flex-start; margin-top: auto; }
 </style>
 <!-- Chế độ demo lên đơn: giao diện chung ở _demo/, nội dung từng kênh ở <KÊNH>/huong-dan-demo/ (xem CLAUDE.md §6) -->
-<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css?v=2026121003">
+<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css?v=2026121004">
 
 <div class="wrap">
   <header>
@@ -575,12 +603,13 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
         <button class="btn" id="fcmBack" type="button" hidden>← Quay lại</button>
         <button class="btn fcm-x" id="fcmClose" type="button" aria-label="Đóng">✕</button>
       </div>
+      <div class="fcm-view" id="fcmView" role="tablist" aria-label="Chế độ xem" hidden></div>
       <p class="fcm-note" id="fcmNote"></p>
       <p class="hint" id="fcmDesc"></p>
       <div class="how-tabs fcm-tabs" id="fcmTabs" role="tablist" hidden></div>
       <div class="fcm-svc" id="fcmSvc" hidden></div>
       <div class="fcm-leg" id="fcmLegend" hidden></div>
-      <div class="fcm-body"><svg id="fcmSvg" role="img"></svg><div class="fcm-detail" id="fcmDetail"></div><iframe id="fcmFrame" class="fcm-frame" title="Tổng quan và Workflow" hidden></iframe></div>
+      <div class="fcm-body"><div class="fcm-ov" id="fcmOverview"></div><svg id="fcmSvg" role="img"></svg><div class="fcm-detail" id="fcmDetail"></div><iframe id="fcmFrame" class="fcm-frame" title="Tổng quan và Workflow" hidden></iframe></div>
     </div>
   </div>
   <div class="fcm how" id="howModal" hidden>
@@ -1177,10 +1206,11 @@ const FN = [
   { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Tiền khách trả cho đơn; trả xong mới xuất hóa đơn dịch vụ' },
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp tại nhà khách, tại quầy hoặc nhà cung ứng giao' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử HĐ/PLHĐ', s: 'Khách ký xác nhận dịch vụ đã mua; có dịch vụ hệ thống tự ký' },
-  { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Phát hành hóa đơn khi khách đã trả tiền hoặc nhận hàng' },
+  // Gạch nợ hóa đơn là ô con nằm trong ô Xuất hóa đơn (QC yêu cầu 10/12/2026): ô cha cao hơn, ô con (sub) vẽ sau để nằm trên
+  { id: 'invoice',  x: 950,  y: 175, w: 200, h: 160, col: 7, t: 'Xuất hóa đơn',       s: 'Phát hành hóa đơn khi khách đã trả tiền hoặc nhận hàng' },
   { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu hóa đơn vào từng tháng khách dùng dịch vụ' },
-  { id: 'postproc', x: 1224, y: 215, col: 8, t: 'Gạch nợ hóa đơn',    s: 'Đối chiếu tiền khách đã trả để thanh toán hóa đơn' },
-  { id: 'prepaid',  x: 1224, y: 330, col: 8, t: 'Add tiền trả trước', s: 'Gói trả trước: sau khi gạch nợ, cộng tiền gói vào hợp đồng' },
+  { id: 'postproc', x: 961,  y: 255, w: 178, h: 66, sub: 1, col: 8, t: 'Gạch nợ hóa đơn', s: 'Đối chiếu tiền khách đã trả để thanh toán hóa đơn' },
+  { id: 'prepaid',  x: 1224, y: 247, col: 8, t: 'Add tiền trả trước', s: 'Gói trả trước: sau khi gạch nợ, cộng tiền gói vào hợp đồng' },
   { id: 'mat-ptc',  x: 950,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư nhân viên kỹ thuật nhận về để lắp đặt cho đơn', minor: 1 },
   { id: 'mat-counter', x: 950, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Thiết bị, vật tư quầy giao cho khách khi đơn giao tại quầy', minor: 1 },
   { id: 'scm',      x: 1224, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho tổng: thủ kho duyệt cho kỹ thuật, quầy mượn vật tư', minor: 1 }
@@ -1200,9 +1230,8 @@ const FE = [
   { a: 'contract', b: 'invoice', l: 'Thông tin khách hàng', main: 1, lane: 937 },
   { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', main: 1, lane: 937 },
-  { a: 'invoice', b: 'postproc', l: 'Phát hành', main: 1, lx: 1192, anchor: 'middle' },
   { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
-  { a: 'postproc', b: 'revenue', l: 'Đã gạch nợ', main: 1, lx: 1321, anchor: 'end' },
+  { a: 'postproc', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1166 },
   { a: 'deploy', b: 'mat-ptc', l: 'Lấy vật tư', fy: 18, lane: 846 },
   { a: 'deploy', b: 'mat-counter', l: 'Lấy vật tư', fy: 18, lane: 846 },
   { a: 'mat-ptc', b: 'scm', l: 'Tạm ứng' },
@@ -2081,13 +2110,14 @@ const detailPageOf = node => { for (let n = node; n; n = PARENT.get(n)) if (n.id
 // ?v=…: mỗi lần mở mindmap lấy bản mới nhất của trang (không dùng bản trình duyệt lưu tạm, GitHub Pages cho lưu 10 phút)
 const PAGE_V = '?v=' + Date.now().toString(36);
 // Trang có 2 chế độ xem: không có # ⇒ 📋 Tổng quan; #workflow hoặc #<tên tab sơ đồ> ⇒ 🔀 Workflow. Kênh bán mở thẳng Workflow
-const detailUrl = (pg, tab, flow) => { const h = tab || pg.tab || (flow ? 'workflow' : ''); return pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + (h ? '#' + encodeURIComponent(h) : ''); };
+// Kênh: tab Tổng quan do mindmap dựng nên trang chỉ hiện Workflow (&only=flow: ẩn thanh tab của trang)
+const detailUrl = (pg, tab, flow) => { const h = tab || pg.tab || (flow ? 'workflow' : ''); return pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + (flow ? '&only=flow' : '') + (h ? '#' + encodeURIComponent(h) : ''); };
 function showDetailPage(node, pg, tab) {
   // Kênh bán có trang riêng (DKOL HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): tiêu đề luồng bán hàng + owner + dịch vụ đang bán, Cách tạo đơn
   const isCh = /^(ch|grp)-/.test(node.id || ''), title = document.getElementById('fcmTitle');
   const frame = document.getElementById('fcmFrame'), url = detailUrl(pg, tab, isCh);
   // Chủ thể: popup "Thông tin" gồm 2 tab 📋 Tổng quan (tài liệu) · 🔀 Workflow (sơ đồ), thanh chọn nằm trong trang
-  title.textContent = (isCh ? 'Sơ đồ luồng bán hàng · ' : 'Thông tin · ') + node.t;
+  title.textContent = (isCh ? 'Kênh bán · ' : 'Thông tin · ') + node.t;
   const own = isCh && ownerOf(node);
   if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
   if (isCh) title.append(el('span', 'fcm-owner', chActor(node.id)));
@@ -2097,6 +2127,8 @@ function showDetailPage(node, pg, tab) {
   ['fcmDesc', 'fcmTabs', 'fcmSvc', 'fcmLegend', 'fcmSvg', 'fcmDetail'].forEach(k => document.getElementById(k).setAttribute('hidden', ''));
   document.getElementById('fcmDetail').replaceChildren();
   if (isCh) { fillServices(node, null); if (document.getElementById('fcmSvc').childElementCount) document.getElementById('fcmSvc').removeAttribute('hidden'); }
+  if (isCh && tab) CH_VIEW = 'flow';
+  setChannelView(isCh ? node : null);
   frame.hidden = false;
   if (frame.dataset.url !== url) { frame.dataset.url = url; frame.src = url; }
 }
@@ -2120,7 +2152,7 @@ function showPopup(id, tab) {
   svg.style.maxWidth = FLOWCHART[id] ? '' : '1000px';
   svg.style.margin = FLOWCHART[id] ? '' : '0 auto';
   if (FLOWCHART[id]) {
-    title.textContent = 'Sơ đồ luồng bán hàng · ' + node.t;
+    title.textContent = 'Kênh bán · ' + node.t;
     const own = ownerOf(node);
     if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
     title.append(el('span', 'fcm-owner', chActor(node.id)));
@@ -2136,7 +2168,9 @@ function showPopup(id, tab) {
     if (tabs.length > 1) tabs.forEach((x, i) => { const b = el('button', null, x.t); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); tabBar.append(b); });
     pick(0);
     document.getElementById('fcmDetail').replaceChildren(); // popup flow bán hàng: không kèm các case chi tiết
+    setChannelView(node);
   } else {
+    setChannelView(null);
     document.getElementById('fcmTabs').hidden = true;
     document.getElementById('fcmSvc').hidden = true;
     // Chủ thể không có sơ đồ riêng (vd Phiếu thi công, Voucher): dùng sơ đồ của chủ thể cha gần nhất
@@ -2159,6 +2193,22 @@ function showPopup(id, tab) {
 function fillServices(node, tab) {
   const box = document.getElementById('fcmSvc');
   box.replaceChildren();
+  const realChans = node.id.startsWith('ch-') ? [node] : (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
+  const det = servicesBlock(node, tab);
+  if (det) box.append(det);
+  // Nút: Cách tạo đơn (mở popup hướng dẫn)
+  const guide = tab && tab.noHow ? [] : howToData(node, realChans);
+  const act = el('div', 'fcm-act');
+  if (guide.length) {
+    const b = el('button', 'how-btn primary', '📋 Cách tạo đơn'); b.type = 'button';
+    b.addEventListener('click', () => openHow('Cách tạo đơn · ' + node.t, guide));
+    act.append(b);
+  }
+  if (act.childElementCount) box.append(act);
+  box.hidden = !box.childElementCount;
+}
+/* Khối "Dịch vụ đang bán" (thu gọn được) của kênh / nhóm kênh; tab.svc = dịch vụ riêng của tab sơ đồ */
+function servicesBlock(node, tab) {
   const realChans = node.id.startsWith('ch-') ? [node] : (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
   const chans = tab && tab.svc ? [{ id: node.id, t: node.t, c: [{ t: 'Dịch vụ đang bán', tag: tab.svcTag, c: tab.svc }] }] : realChans;
   const leafTxt = l => l.t + (l.n ? ' (' + l.n + ')' : '');
@@ -2196,18 +2246,61 @@ function fillServices(node, tab) {
     if (sub.some(Boolean)) out.append(el('div', 'sv-n', sub.filter(Boolean).join(' · ')));
     out.append((d.c || []).every(x => !x.c) ? (() => { const u = el('ul'); u.append(el('li', null, d.c.map(leafTxt).join(', '))); return u; })() : svList(d));
   });
-  if (blocks.length) box.append(det);
-  // Nút: Cách tạo đơn (mở popup hướng dẫn)
-  const guide = tab && tab.noHow ? [] : howToData(node, realChans);
-  const act = el('div', 'fcm-act');
-  if (guide.length) {
-    const b = el('button', 'how-btn primary', '📋 Cách tạo đơn'); b.type = 'button';
-    b.addEventListener('click', () => openHow('Cách tạo đơn · ' + node.t, guide));
-    act.append(b);
-  }
-  if (act.childElementCount) box.append(act);
-  box.hidden = !box.childElementCount;
+  return blocks.length ? det : null;
 }
+/* Tab 📋 Tổng quan của popup kênh bán: Giới thiệu · Dịch vụ đang bán · Cách tạo đơn · Link tool thao tác (lấy từ cây dữ liệu của kênh) */
+function channelOverview(node) {
+  const wrap = el('div', 'ch-ov');
+  const card = (icon, title, cls) => { const c = el('section', 'ch-card' + (cls ? ' ' + cls : '')); c.append(el('h4', null, icon + ' ' + title)); wrap.append(c); return c; };
+  const chans = node.id.startsWith('ch-') ? [node] : (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
+  // Giới thiệu: ai tạo đơn · owner · nơi tạo của kênh (nhóm kênh: từng kênh 1 dòng)
+  const c0 = card('🧭', 'Giới thiệu', 'wide');
+  [node.id.startsWith('grp-') ? node : null, ...chans].filter(Boolean).forEach(ch => {
+    const r = el('div', 'ch-row'); r.append(el('b', null, ch.t + ': '), chNote(ch.id)); c0.append(r);
+  });
+  // Dịch vụ đang bán: mở sẵn
+  const det = servicesBlock(node, null), c1 = card('🛒', 'Dịch vụ đang bán');
+  if (det) { det.open = true; c1.append(det); } else c1.append(el('p', 'ch-none', 'Chưa có thông tin dịch vụ đang bán.'));
+  // Link tool thao tác: mục có link / menu trong nhánh của kênh (+ tool của nhóm), không lấy mục chỉ trỏ sang chủ thể khác
+  const c2 = card('🔗', 'Link tool thao tác'), seen = new Set(), rows = [];
+  const grp = node.id.startsWith('grp-') ? node : PARENT.get(node);
+  const walk = n => (n.c || []).forEach(k => {
+    if ((k.url || k.menus) && !seen.has(k.url || k.t)) { seen.add(k.url || k.t); rows.push(k); }
+    if (k.c) walk(k);
+  });
+  if (grp && grp.id && grp.id.startsWith('grp-')) (grp.c || []).filter(k => k.url || k.menus).forEach(k => { if (!seen.has(k.url || k.t)) { seen.add(k.url || k.t); rows.push(k); } });
+  walk(node);
+  // Tool QC: của chính kênh + tool chung của nhóm (mục con trực tiếp của nhóm), không lấy tool của kênh khác cùng nhóm
+  const isQc = k => /^Tool /.test(k.t) && k.steps, qcTools = grp && grp.id && grp.id.startsWith('grp-') && grp !== node ? (grp.c || []).filter(isQc) : [];
+  (function w(n) { (n.c || []).forEach(k => { if (isQc(k)) { if (!qcTools.includes(k)) qcTools.push(k); } else w(k); }); })(node);
+  if (rows.length || qcTools.length) {
+    const ul = el('ul', 'ch-links');
+    rows.forEach(k => {
+      const li = el('li'); li.append(el('span', 'op-name', k.t.replace(/^Tạo đơn trên /, '')));
+      const menu = (k.menus || [])[0] || (k.n && k.n.includes('›') ? k.n : '');
+      if (menu) li.append(el('span', 'op-menu', menu));
+      if (k.url) { const a = el('a', 'op-url', '↗ ' + k.url.replace(/^https?:\/\//, '').replace(/\/$/, '')); a.href = k.url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); }
+      if (/cần host/i.test(k.tag || '')) li.append(el('span', 'tag', 'Cần host'));
+      ul.append(li);
+    });
+    qcTools.forEach(k => { const li = el('li'); li.append(el('span', 'op-name', k.t), el('span', 'op-menu', (k.tag || 'Tool QC') + ' · cách chạy xem ở Cách tạo đơn')); ul.append(li); });
+    c2.append(ul);
+  } else c2.append(el('p', 'ch-none', 'Chưa ghi link tool cho kênh này.'));
+  // Cách tạo đơn: nội dung như popup Cách tạo đơn
+  const guide = howToData(node, chans), c3 = card('📋', 'Cách tạo đơn', 'wide');
+  if (guide.length) c3.append(howView(guide)); else c3.append(el('p', 'ch-none', 'Chưa có hướng dẫn tạo đơn.'));
+  return wrap;
+}
+/* Popup kênh bán có 2 tab: 📋 Tổng quan (channelOverview) · 🔀 Workflow (sơ đồ luồng bán hàng). Chủ thể: thanh tab nằm trong trang so-do-chi-tiet.html */
+function setChannelView(node) {
+  const bar = document.getElementById('fcmView'), box = document.querySelector('#fcModal .fcm-box'), ov = document.getElementById('fcmOverview');
+  if (!node) { bar.hidden = true; box.classList.remove('ov-on'); ov.replaceChildren(); return; }
+  ov.replaceChildren(channelOverview(node));
+  const pick = v => { box.classList.toggle('ov-on', v === 'ov'); [...bar.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v))); document.querySelector('#fcModal .fcm-body').scrollTo(0, 0); };
+  bar.replaceChildren(...[['ov', '📋 Tổng quan'], ['flow', '🔀 Workflow']].map(([v, t]) => { const b = el('button', null, t); b.type = 'button'; b.dataset.v = v; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(v)); return b; }));
+  bar.hidden = false; pick(CH_VIEW || 'ov'); CH_VIEW = null;
+}
+let CH_VIEW = null;   // tab mở sẵn lần tới (vd ô sơ đồ trỏ sang kênh kèm tab sơ đồ ⇒ Workflow)
 /* Gom hướng dẫn tạo đơn của kênh: mục "Cách tạo đơn" + các tool tạo đơn (trong kênh và ở nhóm cha) */
 function howToData(node, chans) {
   const out = [], used = new Set();
@@ -2224,6 +2317,17 @@ function howToData(node, chans) {
 }
 /* Popup Cách tạo đơn: chọn kênh (segmented) → khung Chuẩn bị → tab từng cách (Bán mới / Bán thêm / Tool) → stepper các bước + nút hành động */
 const HOW_ICON = n => /^Tool /.test(n.t) ? '🛠 ' : '';
+/* Nội dung Cách tạo đơn (dùng ở popup Cách tạo đơn và thẻ Cách tạo đơn trong tab Tổng quan của kênh) */
+function howView(guide) {
+  const box = el('div'), chs = howChannels(guide), view = el('div');
+  if (chs.length > 1) {
+    const seg = el('div', 'how-seg'); seg.setAttribute('role', 'tablist');
+    const pick = i => { [...seg.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j))); view.replaceChildren(howChannelView(chs[i])); };
+    chs.forEach((c, i) => { const b = el('button', null, c.h); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); seg.append(b); });
+    box.append(seg, view); pick(0);
+  } else { box.append(view); view.replaceChildren(howChannelView(chs[0])); }
+  return box;
+}
 function howChannels(guide) {
   // Gom theo kênh; tool của nhóm (head = tên nhóm) gắn vào mọi kênh trong nhóm
   const heads = [...new Set(guide.map(g => g.head))];
@@ -2325,15 +2429,7 @@ function openHow(title, guide) {
   const m = document.getElementById('howModal');
   document.getElementById('howTitle').textContent = title;
   const body = document.getElementById('howBody');
-  body.replaceChildren();
-  const chs = howChannels(guide);
-  const view = el('div');
-  if (chs.length > 1) {
-    const seg = el('div', 'how-seg'); seg.setAttribute('role', 'tablist');
-    const pick = i => { [...seg.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j))); view.replaceChildren(howChannelView(chs[i])); };
-    chs.forEach((c, i) => { const b = el('button', null, c.h); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); seg.append(b); });
-    body.append(seg); body.append(view); pick(0);
-  } else { body.append(view); view.replaceChildren(howChannelView(chs[0])); }
+  body.replaceChildren(howView(guide));
   HOW_BACK = document.activeElement;
   m.hidden = false; body.scrollTo(0, 0);
   document.getElementById('howClose').focus();
@@ -2856,13 +2952,14 @@ function buildFlow() {
   });
 
   FN.forEach(n => {
-    const g = sv('g', { 'data-id': n.id, class: 'fn' + (n.root ? ' root' : '') + (n.small ? ' small' : '') + (n.minor ? ' minor' : ''), tabindex: 0, role: 'button', 'aria-label': n.t + ': ' + n.s + (n.bullets ? ' ' + n.bullets.join('; ') : '') });
+    const g = sv('g', { 'data-id': n.id, class: 'fn' + (n.root ? ' root' : '') + (n.small ? ' small' : '') + (n.sub ? ' sub' : '') + (n.minor ? ' minor' : ''), tabindex: 0, role: 'button', 'aria-label': n.t + ': ' + n.s + (n.bullets ? ' ' + n.bullets.join('; ') : '') });
     g.style.setProperty('--c', n.root ? 'var(--fg)' : 'var(--b' + n.col + ')');
     g.append(sv('rect', { class: 'bx', x: n.x, y: n.y, width: n.w, height: n.h, rx: n.small ? 7 : 10, style: n.root ? 'fill: var(--fg); stroke: var(--fg)' : '' }));
     if (!n.root) g.append(sv('rect', { class: 'acc', x: n.x, y: n.y + (n.small ? 8 : 10), width: 4, height: n.h - (n.small ? 16 : 20), rx: 2 }));
-    g.append(sv('text', { class: 'ft', x: n.x + 14, y: n.y + (n.small ? 15 : 27) }, n.t));
+    g.append(sv('text', { class: 'ft', x: n.x + 14, y: n.y + (n.small ? 15 : n.sub ? 21 : 27) }, n.t));
     // Ô kênh: 1 dòng ghi chú · ô chủ thể: mô tả công dụng, tối đa 2 dòng
     if (n.small) g.append(sv('text', { class: 'fs', x: n.x + 14, y: n.y + 29 }, n.s));
+    else if (n.sub) { svg.append(g); if (fitText(g, null, n.s, n.w - 24, 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 38 + i * 13 }))) g.append(sv('title', null, n.t + ': ' + n.s)); }   // ô con: mô tả chữ nhỏ
     else if (svg.append(g), fitText(g, null, n.s, n.w - 24, n.ml || 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 47 + i * 15 }))) g.append(sv('title', null, n.t + ': ' + n.s));
     (n.lines || []).forEach((t, i) => g.append(sv('text', { class: 'fl', x: n.x + 14, y: n.y + 67 + i * 17 }, t)));
     // Ô có danh sách gạch đầu dòng (Quản lý chính sách): mỗi mục tối đa 2 dòng, dòng sau thụt vào thẳng chữ
@@ -3240,11 +3337,11 @@ setView(savedView);
 </script>
 <!-- Chế độ demo lên đơn (CLAUDE.md §6). Ô DKOL của hướng dẫn FPT.vn trên v2 là ch-fptvn -->
 <script>window.GD_DEMO_CONFIG = { alias: { 'ch-dkol': 'ch-fptvn', 'ch-tiktok': 'grp-tmdt' } };</script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/huong-dan.js?v=2026121003"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/huong-dan.js?v=2026121003"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/HIFPT/huong-dan-demo/huong-dan.js?v=2026121003"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js?v=2026121003"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/CRM/huong-dan-demo/huong-dan.js?v=2026121003"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/TIKTOK/huong-dan-demo/huong-dan.js?v=2026121003"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121003"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/huong-dan.js?v=2026121004"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/huong-dan.js?v=2026121004"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/HIFPT/huong-dan-demo/huong-dan.js?v=2026121004"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js?v=2026121004"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/CRM/huong-dan-demo/huong-dan.js?v=2026121004"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/TIKTOK/huong-dan-demo/huong-dan.js?v=2026121004"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121004"></script>
 </html>

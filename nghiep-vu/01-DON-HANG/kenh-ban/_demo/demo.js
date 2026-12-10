@@ -2,7 +2,7 @@
    Không phụ thuộc trang cụ thể: gắn được vào mindmap lite (đang demo) và sau này mindmap v2. Cách gắn + thêm kênh: CLAUDE.md §6.
    Trang chủ cần: 1 <svg> sơ đồ có ô là <g data-id="..."> chứa <rect> (đường nối <g data-a data-b> nếu muốn sáng đường), 1 khung bọc svg.
    Nạp file này SAU khi sơ đồ đã vẽ và SAU các file <KÊNH>/huong-dan-demo/huong-dan.js; có thể khai báo window.GD_DEMO_CONFIG trước để đổi bộ chọn.
-   Khi chế độ demo bật, trang gọi gdDemo.owns(id) trước khi hiện thẻ thông tin của ô; owns = true thì gọi gdDemo.click(id) thay vì hiện thẻ. */
+   Demo mở bằng thanh nút ▶ <kênh> phía trên sơ đồ; bấm ô trên sơ đồ luôn mở chi tiết (gdDemo.owns(id) luôn false, giữ để trang cũ chạy được). */
 (function () {
 const C = Object.assign({
   svg: '#flow',                                  // sơ đồ
@@ -29,7 +29,8 @@ function box(id) { const g = nodeEl(id); if (!g) return null; const b = g.queryS
 SVG.classList.add('gd-svg');
 /* ---------- Dựng giao diện ---------- */
 const panel = document.querySelector(C.panel);
-panel.insertAdjacentHTML('beforebegin', '  <div class="gd-bar" role="group" aria-label="Chế độ demo lên đơn">\n    <button type="button" class="gd-ch gd-demo" id="gdDemo" aria-pressed="false">▶ Chế độ demo: Tắt</button>\n    <span class="hint" id="gdDemoHint">Bật chế độ demo rồi bấm vào ô kênh có nhãn ▶ Demo (vd <b>SOP</b>, <b>DKOL</b>) để xem lên đơn từ đâu, qua màn hình nào, thao tác gì.</span>\n  </div>\n');
+// Thanh nút Demo nằm ngoài sơ đồ (QC yêu cầu 10/12/2026, bỏ nút "Chế độ demo"): mỗi kênh có hướng dẫn 1 nút ▶; bấm nút mở demo, bấm ô trên sơ đồ vẫn mở chi tiết
+panel.insertAdjacentHTML('beforebegin', '  <div class="gd-bar" role="group" aria-label="Demo lên đơn">\n    <span class="gd-lbl">▶ Demo lên đơn:</span>\n    <span class="gd-btns" id="gdBtns"></span>\n    <span class="hint" id="gdDemoHint">Bấm 1 kênh để xem lên đơn từ đâu, qua màn hình nào, thao tác gì. Bấm ô trên sơ đồ để xem chi tiết.</span>\n  </div>\n');
 const layout = document.createElement('div'); layout.className = 'gd-layout'; layout.id = 'gdLayout';
 panel.before(layout); layout.append(panel);
 layout.insertAdjacentHTML('beforeend', '  <aside class="gd-side" id="gdSide" hidden aria-labelledby="gdTitle">\n    <div class="gd-head">\n      <h3><span id="gdTitle"></span><button type="button" class="gd-x" id="gdClose" aria-label="Tắt hướng dẫn">✕</button></h3>\n      <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="Loại đơn" hidden></div>\n      <ol class="gd-steps" id="gdSteps" aria-label="Các bước"></ol>\n      <div class="gd-legend"><span class="gd-src real">Đã chạy thật bằng tool</span><span class="gd-src doc">Theo tài liệu</span><span class="gd-src guess">Phỏng đoán</span></div>\n    </div>\n    <div class="gd-body" id="gdBody" aria-live="polite"></div>\n    <div class="gd-nav">\n      <button type="button" id="gdPrev">← Bước trước</button>\n      <button type="button" id="gdNext" class="pri">Bước tiếp →</button>\n    </div>\n  </aside>\n');
@@ -58,7 +59,7 @@ const gdEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 const GD_WHO = { tool: ['tool', t => 'Tool ' + t + ' chạy hộ được'], qc: ['qc', () => 'QC tự thao tác'] };
 const GD_SRC = { real: ['real', 'Đã chạy thật bằng tool'], doc: ['doc', 'Theo tài liệu'], guess: ['guess', 'Phỏng đoán'] };
 function gdOpen(key) {
-  gd.key = key; gd.i = 0; gd.mode = GUIDES[key].modes ? GUIDES[key].modes[0].id : null;   // phương án đầu là mặc định
+  gd.key = key; gdMarkBtns(); gd.i = 0; gd.mode = GUIDES[key].modes ? GUIDES[key].modes[0].id : null;   // phương án đầu là mặc định
   document.getElementById('gdLayout').classList.add('on');
   document.getElementById('gdSide').hidden = false;
   document.getElementById('gdTitle').textContent = GUIDES[key].title;
@@ -81,7 +82,7 @@ function gdOpen(key) {
   gdShow(0);
 }
 function gdCloseAll() {
-  gd.key = null;
+  gd.key = null; gdMarkBtns();
   document.getElementById('gdLayout').classList.remove('on');
   document.getElementById('gdSide').hidden = true;
   SVG.querySelectorAll('.gd-node').forEach(g => g.classList.remove('dim', 'hit', 'rel'));
@@ -238,40 +239,34 @@ function gdBadges(S, i, hit) {
 /* Chế độ demo: bật thì bấm ô kênh mở hướng dẫn thay cho thẻ owner / nơi thao tác. Kênh nào có hướng dẫn thì thêm vào GD_CH */
 const GD_CH = {};   // mã ô kênh → [các hướng dẫn] (nhiều hướng dẫn thì hiện tab chọn)
 Object.entries(GUIDES).forEach(([k, g]) => (GD_CH[A(g.node)] = GD_CH[A(g.node)] || []).push(k));
-let gdDemoOn = false;
-function gdDemoNode(n) { return gdDemoOn && C.isChannel(n.id || n); }
+// Bấm ô trên sơ đồ luôn mở chi tiết (owns = false); demo chỉ mở bằng nút ở thanh Demo
+function gdDemoNode() { return false; }
 window.gdDemo = { owns: gdDemoNode, click: n => gdDemoClick(n), open: key => gdOpen(key), close: () => gdCloseAll() };
 function gdDemoClick(n) {
   const id = n.id || n, keys = GD_CH[id];
   if (!keys) { const t = nodeEl(id) && nodeEl(id).querySelector('text'); C.toast('Hiện chưa có thông tin demo cho kênh ' + (t ? t.textContent : id)); return; }
-  if (keys.includes(gd.key)) gdCloseAll(); else gdOpen(keys[0]);
+  if (keys.includes(gd.key)) gdCloseAll(); else { C.closeCard(); gdOpen(keys[0]); }
 }
-function gdSetDemo(on) {
-  gdDemoOn = on;
-  const b = document.getElementById('gdDemo');
-  b.setAttribute('aria-pressed', String(on)); b.textContent = '▶ Chế độ demo: ' + (on ? 'Bật' : 'Tắt');
-  SVG.classList.toggle('demo', on);
-  // Bật demo: ẩn phần giới thiệu phía trên (C.intro, mặc định là các khối đứng trước thanh demo), chỉ giữ 1 dòng chú thích
-  const bar = b.closest('.gd-bar');
-  const intro = C.intro ? [...document.querySelectorAll(C.intro)] : (() => { const a = []; for (let e = bar.previousElementSibling; e; e = e.previousElementSibling) a.push(e); return a; })();
-  intro.forEach(e => e.classList.toggle('gd-hide', on));
-  bar.classList.toggle('on', on);
-  document.getElementById('gdDemoHint').innerHTML = on ? 'Đang xem demo lên đơn: ô kênh có nhãn <b>▶ Demo</b> là đã có hướng dẫn, ô nhạt hơn là chưa có. Tắt demo để xem lại thông tin sơ đồ.' : 'Bật chế độ demo rồi bấm vào ô kênh trên sơ đồ (vd <b>DKOL</b>) để xem lên đơn từ đâu, qua màn hình nào, thao tác gì.';
-  if (!on) gdCloseAll(); else C.closeCard();
-  try { localStorage.setItem('mindmapLiteDemo', on ? '1' : '0'); } catch (e) {}
+// Nút kênh: tên lấy từ chữ đầu tiên của ô kênh trên sơ đồ, theo thứ tự ô trên sơ đồ
+function gdButtons() {
+  const box = document.getElementById('gdBtns'); box.replaceChildren();
+  const ids = Object.keys(GD_CH), order = [...SVG.querySelectorAll(C.node)].map(g => g.dataset.id);
+  ids.sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999)).forEach(id => {
+    const t = nodeEl(id) && nodeEl(id).querySelector('text'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'gd-ch'; b.dataset.node = id; b.textContent = '▶ ' + (t ? t.textContent : GUIDES[GD_CH[id][0]].title);
+    b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => gdDemoClick(id)); box.append(b);
+  });
+  gdMarkBtns();
 }
-document.getElementById('gdDemo').addEventListener('click', () => gdSetDemo(!gdDemoOn));
-// Gắn lớp cho ô + nhãn "▶ Demo" ở ô kênh có hướng dẫn (chỉ hiện khi bật chế độ demo).
-// Trang vẽ lại sơ đồ (vd v2 vẽ lại sau khi tải font) thì gọi gdDemo.refresh() để gắn lại.
+function gdMarkBtns() { const box = document.getElementById('gdBtns'); if (box) box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((GD_CH[b.dataset.node] || []).includes(gd.key)))); }
+// Gắn lớp cho ô (để sáng / mờ khi xem demo). Trang vẽ lại sơ đồ (vd v2 vẽ lại sau khi tải font) thì gọi gdDemo.refresh() để gắn lại.
 function gdDecorate() {
-  SVG.classList.add('gd-svg'); SVG.classList.toggle('demo', gdDemoOn);
+  SVG.classList.add('gd-svg');
   SVG.querySelectorAll(C.node).forEach(g => { g.classList.add('gd-node'); if (C.isChannel(g.dataset.id)) g.classList.add('gd-chnode'); });
-  Object.keys(GD_CH).forEach(id => { const n = box(id), g = nodeEl(id); if (!n || g.querySelector('.gd-tag')) return;
-    g.append(sv('text', { class: 'gd-tag', x: n.x + n.w - 18, y: n.y + 17, 'text-anchor': 'end' }, '▶ Demo')); g.classList.add('has-demo'); });
+  if (!document.getElementById('gdBtns').childElementCount) gdButtons();
 }
 gdDecorate();
 window.gdDemo.refresh = () => { gdDecorate(); if (gd.key) gdShow(gd.i); };
-try { if (localStorage.getItem('mindmapLiteDemo') === '1') gdSetDemo(true); } catch (e) {}
 document.getElementById('gdClose').addEventListener('click', gdCloseAll);
 document.getElementById('gdPrev').addEventListener('click', () => gd.i > 0 && gdShow(gd.i - 1));
 document.getElementById('gdNext').addEventListener('click', () => gd.i < gdSteps().length - 1 && gdShow(gd.i + 1));
