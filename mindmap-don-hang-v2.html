@@ -1241,8 +1241,8 @@ const FN = [
   ...FCH,
   { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo cho kênh bán:', bullets: ['Gói cước dịch vụ, thiết bị, giá', 'Cách thanh toán, hình thức triển khai'], minor: 1, h: 106, ml: 1 },
   { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Lưu thông tin khách mua gì; để thu tiền, giao hàng, hóa đơn' },
-  // Hủy đơn: có thể hủy cả sau khi đã sinh hợp đồng (QC 10/12/2026) ⇒ ô nằm sau Hợp đồng, phía trên Hóa đơn
-  { id: 'cancel',   x: 950,  y: 71,  col: 9, t: 'Hủy đơn hàng',       s: 'Khách hủy đơn; đã trả tiền thì trưởng phòng kinh doanh duyệt', minor: 1 },
+  // Hủy đơn (QC 10/12/2026): hủy từ Đơn hàng, kể cả khi đơn đã sinh Hợp đồng, Khoản thu, Giao & lắp đặt ⇒ ô nằm cùng cột các chủ thể đơn sinh ra, mũi tên đi từ Đơn hàng chung trục phân nhánh
+  { id: 'cancel',   x: 606,  y: 548, h: 128, ml: 1, col: 9, t: 'Hủy đơn hàng', s: 'Hủy được cả khi đơn đã có:', bullets: ['Hợp đồng, khoản thu', 'Giao & lắp đặt', 'Đơn đã trả tiền: trưởng phòng kinh doanh duyệt'], minor: 1 },
   { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Lưu thông tin khách, dịch vụ; tra cứu khi khách cần hỗ trợ' },
   { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Tiền khách trả cho đơn; trả xong mới xuất hóa đơn dịch vụ' },
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp tại nhà khách, tại quầy hoặc nhà cung ứng giao' },
@@ -1251,9 +1251,9 @@ const FN = [
   { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Hóa đơn',            s: 'Phát hành hóa đơn khi khách đã trả tiền hoặc nhận hàng' },
   { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu hóa đơn vào từng tháng khách dùng dịch vụ' },
   { id: 'prepaid',  x: 1224, y: 215, col: 8, t: 'Add tiền trả trước', s: 'Gói trả trước: sau khi gạch nợ, cộng tiền gói vào hợp đồng' },
-  { id: 'mat-ptc',  x: 950,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư nhân viên kỹ thuật nhận về để lắp đặt cho đơn', minor: 1 },
-  { id: 'mat-counter', x: 950, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Thiết bị, vật tư quầy giao cho khách khi đơn giao tại quầy', minor: 1 },
-  { id: 'scm',      x: 1224, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho tổng: thủ kho duyệt cho kỹ thuật, quầy mượn vật tư', minor: 1 }
+  { id: 'mat-ptc',  x: 950,  y: 418, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư nhân viên kỹ thuật nhận về để lắp đặt cho đơn', minor: 1 },
+  { id: 'mat-counter', x: 950, y: 518, col: 11, t: 'Quản lý vật tư quầy', s: 'Thiết bị, vật tư quầy giao cho khách khi đơn giao tại quầy', minor: 1 },
+  { id: 'scm',      x: 1224, y: 468, col: 11, t: 'Tool SCM',          s: 'Kho tổng: thủ kho duyệt cho kỹ thuật, quầy mượn vật tư', minor: 1 }
 ];
 const FE = [
   // Cả khối Kênh bán tạo Đơn hàng: 1 mũi tên từ cạnh phải khung Kênh bán sang ô Đơn hàng (không nối từng kênh)
@@ -1265,13 +1265,13 @@ const FE = [
   { a: 'order', b: 'receipt', main: 1 },
   { a: 'order', b: 'deploy', main: 1 },
   { a: 'order', b: 'minutes', main: 1 },
-  { a: 'contract', b: 'cancel', l: 'Khách hủy đơn', d: 'M816,112 H948', lx: 882, ly: 105, anchor: 'middle' },
+  { a: 'order', b: 'cancel', l: 'Khách hủy đơn', lane: 556, lx: 548, ly: 598, anchor: 'end' },
   // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho chữ Thanh toán trên đường Khoản thu → Xuất hóa đơn
   { a: 'contract', b: 'invoice', l: 'Thông tin khách hàng', main: 1, lane: 937 },
   { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
-  // Nhãn Đã giao hàng đặt dưới đường (phía trên là khung Kết thúc); end.x / end.y: góc trên trái khung, mũi tên từ đường đi lên khung
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', lx: 852, ly: 386, anchor: 'start', end: { x: 820, y: 302, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
+  // Nhãn Đã giao hàng đặt dưới đường. end.at = 'lane': khung Kết thúc nằm thẳng hàng sau góc rẽ của đường (đường đi thẳng vào khung, rẽ lên Hóa đơn); end.x = mép trái khung
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', lx: 852, ly: 386, anchor: 'start', end: { at: 'lane', x: 962, w: 150, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
   { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192, lx: 1186, ly: 192, anchor: 'end' },   // chữ ở khe giữa ô Hủy đơn và Hóa đơn
   { a: 'deploy', b: 'mat-ptc', l: 'Lấy vật tư', fy: 18, lane: 846 },
@@ -3078,7 +3078,7 @@ function buildFlow() {
     (e.note || []).forEach((t, i, a) => { const tx = sv('text', { class: 'enote', x: e.lx ?? lx, y: (e.ly ?? ly) - 13 * (a.length - i), 'text-anchor': e.anchor || anchor }, t); g.append(tx); labels.push([g, tx]); });
     // Bước nằm trên đường nối (vd Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
     if (e.pill) pills.push({ e, A, B, stroke });
-    if (e.end) ends.push({ e, lineY: A.y + A.h / 2 + (e.fy || 0), stroke });
+    if (e.end) ends.push({ e, lineY: A.y + A.h / 2 + (e.fy || 0), lane: e.lane, stroke });
     svg.append(g);
     edges.push({ g, a: e.a, b: e.b });
   });
@@ -3112,11 +3112,16 @@ function buildFlow() {
   });
   liftLabels(svg, labels);
   // Điểm kết thúc (terminator): khung bo tròn viền đậm, nhãn "KẾT THÚC" gắn trên viền; mũi tên rẽ từ đường nối lên khung
-  ends.forEach(({ e, lineY, stroke }) => {
-    const w = 112, h = 42, x0 = e.end.x, y0 = e.end.y, cx = x0 + w / 2;   // vừa khe giữa ô nguồn và làn dọc (không chạm đường)
+  ends.forEach(({ e, lineY, lane, stroke }) => {
+    const side = e.end.at === 'lane', w = e.end.w || 112, h = 42, x0 = e.end.x, y0 = side ? lineY - h / 2 : e.end.y, cx = x0 + w / 2;
     const g = sv('g', { class: 'fend' }); g.style.setProperty('--ec', stroke);
-    g.append(sv('circle', { class: 'dot', cx, cy: lineY, r: 3.2 }));   // điểm rẽ trên đường nối
-    g.append(sv('path', { d: `M${cx},${lineY - 3} V${y0 + h + 2}`, 'marker-end': 'url(#arr)', style: 'stroke: var(--ec)' }));
+    if (side) {   // điểm rẽ ở góc làn dọc: đi thẳng vào khung
+      g.append(sv('circle', { class: 'dot', cx: lane, cy: lineY, r: 3.2 }));
+      g.append(sv('path', { d: `M${lane + 3},${lineY} H${x0 - 2}`, 'marker-end': 'url(#arr)', style: 'stroke: var(--ec)' }));
+    } else {      // điểm rẽ trên đường: mũi tên đi lên khung
+      g.append(sv('circle', { class: 'dot', cx, cy: lineY, r: 3.2 }));
+      g.append(sv('path', { d: `M${cx},${lineY - 3} V${y0 + h + 2}`, 'marker-end': 'url(#arr)', style: 'stroke: var(--ec)' }));
+    }
     g.append(sv('rect', { x: x0, y: y0, width: w, height: h, rx: h / 2 }));
     g.append(sv('text', { class: 't', x: cx, y: y0 + 18, 'text-anchor': 'middle' }, e.end.t));
     if (e.end.s) g.append(sv('text', { class: 's', x: cx, y: y0 + 32, 'text-anchor': 'middle' }, e.end.s));
