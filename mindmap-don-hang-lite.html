@@ -2,7 +2,7 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mindmap Đơn hàng lite</title>
+<title>Nghiệp vụ tổng quan đơn hàng FTEL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -611,7 +611,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
 
 <div class="wrap">
   <header>
-    <h1>Mindmap Đơn hàng</h1>
+    <h1>Nghiệp vụ tổng quan đơn hàng FTEL</h1>
   </header>
 
   <div class="gsearch" role="search">
@@ -1292,7 +1292,8 @@ const FE = [
   { a: 'receipt', b: 'invoice', l: 'Đã thanh toán', note: ['⚡ xuất HĐ dịch vụ'], main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
   // Nhãn Đã giao hàng đặt dưới đường. end.at = 'lane': khung Kết thúc nằm thẳng hàng sau góc rẽ của đường (đường đi thẳng vào khung, rẽ lên Hóa đơn); end.x = mép trái khung
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['⚡ xuất HĐ thiết bị'], nx: 943, ny: 318, lx: 826, ly: 361, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
+  // Bố cục (QC 10/12/2026): Khoản thu vào cạnh trái Hóa đơn, Giao & lắp đặt đi thẳng rồi rẽ lên cạnh dưới Hóa đơn ⇒ 2 điều kiện xuất hóa đơn có 2 điểm vào riêng
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['⚡ xuất HĐ thiết bị'], nx: 1063, ny: 340, d: 'M816,371 H1055 V299', lx: 830, ly: 364, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 1055 },
   // Vật tư cung cấp cho Giao & lắp đặt (QC 10/12/2026): rev = mũi tên chỉ về ô nguồn (Giao & lắp đặt), màu theo ô vật tư
   { a: 'deploy', b: 'mat-ptc', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
   { a: 'deploy', b: 'mat-counter', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
