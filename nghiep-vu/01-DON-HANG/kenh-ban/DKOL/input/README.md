@@ -6,6 +6,7 @@ Tài liệu đầu vào của rule kênh ở [`../DKOL.md`](../DKOL.md). Thư m�
 
 ### Tool thao tác, cập nhật
 - **App HiFPT (iOS, staging v9.4)** — tải app tại https://hi-static.fpt.vn/sys/hifpt/iOS_Staging/v9_4_Staging/index.html (QC cung cấp 10/12/2026).
+- **App HiFPT (Android, staging)** — tải bản cài trong thư mục Google Drive https://drive.google.com/drive/folders/1Cmna-97OSYKtNzoeD5bCWIkcVTtEvAhL (QC cung cấp 10/12/2026).
 
 ## Nguồn
 
