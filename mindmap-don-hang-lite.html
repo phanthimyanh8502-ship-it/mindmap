@@ -607,7 +607,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
 .mn-br > .lk-open { align-self: flex-start; margin-top: auto; }
 </style>
 <!-- Chế độ demo lên đơn: giao diện chung ở _demo/, nội dung từng kênh ở <KÊNH>/huong-dan-demo/ (xem CLAUDE.md §6) -->
-<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css?v=2026121006">
+<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css?v=2026121009">
 
 <div class="wrap">
   <header>
@@ -3206,7 +3206,7 @@ function buildFlow() {
   // Điểm kết thúc (terminator): khung bo tròn viền đậm, nhãn "KẾT THÚC" gắn trên viền; mũi tên rẽ từ đường nối lên khung
   ends.forEach(({ e, lineY, lane, stroke }) => {
     const side = e.end.at === 'lane', w = e.end.w || 112, h = 42, x0 = e.end.x, y0 = side ? lineY - h / 2 : e.end.y, cx = x0 + w / 2;
-    const g = sv('g', { class: 'fend' }); g.style.setProperty('--ec', stroke);
+    const g = sv('g', { class: 'fend', 'data-of': e.a });   // data-of: chế độ demo chỉ sáng khung khi ô nguồn đang sáng g.style.setProperty('--ec', stroke);
     if (side) {   // điểm rẽ ở góc làn dọc: đi thẳng vào khung
       g.append(sv('circle', { class: 'dot', cx: lane, cy: lineY, r: 3.2 }));
       g.append(sv('path', { d: `M${lane + 3},${lineY} H${x0 - 2}`, 'marker-end': 'url(#arr)', style: 'stroke: var(--ec)' }));
@@ -3590,5 +3590,5 @@ setView(savedView);
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js?v=2026121006"></script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/CRM/huong-dan-demo/huong-dan.js?v=2026121006"></script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/TIKTOK/huong-dan-demo/huong-dan.js?v=2026121006"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121008"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121009"></script>
 </html>

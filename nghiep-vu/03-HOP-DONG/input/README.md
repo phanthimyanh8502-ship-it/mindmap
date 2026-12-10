@@ -21,8 +21,14 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 2. Xem thông tin đơn hàng trên SPF Web admin.
 3. Kiểm tra hợp đồng ở tool Tình trạng trên Inside.
 
+### Cập nhật thông tin khách hàng trên Inside (QC cung cấp 10/12/2026)
+1. Vào Inside › Quản lý hợp đồng › Cập nhật hợp đồng (New).
+2. Nhập số hợp đồng, bấm Tìm kiếm.
+3. Nhập thông tin khách hàng cần cập nhật.
+4. Bấm Cập nhật để ghi nhận thay đổi.
+
 ### Cập nhật hợp đồng
-1. Chỉ đổi thông tin khách hàng: Inside › Quản lý hợp đồng › Cập nhật hợp đồng (New).
+1. Chỉ đổi thông tin khách hàng: làm theo mục Cập nhật thông tin khách hàng trên Inside ở trên.
 2. Đổi dịch vụ, địa điểm hoặc trạng thái hợp đồng: tạo SR tương ứng trên Fox ERP › Service Request (chuyển dịch vụ, chuyển địa điểm, thanh lý / tạm ngưng, khôi phục dịch vụ…).
 3. Riêng SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ: xử lý SR xong hệ thống tự sinh phiếu thi công từ hợp đồng; tìm phiếu theo số hợp đồng ở Inside new v5 › Thông tin chung › Triển khai, theo dõi tới khi phiếu hoàn tất.
 

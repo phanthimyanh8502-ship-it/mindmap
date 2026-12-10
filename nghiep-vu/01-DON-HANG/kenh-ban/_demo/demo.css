@@ -96,7 +96,7 @@ span.gd-url { color: var(--muted); }
 .gd-svg .gd-num text { fill: var(--on-br); font-size: 11px; font-weight: 700; }
 /* Sáng / mờ ô theo bước */
 .gd-svg .gd-node { transition: opacity .15s, filter .15s; }
-.gd-svg .gd-node.dim { opacity: .3; filter: grayscale(.8); }
+.gd-svg .gd-node.dim, .gd-svg .fend.dim { opacity: .3; filter: grayscale(.8); }
 .gd-svg .gd-node.hit { opacity: 1; }
 .gd-svg .gd-node.hit rect:first-child { stroke-width: 2.4; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--c, var(--b15)) 35%, transparent)); }
 .gd-svg .gd-node.rel { opacity: 1; }

@@ -87,6 +87,7 @@ function gdCloseAll() {
   document.getElementById('gdSide').hidden = true;
   SVG.querySelectorAll('.gd-node').forEach(g => g.classList.remove('dim', 'hit', 'rel'));
   SVG.querySelectorAll('.gd-on').forEach(g => g.classList.remove('gd-on'));
+  SVG.querySelectorAll('.fend').forEach(g => g.classList.remove('dim'));
   if (gd.badges) gd.badges.replaceChildren();
 }
 function gdShow(i, sub = 0) {
@@ -158,6 +159,8 @@ function gdShow(i, sub = 0) {
     const v = on.has(g.dataset.a) && on.has(g.dataset.b);
     g.classList.toggle('gd-on', v); if (g._label) g._label.classList.toggle('gd-on', v);
   });
+  // Khung Kết thúc (Hoàn tất đơn hàng) không phải ô: chỉ sáng khi ô nguồn (data-of) đang sáng, còn lại mờ như ô khác
+  SVG.querySelectorAll('.fend').forEach(g => g.classList.toggle('dim', !on.has(g.dataset.of)));
   gdBadges(S, i, hit);
 }
 function gdShot(sh, idx = 0, n0 = 0, lb = false) {
