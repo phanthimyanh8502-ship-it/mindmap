@@ -15,8 +15,6 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 
 ## Thao tác
 
-Hình thức triển khai trên đơn quyết định loại phiếu và nơi hoàn tất. Phiếu hoàn tất thì hệ thống gửi tín hiệu giao hàng để xuất hóa đơn.
-
 ### 1. Phiếu thi công: TIN/PNC, TIN/PNC giao hàng, FTI (nhân viên kỹ thuật lắp tại nhà khách)
 1. Kiểm tra phiếu: Inside new v5 › Thông tin chung › Triển khai, nhập số hợp đồng, xem phiếu thi công và trạng thái.
 2. Phân tuyến, phân công nhân viên kỹ thuật TIN/PNC cho phiếu.

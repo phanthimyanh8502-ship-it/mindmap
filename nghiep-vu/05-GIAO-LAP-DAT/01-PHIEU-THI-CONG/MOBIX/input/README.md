@@ -41,8 +41,6 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 ### Thanh toán hóa đơn, khoản thu
 1. MobiX › chi tiết hợp đồng › Thanh toán: chọn hóa đơn / khoản thu (bắt buộc khoản thu PTC).
 2. Chọn hình thức: Tiền mặt tạm · Ví FPT Pay · QR Pay – VNPay; với QR bấm Kiểm tra thanh toán.
-3. Hóa đơn: gạch nợ hóa đơn. Khoản thu: Đã thanh toán, tiền vào cọc ⇒ xuất hóa đơn ⇒ gạch nợ theo cọc.
-4. Tiền mặt tạm: gạch nợ tạm, thông tin lên Inside › Quản lý thu cước › Gạch nợ bổ sung ⇒ KTV nộp tiền ⇒ gạch nợ bổ sung.
 
 ### Nhả tuyến
 1. Chi tiết phiếu › Nhả tuyến › chọn nguyên nhân › Cập nhật.

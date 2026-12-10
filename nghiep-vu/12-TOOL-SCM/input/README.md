@@ -18,7 +18,6 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 1. Tool vật tư (Fox ERP) tạo đề nghị tạm ứng.
 2. Trên SCM: tạo phiếu nhập hàng hóa cần giao (kho KTN test MAC).
 3. Trên SCM: xác nhận tạm ứng từ Inside ⇒ vật tư về kho tạm của tool vật tư.
-4. Phiếu giao & lắp đặt load vật tư từ tool vật tư.
 
 ### Hoàn ứng, nhập lại, đối soát
 1. Sau khi dùng: đề nghị hoàn ứng ⇒ FAF xác nhận ⇒ SCM tổng hợp phiếu xuất.

@@ -18,7 +18,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 ### Tạm ứng vật tư cho kỹ thuật
 1. Đội trưởng / NVKT đề nghị tạm ứng (MobiX, Inside).
 2. Trên SCM: tạo phiếu nhập hàng hóa (kho KTN test MAC), rồi xác nhận tạm ứng từ Inside.
-3. Vật tư đã xác nhận tạm ứng lưu vào kho tạm của KTV; phiếu triển khai / bảo trì chọn MAC từ kho tạm (chuyển vật tư chỉ khi chuyển cho nhân sự cùng chi nhánh).
+3. Trên phiếu triển khai / bảo trì: chọn MAC từ kho tạm của KTV.
 
 ### Hoàn ứng, quyết toán vật tư
 1. Đề nghị hoàn ứng ⇒ FAF xác nhận hoàn ứng, xác nhận tổng hợp.

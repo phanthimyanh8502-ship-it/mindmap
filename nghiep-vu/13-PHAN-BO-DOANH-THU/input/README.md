@@ -13,13 +13,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ## Thao tác
 
-### Phân bổ doanh thu (hệ thống tự chạy)
-1. Hóa đơn được phát hành khi giao hàng hoặc thanh toán hoàn tất.
-2. Hệ thống xét danh mục, kỳ hạn, active ⇒ chia ngay hoặc treo.
-3. Dịch vụ active ⇒ hệ thống phân bổ dương từ ngày active.
-4. Có hóa đơn điều chỉnh giảm ⇒ hệ thống phân bổ âm.
-
-### Kiểm tra kết quả phân bổ (người dùng)
+### Kiểm tra kết quả phân bổ
 1. Inside › Quản lý kế toán › Master doanh thu › Báo cáo treo: xem tiền treo theo chi nhánh và danh sách chi tiết.
 2. Inside › Quản lý kế toán › Master doanh thu › Báo cáo doanh thu phân bổ: đối chiếu tiền treo với báo cáo treo.
 

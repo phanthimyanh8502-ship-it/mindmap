@@ -17,16 +17,16 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ## Thao tác
 
-### Kiểm tra khoản thu (người dùng)
+### Kiểm tra khoản thu
 1. Inside › Foxpay › Thanh toán online › Đối soát khoản thu online.
 
-### Kiểm tra tiền đặt cọc (người dùng)
+### Kiểm tra tiền đặt cọc
 1. Vào Inside › Quản lý kế toán › Tiền đặt cọc › Tra cứu, tìm theo hợp đồng, xem tồn cọc.
 
-### Kiểm tra gạch nợ tạm (người dùng)
+### Kiểm tra gạch nợ tạm
 1. Vào tool Inside › Quản lý kế toán › Bảng kê TT, xem hóa đơn đơn sàn TMĐT đã gạch nợ tạm.
 
-### Kiểm tra tiền trả trước (người dùng)
+### Kiểm tra tiền trả trước
 1. Vào Inside › Quản lý kế toán › Cước trả trước › Tra cứu new, tìm theo hợp đồng, xem tiền trả trước đã được add sau khi hóa đơn gạch nợ xong.
 
 ## Nghiệp vụ chính

@@ -15,15 +15,15 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ## Thao tác
 
-### Thay thế / điều chỉnh giảm hóa đơn (người dùng)
+### Thay thế / điều chỉnh giảm hóa đơn
 1. Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › **Tạo đề nghị**: tạo đề nghị thay thế hoặc điều chỉnh giảm cho hóa đơn đã phát hành.
 2. Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › **Duyệt đề nghị**: duyệt đề nghị vừa tạo.
 
-### Kiểm tra hóa đơn đã xuất (người dùng)
+### Kiểm tra hóa đơn đã xuất
 1. Vào Inside › Quản lý kế toán › Liệt kê cước.
 2. Tìm theo hợp đồng, xem hóa đơn đã xuất.
 
-### Kiểm tra add tiền trả trước (người dùng)
+### Kiểm tra add tiền trả trước
 1. Vào Inside › Quản lý kế toán › Cước trả trước › Tra cứu new.
 2. Nhập số hợp đồng, bấm Tìm kiếm.
 3. Có dòng tiền trả trước của hợp đồng ⇒ đã add; không có ⇒ xem lại hóa đơn đã gạch nợ chưa, đơn có mua Internet hoặc FPT Play không.
