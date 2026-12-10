@@ -159,8 +159,9 @@ function gdShow(i, sub = 0) {
     const v = on.has(g.dataset.a) && on.has(g.dataset.b);
     g.classList.toggle('gd-on', v); if (g._label) g._label.classList.toggle('gd-on', v);
   });
-  // Khung Kết thúc (Hoàn tất đơn hàng) không phải ô: chỉ sáng khi ô nguồn (data-of) đang sáng, còn lại mờ như ô khác
-  SVG.querySelectorAll('.fend').forEach(g => g.classList.toggle('dim', !on.has(g.dataset.of)));
+  // Khung Kết thúc (Hoàn tất đơn hàng) không phải ô: chỉ sáng khi bước khai done: true (phiếu đã hoàn tất, đã giao hàng)
+  // và ô nguồn (data-of) đang sáng; phiếu thi công chưa hoàn tất thì khung luôn mờ
+  SVG.querySelectorAll('.fend').forEach(g => g.classList.toggle('dim', !(s.done && on.has(g.dataset.of))));
   gdBadges(S, i, hit);
 }
 function gdShot(sh, idx = 0, n0 = 0, lb = false) {
