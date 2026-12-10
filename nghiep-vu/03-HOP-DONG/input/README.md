@@ -5,7 +5,8 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 ## Tool
 
 ### Tool thao tác, cập nhật
-- **Inside** — Quản lý hợp đồng › Cập nhật hợp đồng (New) · Quản lý hợp đồng › Chốt cước — Cập nhật hợp đồng (New): chỉ cập nhật thông tin khách hàng; Chốt cước: chốt cước dịch vụ của hợp đồng tới một ngày, vd ngày hiệu lực khi chuyển chủ sở hữu (QC cung cấp 25/11/2026). http://inside.fpt.net/default.asp — **Cần host**.
+- **Inside – Cập nhật hợp đồng (New)** — Quản lý hợp đồng › Cập nhật hợp đồng (New) — chỉ sửa thông tin khách hàng trên hợp đồng. Không đổi được dịch vụ, địa điểm hay trạng thái hợp đồng: các thay đổi đó tạo SR. (QC cung cấp 25/11/2026) http://inside.fpt.net/default.asp — **Cần host**.
+- **Inside – Chốt cước** — Quản lý hợp đồng › Chốt cước — tính và chốt tiền cước dịch vụ của hợp đồng đến hết một ngày được chọn. Dùng khi hợp đồng đổi người chịu cước từ một ngày, vd chuyển chủ sở hữu: cước đến ngày hiệu lực tính cho chủ cũ, từ ngày hiệu lực tính cho chủ mới. (QC cung cấp 25/11/2026) http://inside.fpt.net/default.asp — **Cần host**.
 - **Fox ERP** — Service Request — tạo các loại SR cập nhật hợp đồng. STG: https://fox-erp-stag.fpt.net/
 
 ### Tool kiểm tra
