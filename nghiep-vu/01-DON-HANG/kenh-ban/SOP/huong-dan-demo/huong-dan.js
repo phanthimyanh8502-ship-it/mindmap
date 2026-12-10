@@ -80,31 +80,7 @@
       'Không có chính sách thỏa: Web SOP không hiện gói / không có câu lệnh giá để chọn, không tạo được đơn.'],
     data: [['Mã chính sách', 'INT.26070136 (ID 22131)'], ['Loại', 'Chính sách giá nền - dịch vụ · Only · Internet'], ['Hiệu lực', '15/07/2026 → 31/07/2030'], ['Giá F-Game', '1T 300.000 · 3T 900.000'], ['Phí hòa mạng', '299.000'], ['Câu lệnh cùng điều kiện', 'INT.26070137 (cũng hiện ở danh sách câu lệnh giá)']] }, extra);
 
-  G['sop-desktop-ban-moi'] = { node: 'grp-sop', group: 'Desktop', tab: 'Bán mới', tool: 'Web SOP', title: 'Lên đơn Web SOP Desktop: Bán mới Internet F-Game 3T',
-  // Ví dụ đơn (hiện dưới sơ đồ, SOP làm kênh đại diện): theo đơn tạo tay trên Web SOP 09/12/2026 HCMXL0026Z4S · HĐ SGABP6796
-  example: {
-    title: 'Ví dụ: nhân viên bán mới Internet F-Game trả trước 3 tháng trên Web SOP',
-    cap: 'Đọc từ trái sang phải: có chính sách thì Web SOP mới hiện gói, giá và phiếu giảm giá lấy từ chính sách, khách trả bao nhiêu, mua xong hệ thống sinh ra những gì. Bấm 1 dòng để mở bước tương ứng.',
-    cards: [
-      { k: 'Có chính sách', q: 'Khách này có được mua không?', node: 'policy',
-        rows: [['Chính sách giá', '<code>INT.26070136</code>'], ['Loại', 'Giá nền dịch vụ Internet'], ['Khách hàng', 'KH mới · Gia đình'], ['Kênh bán', 'Desktop · đơn vị IBB'],
-          ['Khu vực', 'Hồ Chí Minh'], ['Hiệu lực', '15/07/2026 → 31/07/2030'], ['Chính sách phiếu', '<code>V.26080010</code>']],
-        foot: 'Thỏa đủ khách hàng, kênh, địa chỉ thì Web SOP mới hiện gói và câu lệnh giá. Không có chính sách thỏa là không tạo được đơn.' },
-      { k: 'Mua được gói, giá bao nhiêu', q: 'Chính sách cho bán gói nào, giá nào?', at: 'Bút sửa giá',
-        rows: [['F-Game 1 tháng', '300.000đ'], ['F-Game trả trước 3 tháng', '900.000đ', null, 'pick'], ['Phí hòa mạng', '299.000đ'],
-          ['Thiết bị trang bị', 'Access Point AC1200C · 0đ'], ['Phiếu mua hàng', 'CA5024TESTNET · −40.000đ']],
-        foot: 'Giá, thiết bị, PTTT và danh sách phiếu đều load theo chính sách. Nhân viên chọn gói 3 tháng và áp phiếu giảm 40.000đ.' },
-      { k: 'Khách trả', q: 'Tổng tiền và cách trả?', at: 'Danh sách phiếu',
-        rows: [['F-Game 3 tháng', '900.000đ'], ['Phí lắp đặt', '299.000đ'], ['Access Point AC1200C', '0đ'], ['Phiếu mua hàng', '−40.000đ'],
-          ['Tổng thanh toán', '1.159.000đ', null, 'sum'], ['Trong đó VAT', '105.364đ'], ['Cách trả', 'VNPay-QR qua link SMS (Hi FPT)']] },
-      { k: 'Mua xong có gì', q: 'Hệ thống sinh ra những gì?', node: 'order',
-        rows: [['Đơn hàng', '<code>HCMXL0026Z4S</code>', 'order'], ['Hợp đồng', '<code>SGABP6796</code>', 'contract'],
-          ['Khoản thu', '1.159.000đ · <b>Đã TT</b> sau khi quét QR', 'receipt'], ['Biên bản điện tử', 'Khách ký trên Hi FPT (VNeID)', 'minutes'],
-          ['Phiếu thi công', '<code>TK.SGABP6796.2612091124</code>', 'deploy'], ['Hóa đơn dịch vụ', 'Xuất khi khoản thu Đã TT']],
-        foot: 'Tạo báo giá có mã đơn, tạo hợp đồng có số HĐ và khoản thu Chưa thanh toán. Khách trả VNPay-QR xong mới có thông tin khoản thu Đã thanh toán và phiếu thi công.' }
-    ]
-  },
-  steps: [
+  G['sop-desktop-ban-moi'] = { node: 'grp-sop', group: 'Desktop', tab: 'Bán mới', tool: 'Web SOP', title: 'Lên đơn Web SOP Desktop: Bán mới Internet F-Game 3T', steps: [
     POLICY_STEP('KH mới', 'Web SOP · chưa chọn gói', {
       t: 'Kiểm tra chính sách giá và phiếu mua hàng trên BP',
       tabs: [{ tab: 'Chính sách giá' }, PMH_TAB],
