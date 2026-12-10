@@ -83,6 +83,7 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fe.always text { opacity: 1; }
 /* Chữ trên đường nối đã rút gọn (QC 01/12/2026): luôn hiện, rê chuột vào ô thì chữ của ô đó đậm lên */
 .fe text { opacity: .9; }
+#flow .fe text.enote { font-size: 10.5px; font-style: italic; fill: var(--fg); opacity: .75; }   /* ghi chú thêm của đường nối */
 .flegend .lg-main { stroke: var(--b3); stroke-width: 2.8; }
 .flegend .lg-sub { stroke: var(--muted); stroke-width: 1.5; opacity: .9; stroke-dasharray: 1 4; stroke-linecap: round; }
 .flegend .lg-back { stroke: var(--b1); stroke-width: 1.4; opacity: .7; stroke-dasharray: 7 4; }
@@ -1235,11 +1236,10 @@ const FN = [
   { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Tiền khách trả cho đơn; trả xong mới xuất hóa đơn dịch vụ' },
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp tại nhà khách, tại quầy hoặc nhà cung ứng giao' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử HĐ/PLHĐ', s: 'Khách ký xác nhận dịch vụ đã mua; có dịch vụ hệ thống tự ký' },
-  // Gạch nợ hóa đơn là ô con nằm trong ô Xuất hóa đơn (QC yêu cầu 10/12/2026): ô cha cao hơn, ô con (sub) vẽ sau để nằm trên
-  { id: 'invoice',  x: 950,  y: 175, w: 200, h: 160, col: 7, t: 'Xuất hóa đơn',       s: 'Phát hành hóa đơn khi khách đã trả tiền hoặc nhận hàng' },
+  // Gạch nợ hóa đơn không còn ô trên sơ đồ tổng quan (QC yêu cầu 10/12/2026); popup Gạch nợ vẫn mở từ cây
+  { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Xuất hóa đơn',       s: 'Phát hành hóa đơn khi khách đã trả tiền hoặc nhận hàng' },
   { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu hóa đơn vào từng tháng khách dùng dịch vụ' },
-  { id: 'postproc', x: 961,  y: 255, w: 178, h: 66, sub: 1, col: 8, t: 'Gạch nợ hóa đơn', s: 'Đối chiếu tiền khách đã trả để thanh toán hóa đơn' },
-  { id: 'prepaid',  x: 1224, y: 247, col: 8, t: 'Add tiền trả trước', s: 'Gói trả trước: sau khi gạch nợ, cộng tiền gói vào hợp đồng' },
+  { id: 'prepaid',  x: 1224, y: 215, col: 8, t: 'Add tiền trả trước', s: 'Gói trả trước: sau khi gạch nợ, cộng tiền gói vào hợp đồng' },
   { id: 'mat-ptc',  x: 950,  y: 400, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư nhân viên kỹ thuật nhận về để lắp đặt cho đơn', minor: 1 },
   { id: 'mat-counter', x: 950, y: 500, col: 11, t: 'Quản lý vật tư quầy', s: 'Thiết bị, vật tư quầy giao cho khách khi đơn giao tại quầy', minor: 1 },
   { id: 'scm',      x: 1224, y: 450, col: 11, t: 'Tool SCM',          s: 'Kho tổng: thủ kho duyệt cho kỹ thuật, quầy mượn vật tư', minor: 1 }
@@ -1258,9 +1258,10 @@ const FE = [
   // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho chữ Thanh toán trên đường Khoản thu → Xuất hóa đơn
   { a: 'contract', b: 'invoice', l: 'Thông tin khách hàng', main: 1, lane: 937 },
   { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', main: 1, lane: 937 },
-  { a: 'postproc', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
-  { a: 'postproc', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1166 },
+  // note: ghi chú thêm (chữ nhỏ, nằm trên nhãn) — QC 10/12/2026
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['Hoàn tất đơn hàng,', 'kết thúc quy trình'], main: 1, lane: 937 },
+  { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
+  { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192 },
   { a: 'deploy', b: 'mat-ptc', l: 'Lấy vật tư', fy: 18, lane: 846 },
   { a: 'deploy', b: 'mat-counter', l: 'Lấy vật tư', fy: 18, lane: 846 },
   { a: 'mat-ptc', b: 'scm', l: 'Tạm ứng' },
@@ -3060,6 +3061,8 @@ function buildFlow() {
     g.style.setProperty('--ec', stroke);
     g.append(sv('path', { d, [e.rev ? 'marker-start' : 'marker-end']: 'url(#arr)', style: 'stroke: var(--ec)' }));
     if (e.l) { const tx = sv('text', { x: e.lx ?? lx, y: e.ly ?? ly, 'text-anchor': e.anchor || anchor }, e.l); g.append(tx); labels.push([g, tx]); }
+    // Ghi chú thêm của đường (e.note: các dòng), chữ nhỏ nghiêng nằm ngay trên nhãn
+    (e.note || []).forEach((t, i, a) => { const tx = sv('text', { class: 'enote', x: e.lx ?? lx, y: (e.ly ?? ly) - 13 * (a.length - i), 'text-anchor': e.anchor || anchor }, t); g.append(tx); labels.push([g, tx]); });
     // Bước nằm trên đường nối (vd Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
     if (e.pill) pills.push({ e, A, B, stroke });
     svg.append(g);
