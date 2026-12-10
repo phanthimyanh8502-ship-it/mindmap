@@ -14,7 +14,7 @@
 
 - **Kiểm tra tiền trả trước đã add vào hợp đồng:** Inside › **Quản lý kế toán › Cước trả trước › Tra cứu new** (QC cung cấp 25/11/2026).
 
-- **Chốt cước:** menu **Quản lý hợp đồng › Chốt cước** (QC cung cấp 25/11/2026). Dùng khi SR chuyển chủ sở hữu: ngày chốt cước = ngày hiệu lực.
+- **Chốt cước:** menu **Inside › Quản lý hợp đồng › Chốt cước** (QC cung cấp 25/11/2026; Inside cần host, QC xác nhận 10/12/2026). Dùng khi SR chuyển chủ sở hữu: ngày chốt cước = ngày hiệu lực.
 
 ### 3.1 Cập nhật thông tin hợp đồng
 

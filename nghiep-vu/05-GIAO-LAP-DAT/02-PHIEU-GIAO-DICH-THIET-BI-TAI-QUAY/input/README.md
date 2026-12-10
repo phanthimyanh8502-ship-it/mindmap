@@ -5,14 +5,14 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 ## Tool
 
 ### Tool thao tác, cập nhật
-- **Tool quầy (QLVT)** — Quản lý chuỗi cung ứng › Giao dịch thiết bị — nhận xử lý, đề nghị xuất vật tư, đóng hàng, hoàn tất phiếu.
+- **Tool quầy (QLVT)** — Fox ERP › Quản lý chuỗi cung ứng › Giao dịch thiết bị — nhận xử lý, đề nghị xuất vật tư, đóng hàng, hoàn tất phiếu.
 - **Quản lý vật tư quầy** — Tạm ứng vật tư › Đề nghị tạm ứng — tạm ứng vật tư khi chưa có MAC.
 - **SCM (FTELSCM)** — Quản lý kho › Nhập kho / Xác nhận tạm ứng từ Inside — tạo tồn kho test, xác nhận xuất vật tư theo MAC. https://ftelscm-uat.fpt.net — Cần host.
 - **GHTK staging** — Thông tin tài khoản › Cấu hình API › Webhook — giả lập ĐVVC đổi trạng thái vận đơn. https://khachhang-staging.ghtklab.com/web/
 - **Vendor vận chuyển** — tự động: tạo vận đơn, kết nối ĐVVC, tracking, đối soát.
 
 ### Tool kiểm tra
-- **Tool quầy (QLVT)** — Quản lý chuỗi cung ứng › Giao dịch thiết bị — tìm hợp đồng, kiểm tra trạng thái ngay trên phiếu.
+- **Tool quầy (QLVT)** — Fox ERP › Quản lý chuỗi cung ứng › Giao dịch thiết bị — tìm hợp đồng, kiểm tra trạng thái ngay trên phiếu.
 
 ## Thao tác
 

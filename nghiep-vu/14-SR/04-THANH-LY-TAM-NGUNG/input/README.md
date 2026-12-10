@@ -9,7 +9,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 - **Inside – Xử lý giao dịch** — người xử lý nhập thông tin thanh lý / tạm ngưng trên màn xử lý giao dịch.
 - **Inside – Khoản thu** — khoản thu lớn hơn 0 thì tạo ticket thu tiền; trả xong thì Đã thanh toán.
 - **Inside – Thu hồi thiết bị** — tạo ticket thu hồi nếu có chọn thu hồi.
-- **Quản lý chuỗi cung ứng – Vật tư thu hồi** — Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi — kiểm tra, xử lý thiết bị thu hồi (QC cung cấp 25/11/2026).
+- **Quản lý chuỗi cung ứng – Vật tư thu hồi** — Fox ERP › Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi — kiểm tra, xử lý thiết bị thu hồi (QC cung cấp 25/11/2026).
 - **App HiFPT – Ký kết** — Tài khoản › Hợp đồng/Phụ lục — Inside tạo biên bản, **khách vào app HiFPT ký** (QC cung cấp 25/11/2026).
 - **Owner dịch vụ** — SR gửi thông tin thanh lý / tạm ngưng khi xử lý xong.
 

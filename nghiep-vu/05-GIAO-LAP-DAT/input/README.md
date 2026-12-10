@@ -6,13 +6,13 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 
 ### Tool thao tác, cập nhật
 - **App MobiX** — nhân sự TIN/PNC hoàn tất phiếu thi công (TIN/PNC, TIN/PNC giao hàng, FTI).
-- **Tool quầy (QLVT)** — Quản lý chuỗi cung ứng › Giao dịch thiết bị — hoàn tất phiếu giao dịch thiết bị tại quầy (Quầy, Sale).
+- **Tool quầy (QLVT)** — Fox ERP › Quản lý chuỗi cung ứng › Giao dịch thiết bị — hoàn tất phiếu giao dịch thiết bị tại quầy (Quầy, Sale).
 - **M-Vendor trên Fox ERP** — Quản lý NCU › Giao hàng, triển khai NCU — hoàn tất phiếu giao hàng NCC. https://fox-erp-stag.fpt.net/
 - **Không / None** — không có phiếu, không dùng tool.
-- **Partner portal** — Bypass — bypass điều kiện hoàn tất PTC (tối đa 24 giờ). http://partner-stag.fpt.net/pt-portal/bypass
 
 ### Tool test nhanh
 - **SPF Web admin** — Chi tiết đơn hàng › PTC › Hoàn tất PTC — hoàn tất phiếu thi công (TIN/PNC, TIN/PNC giao hàng, FTI). http://saleplatform-stag.fpt.net/web-admin/Account/Login
+- **Partner portal** — Bypass — bypass điều kiện hoàn tất PTC (tối đa 24 giờ). http://partner-stag.fpt.net/pt-portal/bypass
 
 ## Thao tác
 

@@ -7,7 +7,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 ### Tool thao tác, cập nhật
 - **Inside** — Quản lý hợp đồng › Cập nhật hợp đồng (New) — chỉ cập nhật thông tin khách hàng.
 - **Fox ERP** — Service Request — tạo các loại SR cập nhật hợp đồng. STG: https://fox-erp-stag.fpt.net/
-- **Chốt cước** — Quản lý hợp đồng › Chốt cước — chốt cước dịch vụ của hợp đồng tới một ngày (vd ngày hiệu lực khi chuyển chủ sở hữu) (QC cung cấp 25/11/2026).
+- **Inside – Chốt cước** — Inside › Quản lý hợp đồng › Chốt cước — chốt cước dịch vụ của hợp đồng tới một ngày (vd ngày hiệu lực khi chuyển chủ sở hữu) (QC cung cấp 25/11/2026). http://inside.fpt.net/default.asp — **Cần host**.
 
 ### Tool kiểm tra
 - **SPF Web admin** — xem thông tin đơn hàng sau khi tạo đơn. STG: http://saleplatform-stag.fpt.net/web-admin/Account/Login
@@ -52,4 +52,4 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 - Thông tin QC cung cấp (ghi ở đầu từng mục trong `quy-trinh-nghiep-vu.md`): 04/11/2026 (cập nhật hợp đồng, SR); 25/11/2026 (2 tool cập nhật hợp đồng: Inside chỉ thông tin KH, SR nhiều loại)
 - URD Xuất hóa đơn rev 2.2: [`Invoice_Issuance_Architecture_v2_2_URD_v2_0.docx`](../../07-XUAT-HOA-DON/input/) (nằm ở input của Xuất hóa đơn)
 - Yêu cầu BA 23/10/2026 về hợp đồng SST / nghiệp vụ không tự xuất: bản gốc ở `qc-iia/00_input/v2.0/Doc/`
-- Thông tin QC cung cấp 25/11/2026: menu chốt cước là Quản lý hợp đồng › Chốt cước.
+- Thông tin QC cung cấp 25/11/2026: menu chốt cước là Quản lý hợp đồng › Chốt cước. QC xác nhận 10/12/2026: menu nằm trên Inside (http://inside.fpt.net/default.asp); Inside và Fox ERP đều cần host.

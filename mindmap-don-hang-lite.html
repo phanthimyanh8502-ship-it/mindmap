@@ -714,6 +714,16 @@ const SVC19 = 'Internet, FPT Camera Only, FPT Camera Combo, FPT Play Stands Alon
 
 /* Ghi chú của mỗi kênh CHỈ gồm "Owner … · Nơi tạo đơn", dùng chung cho ô kênh trên sơ đồ liên kết và ghi chú trong cây Kênh bán.
    ownerOf() đọc "Owner X" từ ghi chú này. Thông tin khác (loại đơn, khoản thu, phiếu) nằm ở mục Đầu ra của đơn. */
+/* Tên dự án của kênh (theo tài liệu gốc trong input/ của kênh; QC cung cấp FPT.vn có thêm SelfService) — hiện ở thẻ Giới thiệu của popup kênh */
+const CH_PROJECT = {
+  'ch-fptvn': 'FPT.vn v2.2 (OTP nâng cấp, bán thêm) · SelfService',
+  'ch-am': 'AM v2.0 (shop.fpt.vn)',
+  'ch-cand': 'SelfService v2.5',
+  'ch-fcitizen': 'F-citizen FPT.vn v1.1',
+  'ch-crm': 'B2B CRM v1.6',
+  'ch-wsale': 'W-Sale v1.6',
+  'ch-mbbank': 'SalePlatform v4.18'
+};
 const CH_OWNER = {
   'grp-sop': 'KhiemBT',
   'ch-desktop': 'KhiemBT',
@@ -958,7 +968,7 @@ const DATA = {
         { t: 'Hợp đồng phải còn hiệu lực', n: 'Tạm ngưng, đã chấm dứt, ngưng vì thanh toán → không xuất hóa đơn', see: ['invoice'] },
         { t: 'Kiểm tra hợp đồng', tag: 'Inside', n: 'Tool Tình trạng trên Inside (xem cả hợp đồng cha nếu là hợp đồng con)' }
       ]},
-      { t: 'Chốt cước', tag: 'Quản lý hợp đồng', n: 'Menu Quản lý hợp đồng › Chốt cước. Dùng khi SR chuyển chủ sở hữu: chốt cước tới ngày hiệu lực, thu tiền chốt cước + cước nợ T-1, T-2 (QC cung cấp 25/11/2026)', menus: ['Quản lý hợp đồng › Chốt cước'], see: ['sr-ttkh'] },
+      { t: 'Chốt cước', tag: 'Inside · Cần host', url: 'http://inside.fpt.net/default.asp', n: 'Menu Inside › Quản lý hợp đồng › Chốt cước. Dùng khi SR chuyển chủ sở hữu: chốt cước tới ngày hiệu lực, thu tiền chốt cước + cước nợ T-1, T-2 (QC cung cấp 25/11/2026)', menus: ['Quản lý hợp đồng › Chốt cước'], see: ['sr-ttkh'] },
       { t: 'Cập nhật hợp đồng', tag: '2 tool: Inside · SR', n: 'Inside chỉ cập nhật thông tin khách hàng; SR cập nhật được nhiều hơn (8 loại). Bấm ⌖ Xem từ đây ở từng loại SR để xem sơ đồ luồng', c: [
       { t: 'Tool Inside', tag: 'Chỉ thông tin KH', n: 'Chỉ cập nhật được thông tin khách hàng', menus: ['Inside › Quản lý hợp đồng › Cập nhật hợp đồng (New)'], see: ['contract-customer'] },
       { id: 'contract-sr', t: 'Tool SR', tag: 'Fox ERP · 8 loại', n: 'Cập nhật được nhiều hơn Inside: thông tin KH, địa điểm, dịch vụ, khóa FPT Play, thanh lý / tạm ngưng, khôi phục dịch vụ, thủ tục thanh toán, hoàn tiền', menus: ['Fox ERP › Service Request'], url: 'https://fox-erp-stag.fpt.net/', c: [
@@ -1057,7 +1067,7 @@ const DATA = {
           ]},
           { t: 'Hủy PTC / chuyển thi công lại', tag: 'Inside', n: 'Tool Quản lý hợp đồng › HĐ NOT OK V3 › PTC NOT OK' },
           { t: 'Hủy PTC khi hủy đơn', n: 'Đơn chưa thanh toán: hủy PTC ngay · đơn đã thanh toán: sau khi TPKD duyệt, PTC chưa hoàn tất thì hủy; PTC đã hoàn tất thì không chuyển trạng thái hủy', see: ['cancel'] },
-          { t: 'Phân công quota PTC', tag: 'Fox ERP', n: 'Quản lý đối tác › Quản lý Block › Quota PTC - TUT', url: 'https://fox-erp-stag.fpt.net/' }
+          { t: 'Phân công quota PTC', tag: 'Fox ERP · Cần host', n: 'Quản lý đối tác › Quản lý Block › Quota PTC - TUT', url: 'https://fox-erp-stag.fpt.net/' }
         ]},
         { id: 'counter', t: '2. Phiếu giao dịch thiết bị tại quầy', tag: 'Tool quầy', n: 'Chỉ gen sau khi đơn đã thanh toán', see: ['invoice', 'mat-counter'], c: [
           { t: 'Hình thức triển khai', tag: '2 hình thức', c: [
@@ -1237,11 +1247,12 @@ const DATA = {
       { t: 'CRM', tag: 'Cần host', url: 'https://crm-stag.fpt.net/' },
       { t: 'W-Sale', tag: 'Cần host', url: 'http://wsale-stag.fpt.net/' },
       { t: 'Partner portal (bypass)', url: 'http://partner-stag.fpt.net/pt-portal/bypass' },
-      { t: 'Fox ERP', n: 'Service Request (SR hợp đồng) · quota PTC', url: 'https://fox-erp-stag.fpt.net/' },
+      { t: 'Inside', tag: 'Cần host', n: 'Hợp đồng, kế toán (khoản thu, cọc, hóa đơn, doanh thu), chốt cước, phiếu thi công', url: 'http://inside.fpt.net/default.asp' },
+      { t: 'Fox ERP', tag: 'Cần host', n: 'Service Request (SR hợp đồng) · quota PTC · Tool quầy (Quản lý chuỗi cung ứng) · M-Vendor · tool vật tư', url: 'https://fox-erp-stag.fpt.net/' },
       { t: 'SCM', tag: 'Cần host', url: 'https://ftelscm-uat.fpt.net' },
       { t: 'GHTK staging', url: 'https://khachhang-staging.ghtklab.com/web/' },
       { t: 'FPL', n: 'Không cần host', url: 'https://dev.fptplay.vn' },
-      { t: 'Tool cần host', n: 'Tool BP, W-Sale, CRM, SCM: cần khai báo host mới truy cập được. FPL không cần host' }
+      { t: 'Tool cần host', n: 'Tool BP, W-Sale, CRM, SCM, Inside, Fox ERP: cần khai báo host mới truy cập được. FPL không cần host' }
     ]}
   ]
 };
@@ -2334,6 +2345,7 @@ function channelOverview(node) {
   const c0 = card('🧭', 'Giới thiệu', 'wide');
   [node.id.startsWith('grp-') ? node : null, ...(one ? [] : chans)].filter(Boolean).forEach(ch => {
     const r = el('div', 'ch-row'); r.append(el('b', null, ch.t + ': '), chNote(ch.id)); c0.append(r);
+    if (CH_PROJECT[ch.id]) { const d = el('div', 'ch-row ch-prj'); d.append(el('b', null, 'Dự án: '), CH_PROJECT[ch.id]); c0.append(d); }
   });
   // Dịch vụ đang bán: mở sẵn
   const c1 = card('🛒', 'Dịch vụ đang bán'), sv = servicesCard(one ? [one] : chans);

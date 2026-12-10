@@ -8,9 +8,9 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 - **Tool SCM (FTELSCM)** — Quản lý kho › Nhập kho › Tạo phiếu nhập — nhập hàng hóa, tạo MAC vào kho (KTN test MAC). https://ftelscm-uat.fpt.net — **Cần host**.
 - **Tool SCM (FTELSCM)** — Quản lý kho › Xác nhận tạm ứng từ Inside — FMD xác nhận tạm ứng cho tool vật tư.
 - **Tool vật tư (Fox ERP)** — Quản lý vật tư, Quản lý vật tư quầy — đề nghị tạm ứng, hoàn ứng, nhập, bồi thường.
-- **Quản lý chuỗi cung ứng** — Quản lý chuỗi cung ứng › Giao dịch thiết bị — nhận xử lý phiếu giao tại quầy, đề nghị xuất vật tư.
+- **Quản lý chuỗi cung ứng** — Fox ERP › Quản lý chuỗi cung ứng › Giao dịch thiết bị — nhận xử lý phiếu giao tại quầy, đề nghị xuất vật tư.
 - **GHTK (staging)** — Thông tin tài khoản › Cấu hình API › Webhook — giả lập trạng thái vận đơn. https://khachhang-staging.ghtklab.com/web/
-- **Quản lý chuỗi cung ứng – Vật tư thu hồi** — Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi — xử lý, kiểm tra thiết bị thu hồi từ khách (QC cung cấp 25/11/2026).
+- **Quản lý chuỗi cung ứng – Vật tư thu hồi** — Fox ERP › Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi — xử lý, kiểm tra thiết bị thu hồi từ khách (QC cung cấp 25/11/2026).
 
 ## Thao tác
 

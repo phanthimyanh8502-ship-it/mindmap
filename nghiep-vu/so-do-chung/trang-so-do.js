@@ -96,6 +96,10 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
       return l;
     }).join('\n');
   }
+  // Hệ thống cần host: nhận theo tên tool hoặc đoạn menu đầu (vd "Inside – Tiền đặt cọc", "Fox ERP › Service Request")
+  const HOST_SYS = [{ re: /\bInside\b/, url: 'http://inside.fpt.net/default.asp' }, { re: /\bFox ERP\b/, url: 'https://fox-erp-stag.fpt.net/' }];
+  // Thẻ Tool: dòng tool chạy trên Inside / Fox ERP chưa ghi "Cần host" thì thêm
+  const tagHost = md => md.split('\n').map(l => { const m = /^\s*[-*]\s+\*\*(.+?)\*\*\s*(?:—\s*([^—]*))?/.exec(l); return m && !/cần host/i.test(l) && HOST_SYS.some(x => x.re.test(m[1] + ' ' + (m[2] || ''))) ? l.replace(/\s*$/, ' — **Cần host**') : l; }).join('\n');
   let docsBuilt = false;
   function docsView() {
     if (docsBuilt) return; docsBuilt = true;
@@ -114,7 +118,9 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
       const seg = m[2].split(/\s+—\s+/).map(x => x.trim()).filter(x => x && !/https?:/.test(x));
       // Menu: đoạn có "›", hoặc đoạn đầu ngắn viết hoa (vd "Service Request"); bỏ đoạn mô tả
       const menu = seg.find(x => x.includes('›')) || (seg[0] && seg[0].length <= 40 && /^[A-ZÀ-ỸĐ]/.test(seg[0]) ? seg[0] : '');
-      return url || menu ? { name: m[1], menu, url, host: /cần host/i.test(m[2]) } : null;
+      // Inside, Fox ERP đều cần host (QC 10/12/2026); tool Inside chưa ghi link thì dùng link Inside chung
+      const sys = HOST_SYS.find(x => x.re.test(m[1] + ' ' + (seg[0] || '')));
+      return url || menu ? { name: m[1], menu, url: url || (sys && sys.url) || '', host: /cần host/i.test(m[2]) || !!sys } : null;
     }).filter(Boolean);
     if (intro || opLinks.length) {
       const c0 = card('🧭', 'Giới thiệu', '', 'doc-intro'), d = el('div', 'sd-intro'); setDesc(d, intro); c0.append(d);
@@ -134,8 +140,8 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     const sTool = docSection(inp, 'Tool'), sOps = docSection(inp, 'Thao tác'), sMain = docSection(inp, 'Ý chính tài liệu'), sSrc = docSection(inp, 'Nguồn'), sBiz = docSection(inp, 'Nghiệp vụ chính');
     // Link STG chỉ hiện 1 nơi (QC 10/12/2026): nhóm tool đã lên "Link thao tác" ở Giới thiệu thì thẻ Tool bỏ đường link, giữ tên tool + menu + mô tả
     const noUrl = txt => txt.replace(new RegExp('(^###\\s+' + opName + '[^\\n]*\\n)([\\s\\S]*?)(?=^###?\\s|(?![\\s\\S]))', 'mi'),
-      (m, h, body) => h + body.replace(/\s*(?:—\s*)?<?https?:\/\/[^\s)>]+>?\.?/g, '').replace(/\s+—\s*$/gm, ''));
-    if (sTool) md(card('🛠', 'Tool'), opLinks.some(x => x.url) ? noUrl(sTool) : sTool);
+      (m, h, body) => h + body.replace(/\s*(?:—\s*)?(?:STG:\s*)?<?https?:\/\/[^\s)>]+>?\.?/g, '').replace(/\s+—\s*$/gm, '').replace(/\.\s+—\s+\*\*/g, ' — **'));
+    if (sTool) md(card('🛠', 'Tool'), tagHost(opLinks.some(x => x.url) ? noUrl(sTool) : sTool));
     if (sOps) md(card('▶', 'Thao tác'), sOps);
     if (!sTool && !sMain && !sBiz && !inp) {
       wrap.append(el('p', 'doc-none doc-empty', 'Chưa có tài liệu cho mục này. Xem luồng ở tab 🔀 Workflow.'));

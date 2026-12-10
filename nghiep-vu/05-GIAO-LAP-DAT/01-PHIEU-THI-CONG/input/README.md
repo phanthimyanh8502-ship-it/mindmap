@@ -9,10 +9,10 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 - **App MobiX** — nhân sự TIN/PNC xử lý phiếu thi công.
 - **Inside — Quản lý hợp đồng** — HĐ NOT OK V3 › PTC NOT OK — hủy PTC hoặc chuyển thi công lại.
 - **Fox ERP** — Quản lý đối tác › Quản lý Block › Quota PTC - TUT — phân công quota PTC. https://fox-erp-stag.fpt.net/
-- **Partner portal** — Bypass — bypass điều kiện hoàn tất PTC (tối đa 24 giờ). http://partner-stag.fpt.net/pt-portal/bypass
 
 ### Tool test nhanh
 - **SPF Web admin** — Chi tiết đơn hàng › PTC › Hoàn tất PTC — hoàn tất PTC của đơn hàng. http://saleplatform-stag.fpt.net/web-admin/Account/Login
+- **Partner portal** — Bypass — bypass điều kiện hoàn tất PTC (tối đa 24 giờ). http://partner-stag.fpt.net/pt-portal/bypass
 
 ### Tool kiểm tra
 - **Inside new v5** — Thông tin chung › Triển khai — kiểm tra PTC theo hợp đồng (QC cung cấp 25/11/2026).

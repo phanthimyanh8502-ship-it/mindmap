@@ -8,7 +8,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 - **Tool SR** — Fox ERP › Service Request — tạo và xử lý SR.
 - **Econtract – Biên bản điện tử** — hệ thống tự gen biên bản (dạng thông báo hoặc cần ký).
 - **App HiFPT – Ký kết** — Tài khoản › Hợp đồng/Phụ lục — khách ký biên bản; chuyển chủ sở hữu thì cả chủ cũ và chủ mới ký (QC cung cấp 25/11/2026).
-- **Chốt cước** — Quản lý hợp đồng › Chốt cước — chuyển chủ sở hữu: chốt cước tới ngày hiệu lực (QC cung cấp 25/11/2026).
+- **Inside – Chốt cước** — Inside › Quản lý hợp đồng › Chốt cước — chuyển chủ sở hữu: chốt cước tới ngày hiệu lực (QC cung cấp 25/11/2026). http://inside.fpt.net/default.asp — **Cần host**.
 - **FLI – SĐT Camera** — SR gọi FLI cập nhật SĐT dịch vụ FPT Camera.
 - **Hệ thống quản lý khách hàng, hợp đồng** — nhận thông tin mới khi SR xử lý xong.
 
@@ -39,4 +39,4 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 - `ISC-FTEL SR Web thay đổi thông tin Khách hàng_URD V3.0.docx` (file nằm ở [input của SR](../../input/))
 - Thông tin QC cung cấp 25/11/2026: khách ký trên app HiFPT › Tài khoản › Hợp đồng/Phụ lục.
-- Thông tin QC cung cấp 25/11/2026: menu chốt cước là Quản lý hợp đồng › Chốt cước.
+- Thông tin QC cung cấp 25/11/2026: menu chốt cước là Quản lý hợp đồng › Chốt cước. QC xác nhận 10/12/2026: menu nằm trên Inside (http://inside.fpt.net/default.asp), cần host.
