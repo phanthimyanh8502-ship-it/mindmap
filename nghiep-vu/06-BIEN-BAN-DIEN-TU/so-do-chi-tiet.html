@@ -32,24 +32,29 @@
   "id": "minutes",
   "folder": "06-BIEN-BAN-DIEN-TU",
   "title": "Biên bản điện tử HĐ/PLHĐ",
-  "desc": "Tổng quan: Biên bản điện tử (BBĐT) của đơn trên SPF, độc lập với phiếu thi công.\nMục đích: Khách xác nhận dịch vụ đã đăng ký; đơn có FPT Play ký xong mới kích hoạt.\nLuồng chính: Có đơn / hợp đồng → gen BBĐT (không chờ thanh toán) → auto ký hoặc ký tay (SPF Web admin, app HiFPT).",
+  "desc": "Tổng quan: Biên bản điện tử HĐ/PLHĐ (BBĐT/PLHĐ) của đơn trên SPF, độc lập với phiếu thi công.\nMục đích: Khách xác nhận dịch vụ, thiết bị đã đăng ký; đơn có FPT Play ký xong mới kích hoạt tài khoản.\nLuồng chính: Có đơn / hợp đồng → gen BBĐT/PLHĐ (thời điểm theo PTTT) → auto ký hoặc ký tay (SPF Web admin, khách ký trên Hi FPT bằng VNeID) → đã ký.",
   "nodes": [
     ["od",0,1,"Đơn hàng","Tạo đơn trên kênh bán","SPF","st","order"],
-    ["gn",1,1,"Gen BBĐT","Khi có đơn · SOP mới: sau Tạo hợp đồng · SOP thêm: sau Gen BBĐT/PLHD","SPF","B"],
-    ["lo",2,1,"Loại BBĐT?","","","d"],
-    ["au",3.6,0.4,"Auto ký","13 dịch vụ · đơn Vendor","SPF","done"],
-    ["ma",3.6,1.6,"Ký trên SPF Web admin","Internet, Camera B2B, Camera Combo, Oncall, Ultra Fast, FPT Play","SPF Web admin","A"],
-    ["sg",4.6,1,"BBĐT đã ký","Hoàn tất biên bản","SPF","done"],
-    ["fp",5.6,1,"Kích hoạt FPT Play","Tài khoản FPT Play active sau khi ký","Inside","B","contract"]
+    ["gn",1,1,"Gen BBĐT/PLHĐ","Khi tạo đơn · SOP Online: sau Tạo hợp đồng / Gen BBĐT/PLHĐ · Quầy, Vendor: sau thanh toán","SPF","B"],
+    ["lo",2,1,"Loại BBĐT?","Theo dịch vụ trên đơn","","d"],
+    ["au",3.1,0.3,"Auto ký","FPT Camera Only, FPT Play SA, Sản phẩm khác, Smart Home, FSafe Go… · Vendor, FPL","SPF","done"],
+    ["ma",3.1,1.7,"Ký tay","Internet, FPT Camera B2B, FPT Camera Combo, Tổng đài Oncall, Ultra Fast, FPT Play","SPF","A"],
+    ["ka",4.2,1.15,"Ký trên SPF Web admin","Chi tiết đơn hàng › Thông tin khác › Ký BBĐT","SPF Web admin","A"],
+    ["kh",4.2,2.3,"Khách ký trên Hi FPT","Link SMS hoặc app › Tài khoản › Hợp đồng/Phụ lục · xác thực VNeID","Hi FPT","A"],
+    ["sg",5.3,1,"BBĐT/PLHĐ đã ký","Đơn có nhãn Đã ký","SPF","done"],
+    ["fp",6.4,1,"Kích hoạt FPT Play","Tài khoản FPT Play active sau khi ký","Inside","B","contract"]
   ],
   "edges": [
     ["od","gn",{}],
     ["gn","lo",{}],
     ["lo","au",{"l":"Auto ký","c":"done"}],
     ["lo","ma",{"l":"Không auto","c":"A"}],
+    ["ma","ka",{"l":"Cách 1","c":"A"}],
+    ["ma","kh",{"l":"Cách 2","c":"A"}],
     ["au","sg",{"mx":"sg"}],
-    ["ma","sg",{"mx":"sg"}],
-    ["sg","fp",{"c":"B"}]
+    ["ka","sg",{"mx":"sg"}],
+    ["kh","sg",{"mx":"sg"}],
+    ["sg","fp",{"l":"Có FPT Play","c":"B"}]
   ]
 }
 </script>
