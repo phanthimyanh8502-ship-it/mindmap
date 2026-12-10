@@ -1,4 +1,4 @@
-# RULE CHỦ THỂ — XUẤT HÓA ĐƠN
+# RULE CHỦ THỂ — HÓA ĐƠN
 
 > Đồng bộ đơn hàng và xuất hóa đơn tự động (SPF → Kafka → INVOICE → Billing).
 > Tách từ `../../RULE-XHD.md`; số mục (§) giữ theo file gốc.

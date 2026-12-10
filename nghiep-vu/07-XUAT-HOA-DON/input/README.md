@@ -1,4 +1,4 @@
-# Input — XUẤT HÓA ĐƠN
+# Input — HÓA ĐƠN
 
 Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-vu.md).
 
