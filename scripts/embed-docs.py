@@ -13,7 +13,8 @@
 import json, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 ct = root / 'nghiep-vu'
-v2 = root / 'mindmap-don-hang-v2.html'
+# Từ 10/12/2026 QC chỉ cập nhật bản lite (v2 giữ nguyên, không sinh lại): phần sinh tự động ghi vào lite
+v2 = root / 'mindmap-don-hang-lite.html'
 
 
 def sub_once(s, pattern, repl, name):

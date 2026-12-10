@@ -13,7 +13,7 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
   const up = '../'.repeat(folder.split('/').length + 1); // từ thư mục này về gốc repo
   const pageOf = (key, tab) => up + 'nghiep-vu/' + key + '/so-do-chi-tiet.html' + (tab ? '#' + encodeURIComponent(tab) : '');
   document.getElementById('sdTitle').textContent = F.title;
-  document.getElementById('sdHome').href = up + 'mindmap-don-hang-v2.html';
+  document.getElementById('sdHome').href = up + 'mindmap-don-hang-lite.html';
   const svg = document.getElementById('fcmSvg');
   // Các tab: tab đầu là sơ đồ chính, sau đó là F.tabs
   const tabs = [{ ...F, tab: F.tab || F.title }, ...(F.tabs || [])];

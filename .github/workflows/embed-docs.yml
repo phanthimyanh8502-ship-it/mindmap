@@ -1,5 +1,5 @@
 # Tự chạy scripts/embed-docs.py mỗi khi có người push file nguồn (so-do-chi-tiet.html, quy-trinh-nghiep-vu.md, input/README.md…)
-# rồi commit phần sinh tự động: khối DOCS trong từng so-do-chi-tiet.html, bảng DETAIL_PAGES / DOC_PAGES và thư viện vẽ trong mindmap-don-hang-v2.html.
+# rồi commit phần sinh tự động: khối DOCS trong từng so-do-chi-tiet.html, bảng DETAIL_PAGES / DOC_PAGES và thư viện vẽ trong mindmap-don-hang-lite.html (từ 10/12/2026 chỉ cập nhật lite).
 # Nhờ vậy mọi người chỉ sửa file nguồn của thư mục mình, không ai phải chạy script hay commit phần sinh bằng tay ⇒ không conflict ở phần đó.
 name: Cập nhật phần sinh tự động (embed-docs)
 
@@ -9,7 +9,7 @@ on:
     paths:
       - 'nghiep-vu/**'
       - 'scripts/embed-docs.py'
-      - 'mindmap-don-hang-v2.html'
+      - 'mindmap-don-hang-lite.html'
   workflow_dispatch:
 
 permissions:

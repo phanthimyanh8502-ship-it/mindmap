@@ -158,6 +158,7 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .ch-card .ch-row { margin: 3px 0; }
 .ch-card .ch-none { margin: 0; color: var(--muted); font-size: 12.5px; }
 .ch-card details summary { cursor: pointer; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.ch-flow-h { margin: 10px 0 2px; font-weight: 700; font-size: 12.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .ch-card details > summary > span:first-child { display: none; }   /* thẻ đã có tiêu đề Dịch vụ đang bán */
 .ch-card details summary .sv-n, .ch-card .sv-n { color: var(--muted); font-weight: 400; font-size: 12.5px; }
 .ch-card details ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
@@ -2210,7 +2211,7 @@ function showDetailPage(node, pg, tab) {
   // setAttribute: phần tử <svg> không nhận thuộc tính .hidden
   ['fcmDesc', 'fcmTabs', 'fcmSvc', 'fcmLegend', 'fcmSvg', 'fcmDetail'].forEach(k => document.getElementById(k).setAttribute('hidden', ''));
   document.getElementById('fcmDetail').replaceChildren();
-  if (isCh) { fillServices(node, null); if (document.getElementById('fcmSvc').childElementCount) document.getElementById('fcmSvc').removeAttribute('hidden'); }
+  if (isCh) fillServices(node, null);   // khung Dịch vụ đang bán đã bỏ khỏi Workflow
   if (isCh && tab) CH_VIEW = 'flow';
   setChannelView(isCh ? node : null);
   frame.hidden = false;
@@ -2243,7 +2244,8 @@ function showPopup(id, tab) {
     const tabs = FLOW_TABS[id] || [{ def: FLOWCHART[id] }], tabBar = document.getElementById('fcmTabs');
     const pick = i => {
       [...tabBar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
-      setDesc(desc, tabs[i].def.desc);
+      // Workflow chỉ còn sơ đồ (QC 10/12/2026): Tổng quan, Mục đích, Luồng chính đã chuyển sang Giới thiệu ở tab 📋 Tổng quan
+      desc.replaceChildren(); desc.hidden = true;
       drawFlowChart(node, tabs[i].def, svg, flowHooks(node));
       fillServices(node, tabs[i]);
       document.querySelector('.fcm-body').scrollTo(0, 0);
@@ -2278,8 +2280,7 @@ function fillServices(node, tab) {
   const box = document.getElementById('fcmSvc');
   box.replaceChildren();
   const realChans = node.id.startsWith('ch-') ? [node] : (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
-  const det = servicesBlock(node, tab);
-  if (det) box.append(det);
+  // Dịch vụ đang bán chỉ hiện ở tab 📋 Tổng quan (QC 10/12/2026), Workflow không lặp lại
   // Nút: Cách tạo đơn (mở popup hướng dẫn)
   const guide = tab && tab.noHow ? [] : howToData(node, realChans);
   const act = el('div', 'fcm-act');
@@ -2292,8 +2293,8 @@ function fillServices(node, tab) {
     });
     act.append(b);
   }
-  if (act.childElementCount) box.append(act);
-  box.hidden = !box.childElementCount;
+  // Workflow chỉ còn sơ đồ (QC 10/12/2026): Dịch vụ đang bán, Cách tạo đơn đã ở tab 📋 Tổng quan ⇒ ẩn cả khung
+  box.replaceChildren(); box.hidden = true;
 }
 /* Khối "Dịch vụ đang bán" (thu gọn được) của kênh / nhóm kênh; tab.svc = dịch vụ riêng của tab sơ đồ */
 function servicesBlock(node, tab) {
@@ -2348,6 +2349,16 @@ function channelOverview(node) {
   [node.id.startsWith('grp-') ? node : null, ...(one ? [] : chans)].filter(Boolean).forEach(ch => {
     const r = el('div', 'ch-row'); r.append(el('b', null, ch.t + ': '), chNote(ch.id)); c0.append(r);
     if (CH_PROJECT[ch.id]) { const d = el('div', 'ch-row ch-prj'); d.append(el('b', null, 'Dự án: '), CH_PROJECT[ch.id]); c0.append(d); }
+  });
+  // Tổng quan · Mục đích · Luồng chính của từng luồng (chuyển từ tab Workflow sang, QC 10/12/2026); kênh nhiều luồng: mỗi luồng 1 nhóm có tên tab
+  const ftabs = FLOW_TABS[node.id] || (FLOWCHART[node.id] ? [{ def: FLOWCHART[node.id] }] : []);
+  ftabs.filter(x => x.def && x.def.desc).forEach(x => {
+    if (ftabs.length > 1) c0.append(el('div', 'ch-flow-h', 'Luồng ' + x.t));
+    String(x.def.desc).split('\n').forEach(l => {
+      const m = l.match(/^([^:]{2,20}):\s*(.*)$/), r = el('div', 'ch-row');
+      if (m) r.append(el('b', null, m[1] + ': '), m[2]); else r.append(l);
+      c0.append(r);
+    });
   });
   // Dịch vụ đang bán: mở sẵn
   const c1 = card('🛒', 'Dịch vụ đang bán'), sv = servicesCard(one ? [one] : chans);

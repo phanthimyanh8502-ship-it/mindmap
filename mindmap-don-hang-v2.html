@@ -2210,7 +2210,7 @@ function showDetailPage(node, pg, tab) {
   // setAttribute: phần tử <svg> không nhận thuộc tính .hidden
   ['fcmDesc', 'fcmTabs', 'fcmSvc', 'fcmLegend', 'fcmSvg', 'fcmDetail'].forEach(k => document.getElementById(k).setAttribute('hidden', ''));
   document.getElementById('fcmDetail').replaceChildren();
-  if (isCh) { fillServices(node, null); if (document.getElementById('fcmSvc').childElementCount) document.getElementById('fcmSvc').removeAttribute('hidden'); }
+  if (isCh) fillServices(node, null);   // khung Dịch vụ đang bán đã bỏ khỏi Workflow
   if (isCh && tab) CH_VIEW = 'flow';
   setChannelView(isCh ? node : null);
   frame.hidden = false;
@@ -2243,7 +2243,8 @@ function showPopup(id, tab) {
     const tabs = FLOW_TABS[id] || [{ def: FLOWCHART[id] }], tabBar = document.getElementById('fcmTabs');
     const pick = i => {
       [...tabBar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
-      setDesc(desc, tabs[i].def.desc);
+      // Workflow chỉ giữ Luồng chính (QC 10/12/2026): Tổng quan, Mục đích… đã ở tab 📋 Tổng quan
+      setDesc(desc, String(tabs[i].def.desc || '').split('\n').filter(l => !/^(Tổng quan|Mục đích|Dự án|Owner)\s*:/.test(l)).join('\n'));
       drawFlowChart(node, tabs[i].def, svg, flowHooks(node));
       fillServices(node, tabs[i]);
       document.querySelector('.fcm-body').scrollTo(0, 0);
@@ -2278,8 +2279,7 @@ function fillServices(node, tab) {
   const box = document.getElementById('fcmSvc');
   box.replaceChildren();
   const realChans = node.id.startsWith('ch-') ? [node] : (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
-  const det = servicesBlock(node, tab);
-  if (det) box.append(det);
+  // Dịch vụ đang bán chỉ hiện ở tab 📋 Tổng quan (QC 10/12/2026), Workflow không lặp lại
   // Nút: Cách tạo đơn (mở popup hướng dẫn)
   const guide = tab && tab.noHow ? [] : howToData(node, realChans);
   const act = el('div', 'fcm-act');
@@ -2292,8 +2292,8 @@ function fillServices(node, tab) {
     });
     act.append(b);
   }
-  if (act.childElementCount) box.append(act);
-  box.hidden = !box.childElementCount;
+  // Workflow chỉ còn sơ đồ (QC 10/12/2026): Dịch vụ đang bán, Cách tạo đơn đã ở tab 📋 Tổng quan ⇒ ẩn cả khung
+  box.replaceChildren(); box.hidden = true;
 }
 /* Khối "Dịch vụ đang bán" (thu gọn được) của kênh / nhóm kênh; tab.svc = dịch vụ riêng của tab sơ đồ */
 function servicesBlock(node, tab) {
