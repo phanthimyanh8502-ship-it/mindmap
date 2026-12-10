@@ -2437,12 +2437,7 @@ function howFromDemo(keys) {
     [list('Thao tác', t0.act), list('Kết quả', t0.out), list('QC kiểm tra', t0.qc, 'qc')].forEach(x => x && txt.append(x));
     if (st.tabs) { const d = el('div', 'hwd-sec'); d.append(el('b', null, 'Kiểm tra ở ' + st.tabs.length + ' nơi')); const ul = el('div', 'hwd-chips'); st.tabs.forEach(x => ul.append(el('span', null, x.tab))); d.append(ul); txt.append(d); }
     grid.append(txt);
-    const shot = (t0.shots || [])[0];
-    if (shot) {
-      const f = el('figure', 'hwd-shot' + (shot.h > shot.w ? ' tall' : '')), im = el('img'); im.src = shot.img; im.alt = shot.cap || st.t; im.loading = 'lazy';
-      f.append(im); if (shot.cap) f.append(el('figcaption', null, shot.cap + (t0.shots.length > 1 ? ' (+' + (t0.shots.length - 1) + ' ảnh trong demo)' : '')));
-      grid.append(f);
-    }
+    // Không hiện ảnh (QC 10/12/2026): ảnh xem ở ▶ Demo
     card.append(grid);
     const nav = el('div', 'hw-nav');
     const prev = el('button', null, '← Bước trước'), demo = el('button', null, '▶ Xem bước này trong demo'), next = el('button', 'pri', si + 1 < S.length ? 'Bước tiếp →' : '✓ Xong');
