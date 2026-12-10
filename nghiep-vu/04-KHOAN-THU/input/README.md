@@ -4,10 +4,12 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ## Tool
 
-### Tool test nhanh
-- **SPF Web admin** — Chi tiết đơn hàng › Receipt › Thanh toán online — thanh toán khoản thu (STG).
+### Tool thao tác, cập nhật
 - **App HiFPT** — Thanh toán › Trả hộ ngay — thanh toán khoản thu (STG).
 - **Web thanh toán** — https://staging.fpt.vn/pay — thanh toán khoản thu (STG).
+
+### Tool test nhanh
+- **SPF Web admin** — Chi tiết đơn hàng › Receipt › Thanh toán online — thanh toán khoản thu (STG).
 
 ### Tool kiểm tra
 - **Inside – Đối soát khoản thu online** — Foxpay › Thanh toán online › Đối soát khoản thu online — kiểm tra khoản thu.
@@ -15,7 +17,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ## Thao tác
 
-### Test nhanh: thanh toán khoản thu (STG) — chọn 1 trong 3 cách
+### Thanh toán khoản thu (STG) — chọn 1 trong 3 cách
 1. App HiFPT › Thanh toán › Trả hộ ngay.
 2. Web https://staging.fpt.vn/pay.
 3. SPF Web admin › Chi tiết đơn hàng › Receipt › Thanh toán online.

@@ -9,10 +9,10 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 - **App MobiX** — nhân sự TIN/PNC xử lý phiếu thi công.
 - **Inside — Quản lý hợp đồng** — HĐ NOT OK V3 › PTC NOT OK — hủy PTC hoặc chuyển thi công lại.
 - **Fox ERP** — Quản lý đối tác › Quản lý Block › Quota PTC - TUT — phân công quota PTC. https://fox-erp-stag.fpt.net/
+- **Partner portal** — Bypass — bypass điều kiện hoàn tất PTC (tối đa 24 giờ). http://partner-stag.fpt.net/pt-portal/bypass
 
 ### Tool test nhanh
 - **SPF Web admin** — Chi tiết đơn hàng › PTC › Hoàn tất PTC — hoàn tất PTC của đơn hàng. http://saleplatform-stag.fpt.net/web-admin/Account/Login
-- **Partner portal** — Bypass — bypass điều kiện hoàn tất PTC (tối đa 24 giờ). http://partner-stag.fpt.net/pt-portal/bypass
 
 ### Tool kiểm tra
 - **Inside new v5** — Thông tin chung › Triển khai — kiểm tra PTC theo hợp đồng (QC cung cấp 25/11/2026).
@@ -26,7 +26,7 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 1. Inside new v5 › Thông tin chung › Triển khai: nhập số hợp đồng, mở PTC.
 2. Phân tuyến, phân công nhân sự TIN/PNC; nhân sự xử lý phiếu trên app MobiX.
 
-### Test nhanh: hoàn tất phiếu thi công (để có tín hiệu giao hàng gửi INVOICE)
+### Hoàn tất phiếu thi công (để có tín hiệu giao hàng gửi INVOICE)
 Phiếu thi công hoàn tất trên Inside new v5, SPF Web admin hoặc app MobiX; phiếu giao tại quầy hoàn tất trên Tool quầy, đơn Vendor trên M-Vendor.
 1. Cách 1: partner portal › Bypass (tích tất cả, nhập hợp đồng, thời hạn ≤ 24 giờ, nguyên nhân) → quay lại PTC chọn Đã xử lý hoàn tất.
 2. Cách 2: SPF Web admin › Chi tiết đơn hàng › PTC › Hoàn tất PTC.
