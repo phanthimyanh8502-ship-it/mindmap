@@ -2,6 +2,11 @@
 
 Tài liệu đầu vào của rule kênh ở [`../DKOL.md`](../DKOL.md). Thư mục này chỉ dùng cho kênh DKOL, không dùng chung với kênh khác.
 
+## Tool
+
+### Tool thao tác, cập nhật
+- **App HiFPT (iOS, staging v9.4)** — tải app tại https://hi-static.fpt.vn/sys/hifpt/iOS_Staging/v9_4_Staging/index.html (QC cung cấp 10/12/2026).
+
 ## Nguồn
 
 - Thông tin QC cung cấp (ghi ở từng mục trong `DKOL.md`): 03/11/2026, 17/11/2026, 05/12/2026
