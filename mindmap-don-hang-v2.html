@@ -83,6 +83,12 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .fe.always text { opacity: 1; }
 /* Chữ trên đường nối đã rút gọn (QC 01/12/2026): luôn hiện, rê chuột vào ô thì chữ của ô đó đậm lên */
 .fe text { opacity: .9; }
+/* Điểm kết thúc quy trình trên sơ đồ tổng quan (terminator) */
+.fend rect { fill: color-mix(in srgb, var(--ec) 10%, var(--surface)); stroke: var(--ec); stroke-width: 2.6; }
+.fend text { fill: var(--fg); }
+.fend .k { font-size: 9px; font-weight: 800; letter-spacing: .08em; fill: var(--ec); }
+.fend .t { font-size: 10.5px; font-weight: 600; }
+.lg-end { fill: var(--surface); stroke: var(--fg); stroke-width: 2.4; }
 #flow .fe text.enote { font-size: 10.5px; font-style: italic; fill: var(--fg); opacity: .75; }   /* ghi chú thêm của đường nối */
 .flegend .lg-main { stroke: var(--b3); stroke-width: 2.8; }
 .flegend .lg-sub { stroke: var(--muted); stroke-width: 1.5; opacity: .9; stroke-dasharray: 1 4; stroke-linecap: round; }
@@ -1231,7 +1237,8 @@ const FN = [
   ...FCH,
   { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo cho kênh bán:', bullets: ['Gói cước dịch vụ, thiết bị, giá', 'Cách thanh toán, hình thức triển khai'], minor: 1, h: 106, ml: 1 },
   { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Lưu thông tin khách mua gì; để thu tiền, giao hàng, hóa đơn' },
-  { id: 'cancel',   x: 296,  y: 470, col: 9, t: 'Hủy đơn hàng',       s: 'Khách hủy đơn; đã trả tiền thì trưởng phòng kinh doanh duyệt', minor: 1 },
+  // Hủy đơn: có thể hủy cả sau khi đã sinh hợp đồng (QC 10/12/2026) ⇒ ô nằm sau Hợp đồng, phía trên Hóa đơn
+  { id: 'cancel',   x: 950,  y: 71,  col: 9, t: 'Hủy đơn hàng',       s: 'Khách hủy đơn; đã trả tiền thì trưởng phòng kinh doanh duyệt', minor: 1 },
   { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Lưu thông tin khách, dịch vụ; tra cứu khi khách cần hỗ trợ' },
   { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Tiền khách trả cho đơn; trả xong mới xuất hóa đơn dịch vụ' },
   { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp tại nhà khách, tại quầy hoặc nhà cung ứng giao' },
@@ -1254,14 +1261,14 @@ const FE = [
   { a: 'order', b: 'receipt', main: 1 },
   { a: 'order', b: 'deploy', main: 1 },
   { a: 'order', b: 'minutes', main: 1 },
-  { a: 'order', b: 'cancel', l: 'Khách hủy đơn' },
+  { a: 'contract', b: 'cancel', l: 'Khách hủy đơn', d: 'M816,112 H948', lx: 882, ly: 105, anchor: 'middle' },
   // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho chữ Thanh toán trên đường Khoản thu → Xuất hóa đơn
   { a: 'contract', b: 'invoice', l: 'Thông tin khách hàng', main: 1, lane: 937 },
   { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
-  // note: ghi chú thêm (chữ nhỏ, nằm trên nhãn) — QC 10/12/2026
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['Hoàn tất đơn hàng,', 'kết thúc quy trình'], main: 1, lane: 937 },
+  // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', end: { t: 'Hoàn tất đơn hàng', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
   { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
-  { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192 },
+  { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192, lx: 1186, ly: 192, anchor: 'end' },   // chữ ở khe giữa ô Hủy đơn và Hóa đơn
   { a: 'deploy', b: 'mat-ptc', l: 'Lấy vật tư', fy: 18, lane: 846 },
   { a: 'deploy', b: 'mat-counter', l: 'Lấy vật tư', fy: 18, lane: 846 },
   { a: 'mat-ptc', b: 'scm', l: 'Tạm ứng' },
@@ -3017,6 +3024,7 @@ function buildFlow() {
     const item = (draw, label) => { draw(x); g.append(sv('text', { x: x + 34, y: y + 4 }, label)); x += 34 + label.length * 6.6 + 26; };
     item(x0 => g.append(sv('line', { class: 'lg-main', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Luồng chính của đơn (nét liền, đậm)');
     item(x0 => g.append(sv('line', { class: 'lg-sub', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Liên kết phụ (nét chấm)');
+    if (FE.some(e => e.end)) item(x0 => g.append(sv('rect', { class: 'lg-end', x: x0 + 1, y: y - 8, width: 24, height: 16, rx: 8 })), 'Điểm kết thúc quy trình');
     if (FE.some(e => e.back)) item(x0 => g.append(sv('line', { class: 'lg-back', x1: x0, y1: y, x2: x0 + 26, y2: y })), 'Dữ liệu ngược chiều');   // chỉ hiện khi còn đường ngược chiều
     item(x0 => g.append(sv('rect', { class: 'lg-minor', x: x0 + 3, y: y - 8, width: 20, height: 16, rx: 4 })), 'Ô nhạt: chủ thể phụ');
     g.append(sv('text', { class: 'lg-tip', x: 1428, y: y + 4, 'text-anchor': 'end' }, 'Rê chuột vào ô để làm nổi đường nối · bấm ô mở chi tiết'));
@@ -3027,7 +3035,7 @@ function buildFlow() {
     const g = sv('g', { class: 'fgrp' }); g.append(sv('rect', { class: 'gb', x, y, width: w, height: h, rx: 12 }));
     g.append(sv('rect', { class: 'gt', x: x + 10, y: y - 8, width: t.length * 7.6 + 12, height: 16, rx: 4 })); g.append(sv('text', { x: x + 16, y: y + 4 }, t));
     svg.append(g); pos.channels = { x, y, w, h, col: 2 }; }
-  const edges = [], labels = [], pills = [];
+  const edges = [], labels = [], pills = [], ends = [];
 
   FE.forEach(e => {
     const A = pos[e.a], B = pos[e.b];
@@ -3065,6 +3073,7 @@ function buildFlow() {
     (e.note || []).forEach((t, i, a) => { const tx = sv('text', { class: 'enote', x: e.lx ?? lx, y: (e.ly ?? ly) - 13 * (a.length - i), 'text-anchor': e.anchor || anchor }, t); g.append(tx); labels.push([g, tx]); });
     // Bước nằm trên đường nối (vd Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
     if (e.pill) pills.push({ e, A, B, stroke });
+    if (e.end) ends.push({ e, x: e.lx ?? lx, y: e.ly ?? ly, stroke });
     svg.append(g);
     edges.push({ g, a: e.a, b: e.b });
   });
@@ -3097,6 +3106,16 @@ function buildFlow() {
     svg.append(g);
   });
   liftLabels(svg, labels);
+  // Điểm kết thúc: khung bo tròn viền đậm (terminator) nằm trên nhãn đường, dòng trên "■ KẾT THÚC", dòng dưới nội dung
+  ends.forEach(({ e, x, y, stroke }) => {
+    const w = 108, h = 34, x0 = x - 3, y0 = y - h - 14;   // vừa khe giữa ô nguồn và làn dọc (không chạm đường)
+    const g = sv('g', { class: 'fend' }); g.style.setProperty('--ec', stroke);
+    g.append(sv('rect', { x: x0, y: y0, width: w, height: h, rx: h / 2 }));
+    g.append(sv('text', { class: 'k', x: x0 + w / 2, y: y0 + 13, 'text-anchor': 'middle' }, '■ KẾT THÚC'));
+    g.append(sv('text', { class: 't', x: x0 + w / 2, y: y0 + 27, 'text-anchor': 'middle' }, e.end.t));
+    g.append(sv('title', null, e.end.tip || e.end.t));
+    svg.append(g);
+  });
   pills.forEach(({ e, A, stroke }) => {
     const g = sv('g', { class: 'fpill' }), y = A.y + A.h / 2, x0 = A.x + A.w + 8, x1 = 928;
     g.style.setProperty('--ec', stroke);
