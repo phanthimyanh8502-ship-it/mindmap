@@ -58,7 +58,7 @@ Bật nút **▶ Chế độ demo** rồi bấm ô kênh → khung bên phải h
 |---|---|
 | `nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js` | Giao diện + logic dùng chung mọi kênh: tự chèn nút demo, khung hướng dẫn, ảnh phóng to; sáng ô / đường nối, gắn dữ liệu mẫu dưới ô. Không phụ thuộc trang (bộ chọn đổi qua `window.GD_DEMO_CONFIG`) |
 | `nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css` | CSS dùng chung (dùng biến màu của trang: `--b15`, `--line`, `--fg`…) |
-| `nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>/huong-dan-demo/huong-dan.js` | Nội dung riêng của kênh: các bước, ô sáng, dữ liệu mẫu, toạ độ đánh dấu ảnh. Đăng ký vào `window.GD_GUIDES[<khóa>]`, `node` = mã ô kênh |
+| `nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>/huong-dan-demo/huong-dan.js` | Nội dung riêng của kênh: các bước, ô sáng, dữ liệu mẫu, toạ độ đánh dấu ảnh. Có thể khai `example` = khung **Ví dụ đơn** hiện dưới sơ đồ (4 thẻ: Có chính sách → Mua được gói, giá bao nhiêu → Khách trả → Mua xong có gì; thẻ / dòng gắn ô sáng dần theo bước, bấm để nhảy tới bước; `by` theo phương án). Hiện có ở DKOL · FPT.vn. Đăng ký vào `window.GD_GUIDES[<khóa>]`, `node` = mã ô kênh |
 | `nghiep-vu/01-DON-HANG/kenh-ban/<KÊNH>/huong-dan-demo/NN-ten-man.jpg` | Ảnh màn hình gốc (không vẽ dấu lên ảnh) |
 
 **Gắn vào trang (đã gắn lite + v2)**

@@ -169,3 +169,37 @@ span.gd-url { color: var(--muted); }
 .gd-docwrap .gd-shot.doc { margin: 0; border: 0; border-radius: 0; }
 .gd-dochint { margin: 4px 0 10px; font-size: 12px; color: var(--muted, #6b7280); text-align: center; }
 .gd-lb .gd-shot.doc { width: min(1000px, 100%); }
+/* ---------- Ví dụ đơn dưới sơ đồ: chính sách → gói & giá → khách trả → mua xong sinh ra gì ---------- */
+.gd-layout.on { grid-template-rows: auto 1fr; }
+.gd-layout.on .gd-side { grid-column: 2; grid-row: 1 / span 2; }
+.gd-layout.on .gd-ex { grid-column: 1; grid-row: 2; }
+@media (max-width: 1180px) { .gd-layout.on { grid-template-rows: none; } .gd-layout.on .gd-side, .gd-layout.on .gd-ex { grid-column: 1; grid-row: auto; } }
+.gd-ex { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.gd-ex[hidden] { display: none; }
+.gd-exhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gd-exhead h3 { margin: 0; font-size: 15px; flex: 1; }
+.gd-exmode { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--b15) 12%, transparent); color: var(--fg); }
+.gd-excap { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.gd-excards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 20px; }
+.gd-excard { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); transition: opacity .2s; }
+.gd-excard:not(:last-child)::after { content: '→'; position: absolute; right: -16px; top: 12px; color: var(--muted); font-weight: 700; }
+.gd-excard.done { border-color: var(--b4); }
+.gd-excard.cur { border-color: var(--b15); box-shadow: 0 0 0 2px color-mix(in srgb, var(--b15) 30%, transparent); }
+.gd-excard.later { border-style: dashed; }
+.gd-exk { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13.5px; }
+.gd-exn { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--b15); color: var(--on-br); font-size: 12px; flex: none; }
+.gd-excard.later .gd-exn { background: var(--muted); }
+.gd-exq { color: var(--muted); font-size: 12px; font-style: italic; }
+.gd-excard table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.gd-excard td { padding: 3px 0; border-top: 1px dashed var(--line); vertical-align: top; }
+.gd-excard td:first-child { color: var(--muted); padding-right: 8px; min-width: 6.2em; }
+.gd-excard td:last-child { text-align: right; font-variant-numeric: tabular-nums; min-width: 6.5em; }
+.gd-excard tr.pick td { background: color-mix(in srgb, var(--b15) 10%, transparent); font-weight: 600; }
+.gd-excard tr.pick td:first-child::before { content: '✓ '; color: var(--b15); }
+.gd-excard tr.sum td { border-top: 1.5px solid var(--fg); font-weight: 700; font-size: 13.5px; }
+.gd-excard tr.later td { opacity: .5; }
+.gd-exat { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 0 6px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--muted); margin-left: auto; }
+.gd-ex [data-go] { cursor: pointer; }
+.gd-ex tr[data-go]:hover td, .gd-ex .gd-exk[data-go]:hover { color: var(--focus); }
+.gd-ex [data-go]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gd-exfoot { font-size: 12px; color: var(--muted); line-height: 1.45; border-top: 1px solid var(--line); padding-top: 6px; }

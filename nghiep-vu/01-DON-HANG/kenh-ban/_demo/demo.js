@@ -33,6 +33,8 @@ panel.insertAdjacentHTML('beforebegin', '  <div class="gd-bar" role="group" aria
 const layout = document.createElement('div'); layout.className = 'gd-layout'; layout.id = 'gdLayout';
 panel.before(layout); layout.append(panel);
 layout.insertAdjacentHTML('beforeend', '  <aside class="gd-side" id="gdSide" hidden aria-labelledby="gdTitle">\n    <div class="gd-head">\n      <h3><span id="gdTitle"></span><button type="button" class="gd-x" id="gdClose" aria-label="Tắt hướng dẫn">✕</button></h3>\n      <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="Loại đơn" hidden></div>\n      <ol class="gd-steps" id="gdSteps" aria-label="Các bước"></ol>\n      <div class="gd-legend"><span class="gd-src real">Đã chạy thật bằng tool</span><span class="gd-src doc">Theo tài liệu</span><span class="gd-src guess">Phỏng đoán</span></div>\n    </div>\n    <div class="gd-body" id="gdBody" aria-live="polite"></div>\n    <div class="gd-nav">\n      <button type="button" id="gdPrev">← Bước trước</button>\n      <button type="button" id="gdNext" class="pri">Bước tiếp →</button>\n    </div>\n  </aside>\n');
+// Khung "Ví dụ đơn" dưới sơ đồ (hướng dẫn có example): chính sách → gói & giá → khách trả → mua xong sinh ra gì
+layout.insertAdjacentHTML('beforeend', '  <section class="gd-ex" id="gdEx" hidden aria-labelledby="gdExT"></section>\n');
 document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidden role="dialog" aria-label="Ảnh màn hình phóng to"></div>');
 
 /* ---------- Chế độ hướng dẫn lên đơn ----------
@@ -87,6 +89,7 @@ function gdCloseAll() {
   SVG.querySelectorAll('.gd-node').forEach(g => g.classList.remove('dim', 'hit', 'rel'));
   SVG.querySelectorAll('.gd-on').forEach(g => g.classList.remove('gd-on'));
   if (gd.badges) gd.badges.replaceChildren();
+  document.getElementById('gdEx').hidden = true;
 }
 function gdShow(i, sub = 0) {
   const G = GUIDES[gd.key], S = gdSteps(), b = S[i]; gd.i = i;
@@ -157,7 +160,41 @@ function gdShow(i, sub = 0) {
     g.classList.toggle('gd-on', v); if (g._label) g._label.classList.toggle('gd-on', v);
   });
   gdBadges(S, i, hit);
+  gdExample(S, i);
 }
+/* Ví dụ đơn (BA): GUIDES[kênh].example = { title, cap?, cards: [{ k: tiêu đề, q: câu hỏi thẻ trả lời, node: ô sơ đồ, at?: chữ trong tên bước (gắn thẻ với bước đó thay vì theo ô), rows: [[trường, giá trị, ô?, 'pick' | 'sum'?]], foot?, by?: { phương án: ghi đè } }] }
+   Thẻ / dòng có ô: tới bước đầu tiên làm sáng ô đó thì hiện đậm ("đã tới"), chưa tới thì mờ kèm "Bước N"; bấm vào thì nhảy tới bước đó */
+function gdFind(S, id) {
+  for (const key of ['hit', 'rel']) for (let k = 0; k < S.length; k++) {
+    const xs = S[k].tabs ? S[k].tabs.map(tb => Object.assign({}, S[k], tb, tb.by && tb.by[gd.mode])) : [S[k]];
+    const sub = xs.findIndex(x => (x[key] || []).map(A).includes(id));
+    if (sub >= 0) return [k, sub];
+  }
+  return null;
+}
+function gdExample(S, i) {
+  const exBox = document.getElementById('gdEx'), E = GUIDES[gd.key].example;
+  if (!E) { exBox.hidden = true; return; }
+  const mode = (GUIDES[gd.key].modes || []).find(m => m.id === gd.mode);
+  const st = id => { const f = id && gdFind(S, A(id)); return f ? { f, cls: f[0] < i ? 'done' : f[0] === i ? 'cur' : 'later' } : null; };
+  const go = f => f ? ' data-go="' + f[0] + '" data-gosub="' + f[1] + '" tabindex="0" role="button" title="Xem bước ' + (f[0] + 1) + ': ' + gdEsc(S[f[0]].t) + '"' : '';
+  let h = '<div class="gd-exhead"><h3 id="gdExT">' + gdEsc(E.title) + '</h3>' + (mode ? '<span class="gd-exmode">Phương án: ' + gdEsc(mode.t) + '</span>' : '') + '</div>';
+  if (E.cap) h += '<p class="gd-excap">' + E.cap + '</p>';
+  h += '<ol class="gd-excards">' + E.cards.map((c0, n) => {
+    const c = Object.assign({}, c0, c0.by && c0.by[gd.mode]), ak = c.at ? S.findIndex(x => x.t.includes(c.at)) : -1,
+      s = ak >= 0 ? { f: [ak, 0], cls: ak < i ? 'done' : ak === i ? 'cur' : 'later' } : st(c.node);
+    return '<li class="gd-excard ' + (s ? s.cls : '') + '"><div class="gd-exk"' + go(s && s.f) + '><span class="gd-exn">' + (n + 1) + '</span>' + gdEsc(c.k) +
+      (s && s.cls === 'later' ? '<span class="gd-exat">Bước ' + (s.f[0] + 1) + '</span>' : '') + '</div>' +
+      (c.q ? '<div class="gd-exq">' + c.q + '</div>' : '') +
+      '<table>' + c.rows.map(([k, v, id, fl]) => { const r = st(id);
+        return '<tr class="' + [fl || '', r ? r.cls : ''].join(' ').trim() + '"' + go(r && r.f) + '><td>' + gdEsc(k) + '</td><td>' + v +
+          (r && r.cls === 'later' && !(s && s.f[0] === r.f[0]) ? ' <span class="gd-exat">Bước ' + (r.f[0] + 1) + '</span>' : '') + '</td></tr>'; }).join('') + '</table>' +
+      (c.foot ? '<div class="gd-exfoot">' + c.foot + '</div>' : '') + '</li>';
+  }).join('') + '</ol>';
+  exBox.innerHTML = h; exBox.hidden = false;
+}
+document.getElementById('gdEx').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) gdShow(+g.dataset.go, +g.dataset.gosub); });
+document.getElementById('gdEx').addEventListener('keydown', e => { const g = e.target.closest('[data-go]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); gdShow(+g.dataset.go, +g.dataset.gosub); } });
 function gdShot(sh, idx = 0, n0 = 0, lb = false) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   // Ảnh dọc: điện thoại (hẹp) = tall; tài liệu dài (hợp đồng, BBĐT…) = doc, trong khung hướng dẫn nằm trong ô cuộn được

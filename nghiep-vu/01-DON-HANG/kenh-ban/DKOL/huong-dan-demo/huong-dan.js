@@ -45,6 +45,38 @@
   const DONE_TOOL = 'Kiểm tra lại đơn bằng tool Tao_DH: tab <b>Xem đơn hàng</b> tra theo mã đơn (chỉ xem được đơn do tool tạo).';
   (window.GD_GUIDES = window.GD_GUIDES || {})['dkol-fptvn'] = Object.assign({ node: 'ch-dkol', tab: 'Web FPT.vn' }, {
     title: 'Lên đơn DKOL trên FPT.vn',
+    // Ví dụ đơn (hiện dưới sơ đồ): theo 2 đơn thật 09/12/2026 cùng chính sách, cùng gói; khác PTTT
+    example: {
+      title: 'Ví dụ: khách mua Gói Giga trả trước 3 tháng trên web FPT.vn',
+      cap: 'Đọc từ trái sang phải: có chính sách thì web mới bán được gói, giá lấy từ chính sách, khách trả bao nhiêu, mua xong hệ thống sinh ra những gì. Bấm 1 dòng để mở bước tương ứng.',
+      cards: [
+        { k: 'Có chính sách', q: 'Khách này có được mua không?', node: 'policy',
+          rows: [['Mã chính sách', '<code>INT.26120059</code>'], ['Loại', 'Giá nền dịch vụ Internet'], ['Khách hàng', 'Cá nhân'], ['Kênh bán', 'DKOL'],
+            ['Khu vực', 'Hồ Chí Minh · Phường Phú Thuận'], ['Hiệu lực', '03/12/2026 → 01/01/2027']],
+          foot: 'Thỏa đủ khách hàng, kênh, địa chỉ thì web mới hiện gói. Sai 1 điều kiện là không mua được.' },
+        { k: 'Mua được gói, giá bao nhiêu', q: 'Chính sách cho bán gói nào, giá nào?', node: 'ch-dkol',
+          rows: [['Giga 1 tháng (trả sau)', '235.000đ'], ['Giga trả trước 3 tháng', '675.000đ', null, 'pick'], ['Giga trả trước 6 tháng', '1.350.000đ'],
+            ['Giga trả trước 13 tháng', '2.700.000đ'], ['Phí hòa mạng', '299.000đ']],
+          foot: 'Giá trên web khớp đúng bảng Dịch vụ của chính sách. Khách chọn trả trước 3 tháng.' },
+        { k: 'Khách trả', q: 'Tổng tiền và cách trả?', at: 'Thanh toán',
+          rows: [['Gói Giga 3 tháng', '675.000đ'], ['Phí lắp đặt', '299.000đ'], ['Tổng thanh toán', '974.000đ', null, 'sum'], ['Trong đó VAT', '88.546đ']],
+          by: {
+            online: { rows: [['Gói Giga 3 tháng', '675.000đ'], ['Phí lắp đặt', '299.000đ'], ['Tổng thanh toán', '974.000đ', null, 'sum'], ['Trong đó VAT', '88.546đ'], ['Cách trả', 'Quét QR ZaloPay, trả ngay']] },
+            cod: { rows: [['Gói Giga 3 tháng', '675.000đ'], ['Phí lắp đặt', '299.000đ'], ['Tổng thanh toán', '974.000đ', null, 'sum'], ['Trong đó VAT', '88.546đ'], ['Cách trả', 'COD, trả khi lắp đặt']] } } },
+        { k: 'Mua xong có gì', q: 'Hệ thống sinh ra những gì?', node: 'order',
+          by: {
+            online: {
+              rows: [['Đơn hàng', '<code>0000OY60POV4</code>', 'order'], ['Hợp đồng', '<code>SGABP6787</code>', 'contract'],
+                ['Khoản thu', '974.000đ · <b>Đã thanh toán</b>', 'receipt'], ['Phiếu thi công', 'Triển khai mới', 'deploy'],
+                ['Biên bản điện tử', 'Cần ký (VNeID)', 'minutes'], ['Hóa đơn dịch vụ', 'Xuất ngay sau 18:00, trước đó chờ đợt 12:05 / 18:05', 'invoice']],
+              foot: 'Trả online nên khoản thu Đã thanh toán ngay, đủ điều kiện xuất hóa đơn dịch vụ. Hóa đơn thiết bị chỉ xuất khi phiếu thi công hoàn tất.' },
+            cod: {
+              rows: [['Đơn hàng', '<code>0000OY48NSTC</code>', 'order'], ['Hợp đồng', '<code>SGABP6786</code>', 'contract'],
+                ['Khoản thu', '974.000đ · <b>Chưa thanh toán</b>', 'receipt'], ['Phiếu thi công', 'Triển khai mới · Chưa phân công', 'deploy'],
+                ['Biên bản điện tử', 'Cần ký (VNeID)', 'minutes'], ['Hóa đơn dịch vụ', 'Chưa xuất, chờ khách trả tiền']],
+              foot: 'COD chưa thu tiền nên chưa có hóa đơn. Khách trả xong thì khoản thu chuyển Đã thanh toán, lúc đó mới xuất hóa đơn dịch vụ.' } } }
+      ]
+    },
     modes: [
       { id: 'online', t: 'ZaloPay (QR)', desc: 'Khách quét mã QR ZaloPay để trả tiền ngay khi lên đơn (PTTT online khác: thẻ tín dụng, ATM qua cổng Foxpay; VietQR, ví… đi tương tự).' },
       { id: 'cod', t: 'COD (Thanh toán tại nhà)', desc: 'Chưa thu tiền khi lên đơn, bỏ qua bước thanh toán online. Ảnh hậu kỳ chụp theo đơn COD.' }
