@@ -122,7 +122,7 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
       // Inside, Fox ERP đều cần host (QC 10/12/2026); tool Inside chưa ghi link thì dùng link Inside chung
       const sys = sysOf(m[1], seg[0]);
       if (sys) return { name: sys.name, menu: menu.replace(new RegExp('^' + sys.name + '\\s*›\\s*'), ''), url: sys.url, host: true, sys: 1 };
-      return url || menu ? { name: m[1], menu, url, host: /cần host/i.test(m[2]) } : null;
+      return url ? { name: m[1], menu, url, host: /cần host/i.test(m[2]) } : null;
     }).filter(Boolean).reduce((acc, x) => {   // Inside / Fox ERP: gộp thành 1 dòng, các menu nối bằng ·
       const o = x.sys && acc.find(y => y.sys && y.name === x.name);
       if (o) { if (x.menu && !o.menu.split(' · ').includes(x.menu)) o.menu = [o.menu, x.menu].filter(Boolean).join(' · '); } else acc.push(x);
@@ -135,7 +135,7 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
         const ul = el('ul');
         opLinks.forEach(x => {
           const li = el('li'); li.append(el('span', 'op-name', x.name));
-          if (x.menu) li.append(el('span', 'op-menu', x.menu));
+          // Link thao tác chỉ hiện tên tool + link (QC 10/12/2026): menu đã có ở thẻ Tool, Thao tác
           if (x.url) { const a = el('a', 'op-url', '↗ ' + x.url.replace(/^https?:\/\//, '').replace(/\/$/, '')); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); }
           if (x.host) li.append(el('span', 'tag', 'Cần host'));
           ul.append(li);

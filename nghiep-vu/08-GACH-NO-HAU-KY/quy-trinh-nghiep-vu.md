@@ -85,9 +85,10 @@ Hóa đơn phát hành xong, INVOICE gửi bản tin báo hóa đơn đã phát 
   - Dòng EVC và các thông tin khác theo mẫu hóa đơn.
 
 ### 8.3 Nhánh 2 — Tiền trả trước (BR-HK-09)
-- **Kiểm tra:** Inside › **Quản lý kế toán › Cước trả trước › Tra cứu new** (QC cung cấp 25/11/2026).
+- **Kiểm tra:** Inside › **Quản lý kế toán › Cước trả trước › Tra cứu new** → nhập số hợp đồng → Tìm kiếm, xem đã add tiền trả trước hay chưa (QC cung cấp 25/11/2026, 10/12/2026).
 - **Chỉ đẩy khi hóa đơn đã gạch nợ xong** (trạng thái Đã gạch nợ). Chưa gạch nợ ⇒ chưa add tiền trả trước (nguồn: QC cung cấp 25/11/2026).
 - Add tiền gói dịch vụ trả trước vào hợp đồng của khách.
 - **Mỗi đơn chỉ add 1 lần**, kể cả khi đơn được xuất nhiều hóa đơn.
 - Hóa đơn chỉ có thiết bị ⇒ **không add** tiền trả trước.
+- Chỉ đơn mua dịch vụ **Internet** hoặc **FPT Play** mới có tiền trả trước (QC cung cấp 10/12/2026).
 - Áp dụng cho cả đơn bán mới và bán thêm.

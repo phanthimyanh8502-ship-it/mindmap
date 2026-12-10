@@ -46,7 +46,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 - Luồng SOP Desktop / Mobile, DKOL, FPL: khách thanh toán ⇒ khoản thu Đã thanh toán ⇒ nhập cọc ⇒ có tín hiệu thì xuất hóa đơn ⇒ có cọc thì gạch nợ theo cọc (17/11/2026).
 - Đơn TMĐT (Shopee, TikTok) gạch nợ theo Paid; đơn khác TMĐT gạch nợ bằng cọc (17/11/2026).
-- Hóa đơn có dịch vụ trả trước ⇒ hệ thống add tiền trả trước.
+- Hóa đơn có dịch vụ trả trước ⇒ hệ thống add tiền trả trước; chỉ đơn mua Internet hoặc FPT Play mới có tiền trả trước (QC cung cấp 10/12/2026).
 - Tiền trả trước chỉ đẩy sau khi hóa đơn gạch nợ xong; chưa gạch nợ thì chưa add (25/11/2026).
 
 ### URD Xuất hóa đơn v2.2 (`Invoice_Issuance_Architecture_v2_2_URD_v2_0.docx`)
