@@ -97,9 +97,10 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     }).join('\n');
   }
   // Hệ thống cần host: nhận theo tên tool hoặc đoạn menu đầu (vd "Inside – Tiền đặt cọc", "Fox ERP › Service Request")
-  const HOST_SYS = [{ re: /\bInside\b/, url: 'http://inside.fpt.net/default.asp' }, { re: /\bFox ERP\b/, url: 'https://fox-erp-stag.fpt.net/' }];
-  // Thẻ Tool: dòng tool chạy trên Inside / Fox ERP chưa ghi "Cần host" thì thêm
-  const tagHost = md => md.split('\n').map(l => { const m = /^\s*[-*]\s+\*\*(.+?)\*\*\s*(?:—\s*([^—]*))?/.exec(l); return m && !/cần host/i.test(l) && HOST_SYS.some(x => x.re.test(m[1] + ' ' + (m[2] || ''))) ? l.replace(/\s*$/, ' — **Cần host**') : l; }).join('\n');
+  const HOST_SYS = [{ name: 'Inside', re: /\bInside\b/, url: 'http://inside.fpt.net/default.asp' }, { name: 'Fox ERP', re: /\bFox ERP\b/, url: 'https://fox-erp-stag.fpt.net/' }];
+  // Thẻ Tool: tool Inside / Fox ERP chỉ mô tả menu; link + nhãn Cần host chỉ ở Link thao tác của Giới thiệu (QC 10/12/2026)
+  const sysOf = (name, first) => HOST_SYS.find(x => x.re.test(name + ' ' + (first || '')));
+  const plainSys = md => md.split('\n').map(l => { const m = /^\s*[-*]\s+\*\*(.+?)\*\*\s*(?:—\s*([^—]*))?/.exec(l); return m && sysOf(m[1], m[2]) ? l.replace(/\s*(?:—\s*)?(?:STG:\s*)?<?https?:\/\/[^\s)>]+>?\.?/g, '').replace(/\s*—\s*\*\*Cần host\*\*\.?/gi, '').replace(/\s+—\s*$/, '') : l; }).join('\n');
   let docsBuilt = false;
   function docsView() {
     if (docsBuilt) return; docsBuilt = true;
@@ -119,9 +120,14 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
       // Menu: đoạn có "›", hoặc đoạn đầu ngắn viết hoa (vd "Service Request"); bỏ đoạn mô tả
       const menu = seg.find(x => x.includes('›')) || (seg[0] && seg[0].length <= 40 && /^[A-ZÀ-ỸĐ]/.test(seg[0]) ? seg[0] : '');
       // Inside, Fox ERP đều cần host (QC 10/12/2026); tool Inside chưa ghi link thì dùng link Inside chung
-      const sys = HOST_SYS.find(x => x.re.test(m[1] + ' ' + (seg[0] || '')));
-      return url || menu ? { name: m[1], menu, url: url || (sys && sys.url) || '', host: /cần host/i.test(m[2]) || !!sys } : null;
-    }).filter(Boolean);
+      const sys = sysOf(m[1], seg[0]);
+      if (sys) return { name: sys.name, menu: menu.replace(new RegExp('^' + sys.name + '\\s*›\\s*'), ''), url: sys.url, host: true, sys: 1 };
+      return url || menu ? { name: m[1], menu, url, host: /cần host/i.test(m[2]) } : null;
+    }).filter(Boolean).reduce((acc, x) => {   // Inside / Fox ERP: gộp thành 1 dòng, các menu nối bằng ·
+      const o = x.sys && acc.find(y => y.sys && y.name === x.name);
+      if (o) { if (x.menu && !o.menu.split(' · ').includes(x.menu)) o.menu = [o.menu, x.menu].filter(Boolean).join(' · '); } else acc.push(x);
+      return acc;
+    }, []);
     if (intro || opLinks.length) {
       const c0 = card('🧭', 'Giới thiệu', '', 'doc-intro'), d = el('div', 'sd-intro'); setDesc(d, intro); c0.append(d);
       if (opLinks.length) {
@@ -141,25 +147,19 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     // Link STG chỉ hiện 1 nơi (QC 10/12/2026): nhóm tool đã lên "Link thao tác" ở Giới thiệu thì thẻ Tool bỏ đường link, giữ tên tool + menu + mô tả
     const noUrl = txt => txt.replace(new RegExp('(^###\\s+' + opName + '[^\\n]*\\n)([\\s\\S]*?)(?=^###?\\s|(?![\\s\\S]))', 'mi'),
       (m, h, body) => h + body.replace(/\s*(?:—\s*)?(?:STG:\s*)?<?https?:\/\/[^\s)>]+>?\.?/g, '').replace(/\s+—\s*$/gm, '').replace(/\.\s+—\s+\*\*/g, ' — **'));
-    if (sTool) md(card('🛠', 'Tool'), tagHost(opLinks.some(x => x.url) ? noUrl(sTool) : sTool));
+    if (sTool) md(card('🛠', 'Tool'), plainSys(opLinks.some(x => x.url) ? noUrl(sTool) : sTool));
     if (sOps) md(card('▶', 'Thao tác'), sOps);
     if (!sTool && !sMain && !sBiz && !inp) {
       wrap.append(el('p', 'doc-none doc-empty', 'Chưa có tài liệu cho mục này. Xem luồng ở tab 🔀 Workflow.'));
       document.querySelector('main.page').append(wrap);
       return;
     }
-    const c3 = sMain || !sBiz ? card('📥', 'Tài liệu nhận được', sMain ? 'Ý chính của từng tài liệu (không mô tả giao diện, trường)' : '', 'doc-wide') : card('📋', 'Nghiệp vụ chính', 'Theo thông tin QC cung cấp', 'doc-wide');
+    // Nghiệp vụ chính (QC 10/12/2026: bỏ thẻ Tài liệu nhận được): gộp ý nghiệp vụ của các tài liệu thành 1 danh sách, bỏ tiêu đề theo tài liệu và tên nguồn
+    const c3 = card('📋', 'Nghiệp vụ chính', '', 'doc-wide');
     if (sMain || sBiz) {
-      md(c3, sMain || sBiz);
-      // Nguồn: chỉ tên tài liệu (file gốc trong `…`; dòng không có file thì lấy phần tên trước ":" hoặc "(")
-      const names = [];
-      (sSrc + '\n' + docSection(inp, 'File')).split('\n').forEach(l => {
-        const files = [...l.matchAll(/`([^`]+\.(?:docx|xlsx|pdf))`/gi)].map(x => x[1]);
-        if (files.length) files.forEach(f => names.push(f));
-        else if (/^\s*[-*]\s+/.test(l)) { const t = l.replace(/^\s*[-*]\s+/, '').split(/[:(]/)[0].replace(/[*`\[\]]/g, '').replace(/\s*\d{1,2}\/\d{1,2}\/\d{4}.*$/, '').trim(); if (t) names.push(t); }
-      });
-      const uniq = [...new Set(names)];
-      if (uniq.length) { c3.append(el('h4', null, 'Nguồn')); const ul = el('ul', 'doc-srcs'); uniq.forEach(n => ul.append(el('li', null, n))); c3.append(ul); }
+      const META = /^\s*[-*]\s+(Đây là yêu cầu bổ sung|File không có nội dung|Luồng chỉ có trong hình|Ý chính của từng URD)/;   // câu nói về tài liệu, không phải nghiệp vụ
+      const flat = (sBiz || sMain).split('\n').filter(l => !/^#{3,}\s/.test(l) && !META.test(l)).join('\n').replace(/\n{3,}/g, '\n\n');
+      md(c3, flat);
     } else if (inp) {
       c3.append(mdRender(inp.split('\n').filter(l => !/^#\s/.test(l) && !/^Tài liệu đầu vào/.test(l)).join('\n').replace(/^## /gm, '#### '), docLinkIn(folder + '/input')));
     } else c3.append(el('p', 'doc-none', 'Chưa có input/README.md — nguồn ghi ngay trong tài liệu quy trình.'));

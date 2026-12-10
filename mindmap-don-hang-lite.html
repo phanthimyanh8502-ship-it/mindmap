@@ -1279,21 +1279,21 @@ const FCH = [
 ].map(([id, t, s], i) => ({ id, x: 24, y: 96 + i * 39, w: 240, h: 35, col: 2, t, s, small: 1 }));   // 16 kênh: ô thấp, sát nhau cho vừa cột
 const FN = [
   ...FCH,
-  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Khai báo cho kênh bán:', bullets: ['Gói cước dịch vụ, thiết bị, giá', 'Cách thanh toán, hình thức triển khai'], minor: 1, h: 106, ml: 1 },
-  { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Lưu thông tin khách mua gì; để thu tiền, giao hàng, hóa đơn' },
+  { id: 'policy',   x: 296,  y: 110, col: 1, t: 'Quản lý chính sách', s: 'Nhân viên chính sách khai báo:', bullets: ['Gói cước dịch vụ, thiết bị, giá', 'Cách thanh toán, hình thức triển khai'], minor: 1, h: 106, ml: 1 },
+  { id: 'order',    x: 296,  y: 285, root: 1, go: 'order-entity', t: 'Đơn hàng', s: 'Khách tự đặt hoặc nhân viên lên đơn; lưu khách mua gì' },
   // Hủy đơn (QC 10/12/2026): hủy từ Đơn hàng, kể cả khi đơn đã sinh Hợp đồng, Khoản thu, Giao & lắp đặt ⇒ ô nằm cùng cột các chủ thể đơn sinh ra, mũi tên đi từ Đơn hàng chung trục phân nhánh
-  { id: 'cancel',   x: 606,  y: 548, h: 128, ml: 1, col: 9, t: 'Hủy đơn hàng', s: 'Hủy được cả khi đơn đã có:', bullets: ['Hợp đồng, khoản thu', 'Giao & lắp đặt', 'Đơn đã trả tiền: trưởng phòng kinh doanh duyệt'], minor: 1 },
-  { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Lưu thông tin khách, dịch vụ; tra cứu khi khách cần hỗ trợ' },
-  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Tiền khách trả cho đơn; trả xong mới xuất hóa đơn dịch vụ' },
-  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Giao, lắp tại nhà khách, tại quầy hoặc nhà cung ứng giao' },
+  { id: 'cancel',   x: 606,  y: 548, h: 165, ml: 2, bs: 2, col: 9, t: 'Hủy đơn hàng', s: 'Nhân viên hủy khi khách yêu cầu, kể cả đã có hợp đồng:', bullets: ['Chưa trả tiền: hủy luôn phiếu, khoản thu', 'Đã trả tiền: trưởng phòng duyệt, hoàn tiền', 'Đơn đã hủy không xuất hóa đơn'], minor: 1 },
+  { id: 'contract', x: 606,  y: 100, col: 3, t: 'Hợp đồng',           s: 'Hệ thống tự tạo khi có đơn; lưu khách, dịch vụ để tra cứu' },
+  { id: 'receipt',  x: 606,  y: 215, col: 4, t: 'Khoản thu',          s: 'Hệ thống tự sinh theo đơn; trả xong mới có hóa đơn' },
+  { id: 'deploy',   x: 606,  y: 330, col: 5, t: 'Giao & lắp đặt', s: 'Kỹ thuật, quầy hoặc nhà cung ứng giao, lắp cho khách' },
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử HĐ/PLHĐ', s: 'Khách ký xác nhận dịch vụ đã mua; có dịch vụ hệ thống tự ký' },
   // Gạch nợ hóa đơn không còn ô trên sơ đồ tổng quan (QC yêu cầu 10/12/2026); popup Gạch nợ vẫn mở từ cây
-  { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Hóa đơn',            s: 'Phát hành hóa đơn khi khách đã trả tiền hoặc nhận hàng' },
-  { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Chia doanh thu hóa đơn vào từng tháng khách dùng dịch vụ' },
-  { id: 'prepaid',  x: 1224, y: 215, col: 8, t: 'Add tiền trả trước', s: 'Gói trả trước: sau khi gạch nợ, cộng tiền gói vào hợp đồng' },
-  { id: 'mat-ptc',  x: 950,  y: 418, col: 11, t: 'Quản lý vật tư',    s: 'Vật tư nhân viên kỹ thuật nhận về để lắp đặt cho đơn', minor: 1 },
-  { id: 'mat-counter', x: 950, y: 518, col: 11, t: 'Quản lý vật tư quầy', s: 'Thiết bị, vật tư quầy giao cho khách khi đơn giao tại quầy', minor: 1 },
-  { id: 'scm',      x: 1224, y: 468, col: 11, t: 'Tool SCM',          s: 'Kho tổng: thủ kho duyệt cho kỹ thuật, quầy mượn vật tư', minor: 1 }
+  { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Hóa đơn',            s: 'Hệ thống tự phát hành khi khách trả tiền hoặc nhận hàng' },
+  { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Hệ thống tự chia doanh thu vào từng tháng khách dùng' },
+  { id: 'prepaid',  x: 1224, y: 215, col: 8, t: 'Add tiền trả trước', s: 'Hệ thống tự cộng tiền gói trả trước vào hợp đồng' },
+  { id: 'mat-ptc',  x: 950,  y: 418, col: 11, t: 'Quản lý vật tư',    s: 'Nhân viên kỹ thuật nhận vật tư về để lắp đặt cho đơn', minor: 1 },
+  { id: 'mat-counter', x: 950, y: 518, col: 11, t: 'Quản lý vật tư quầy', s: 'Nhân viên quầy giao thiết bị, vật tư cho khách tại quầy', minor: 1 },
+  { id: 'scm',      x: 1224, y: 468, col: 11, t: 'Tool SCM',          s: 'Thủ kho tổng duyệt cho kỹ thuật, quầy mượn vật tư', minor: 1 }
 ];
 const FE = [
   // Cả khối Kênh bán tạo Đơn hàng: 1 mũi tên từ cạnh phải khung Kênh bán sang ô Đơn hàng (không nối từng kênh)
@@ -1311,11 +1311,12 @@ const FE = [
   { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
   // Nhãn Đã giao hàng đặt dưới đường. end.at = 'lane': khung Kết thúc nằm thẳng hàng sau góc rẽ của đường (đường đi thẳng vào khung, rẽ lên Hóa đơn); end.x = mép trái khung
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', lx: 852, ly: 386, anchor: 'start', end: { at: 'lane', x: 962, w: 150, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', lx: 852, ly: 386, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
   { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192, lx: 1186, ly: 192, anchor: 'end' },   // chữ ở khe giữa ô Hủy đơn và Hóa đơn
-  { a: 'deploy', b: 'mat-ptc', l: 'Lấy vật tư', fy: 18, lane: 846 },
-  { a: 'deploy', b: 'mat-counter', l: 'Lấy vật tư', fy: 18, lane: 846 },
+  // Vật tư cung cấp cho Giao & lắp đặt (QC 10/12/2026): rev = mũi tên chỉ về ô nguồn (Giao & lắp đặt), màu theo ô vật tư
+  { a: 'deploy', b: 'mat-ptc', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
+  { a: 'deploy', b: 'mat-counter', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
   { a: 'mat-ptc', b: 'scm', l: 'Tạm ứng' },
   { a: 'mat-counter', b: 'scm', l: 'Tạm ứng' }
 ];
@@ -2985,8 +2986,8 @@ const REL = {};
   ['receipt', 'cancel', 'Hủy đơn chưa trả tiền: khoản thu bị hủy luôn. Hủy đơn đã trả tiền: phải duyệt, có thể đề nghị hoàn tiền'],
   ['receipt', 'postproc', 'Tiền đã thu được dùng để gạch nợ hóa đơn; đơn Shopee/TikTok gạch nợ 2 lần'],
   ['deploy', 'invoice', 'Giao hàng xong (hoàn tất phiếu) thì hệ thống xuất hóa đơn thiết bị'],
-  ['deploy', 'mat-ptc', 'Phiếu thi công lấy vật tư lắp đặt và vật tư thu hồi từ tool Quản lý vật tư'],
-  ['deploy', 'mat-counter', 'Phiếu giao dịch tại quầy lấy vật tư từ tool Quản lý vật tư quầy'],
+  ['deploy', 'mat-ptc', 'Tool Quản lý vật tư cung cấp vật tư lắp đặt cho phiếu thi công và nhận vật tư thu hồi'],
+  ['deploy', 'mat-counter', 'Tool Quản lý vật tư quầy cung cấp thiết bị, vật tư cho phiếu giao dịch tại quầy'],
   ['deploy', 'cancel', 'Hủy đơn thì hủy luôn phiếu thi công; đơn đã trả tiền phải chờ TPKD duyệt, phiếu đã hoàn tất thì không hủy'],
   ['deploy', 'minutes', 'BBĐT không chờ phiếu; đơn không có phiếu hoặc đơn Vendor thì BBĐT tự ký'],
   ['mat-ptc', 'scm', 'Vật tư lắp đặt (TIN/PNC) được tạm ứng từ kho SCM'],
@@ -3138,7 +3139,7 @@ function buildFlow() {
     let d, lx, ly, anchor = 'middle';
     // Màu đường: theo chủ thể nguồn; đi ra từ Đơn hàng thì theo chủ thể đích; từ ô kênh thì màu trung tính
     const colOf = n => n.root ? null : n.col;
-    const cc = e.back ? A.col === 11 ? 1 : A.col : A.small ? null : e.d ? A.col : (colOf(A) || colOf(B));
+    const cc = e.back ? A.col === 11 ? 1 : A.col : e.rev ? B.col : A.small ? null : e.d ? A.col : (colOf(A) || colOf(B));
     const stroke = cc ? 'var(--b' + cc + ')' : 'var(--muted)';
     const inN = e.d ? 0 : FE.filter(x => x.b === e.b && !x.back && pos[x.a].x + pos[x.a].w < B.x).length;
     if (e.d) {
@@ -3185,7 +3186,7 @@ function buildFlow() {
     else if (svg.append(g), fitText(g, null, n.s, n.w - 24, n.ml || 2, i => sv('text', { class: 'fs', x: n.x + 14, y: n.y + 47 + i * 15 }))) g.append(sv('title', null, n.t + ': ' + n.s));
     (n.lines || []).forEach((t, i) => g.append(sv('text', { class: 'fl', x: n.x + 14, y: n.y + 67 + i * 17 }, t)));
     // Ô có danh sách gạch đầu dòng (Quản lý chính sách): mỗi mục tối đa 2 dòng, dòng sau thụt vào thẳng chữ
-    { let row = 1; (n.bullets || []).forEach(b => { g.append(sv('text', { class: 'fs', x: n.x + 16, y: n.y + 47 + row * 15 }, '·'));
+    { let row = n.bs || 1; (n.bullets || []).forEach(b => { g.append(sv('text', { class: 'fs', x: n.x + 16, y: n.y + 47 + row * 15 }, '·'));
       const r0 = row; let used = 1; fitText(g, null, b, n.w - 36, 2, i => { used = i + 1; return sv('text', { class: 'fs', x: n.x + 26, y: n.y + 47 + (r0 + i) * 15 }); }); row += used; }); }
     const on = v => edges.forEach(e => { if (e.a === n.id || e.b === n.id) { e.g.classList.toggle('on', v); if (e.g._label) e.g._label.classList.toggle('on', v); } });
     g.addEventListener('mouseenter', () => on(true));

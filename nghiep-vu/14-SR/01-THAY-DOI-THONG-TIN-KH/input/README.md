@@ -8,7 +8,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 - **Tool SR** — Fox ERP › Service Request — tạo và xử lý SR.
 - **Econtract – Biên bản điện tử** — hệ thống tự gen biên bản (dạng thông báo hoặc cần ký).
 - **App HiFPT – Ký kết** — Tài khoản › Hợp đồng/Phụ lục — khách ký biên bản; chuyển chủ sở hữu thì cả chủ cũ và chủ mới ký (QC cung cấp 25/11/2026).
-- **Inside – Chốt cước** — Inside › Quản lý hợp đồng › Chốt cước — chuyển chủ sở hữu: chốt cước tới ngày hiệu lực (QC cung cấp 25/11/2026). http://inside.fpt.net/default.asp — **Cần host**.
+- **Inside** — Quản lý hợp đồng › Chốt cước — chuyển chủ sở hữu: chốt cước tới ngày hiệu lực (QC cung cấp 25/11/2026). http://inside.fpt.net/default.asp — **Cần host**.
 - **FLI – SĐT Camera** — SR gọi FLI cập nhật SĐT dịch vụ FPT Camera.
 - **Hệ thống quản lý khách hàng, hợp đồng** — nhận thông tin mới khi SR xử lý xong.
 

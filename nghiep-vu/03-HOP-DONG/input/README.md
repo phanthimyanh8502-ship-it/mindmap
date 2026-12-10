@@ -5,9 +5,8 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 ## Tool
 
 ### Tool thao tác, cập nhật
-- **Inside** — Quản lý hợp đồng › Cập nhật hợp đồng (New) — chỉ cập nhật thông tin khách hàng.
+- **Inside** — Quản lý hợp đồng › Cập nhật hợp đồng (New) · Quản lý hợp đồng › Chốt cước — Cập nhật hợp đồng (New): chỉ cập nhật thông tin khách hàng; Chốt cước: chốt cước dịch vụ của hợp đồng tới một ngày, vd ngày hiệu lực khi chuyển chủ sở hữu (QC cung cấp 25/11/2026). http://inside.fpt.net/default.asp — **Cần host**.
 - **Fox ERP** — Service Request — tạo các loại SR cập nhật hợp đồng. STG: https://fox-erp-stag.fpt.net/
-- **Inside – Chốt cước** — Inside › Quản lý hợp đồng › Chốt cước — chốt cước dịch vụ của hợp đồng tới một ngày (vd ngày hiệu lực khi chuyển chủ sở hữu) (QC cung cấp 25/11/2026). http://inside.fpt.net/default.asp — **Cần host**.
 
 ### Tool kiểm tra
 - **SPF Web admin** — xem thông tin đơn hàng sau khi tạo đơn. STG: http://saleplatform-stag.fpt.net/web-admin/Account/Login
@@ -44,8 +43,7 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ### Yêu cầu BA 23/10/2026 về hợp đồng SST / nghiệp vụ không tự xuất
 
-- Hợp đồng SST và hợp đồng nghiệp vụ không tự động xuất hóa đơn.
-- Đây là yêu cầu bổ sung, ngoài URD.
+- Hợp đồng SST và hợp đồng nghiệp vụ không tự động xuất hóa đơn (yêu cầu bổ sung, ngoài URD).
 
 ## Nguồn
 
