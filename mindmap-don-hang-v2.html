@@ -151,6 +151,18 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .ch-card details summary .sv-n, .ch-card .sv-n { color: var(--muted); font-weight: 400; font-size: 12.5px; }
 .ch-card details ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
 .ch-card .sv-ch { font-weight: 600; margin-top: 6px; }
+.sv-card { display: grid; gap: 12px; }
+.sv-sec + .sv-sec { border-top: 1px dashed var(--line); padding-top: 10px; }
+.sv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 6px; }
+.sv-top .sv-ch { font-size: 13.5px; }
+.sv-count { font-size: 12px; font-weight: 700; color: var(--b2); background: color-mix(in srgb, var(--b2) 12%, var(--surface)); border-radius: 999px; padding: 1px 9px; }
+.sv-pill { font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
+.sv-note { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
+.sv-grp.d1, .sv-grp.d2 { margin-top: 8px; padding-left: 10px; border-left: 3px solid color-mix(in srgb, var(--b2) 35%, var(--line)); }
+.sv-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 13px; }
+.sv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.sv-chip { display: inline-flex; flex-direction: column; font-size: 12.5px; padding: 3px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--b2) 30%, var(--line)); background: color-mix(in srgb, var(--b2) 6%, var(--surface)); line-height: 1.35; }
+.sv-chip small { font-size: 11px; color: var(--muted); }
 .hw-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .hw-top .hw-where { flex: 1; color: var(--muted); font-size: 13px; }
 .hw-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 4px 0 10px; }
@@ -2282,8 +2294,8 @@ function channelOverview(node) {
     const r = el('div', 'ch-row'); r.append(el('b', null, ch.t + ': '), chNote(ch.id)); c0.append(r);
   });
   // Dịch vụ đang bán: mở sẵn
-  const det = servicesBlock(one || node, null), c1 = card('🛒', 'Dịch vụ đang bán');
-  if (det) { det.open = true; c1.append(det); } else c1.append(el('p', 'ch-none', 'Chưa có thông tin dịch vụ đang bán.'));
+  const c1 = card('🛒', 'Dịch vụ đang bán'), sv = servicesCard(one ? [one] : chans);
+  if (sv) c1.append(sv); else c1.append(el('p', 'ch-none', 'Chưa có thông tin dịch vụ đang bán.'));
   // Link tool thao tác: mục có link / menu trong nhánh của kênh (+ tool của nhóm), không lấy mục chỉ trỏ sang chủ thể khác
   const c2 = card('🔗', 'Link tool thao tác'), seen = new Set(), rows = [];
   const grp = node.id.startsWith('grp-') ? node : PARENT.get(node);
@@ -2311,6 +2323,41 @@ function channelOverview(node) {
   return wrap;
 }
 const CH_ONE = { 'grp-sop': 'ch-desktop' };
+/* Thẻ 🛒 Dịch vụ đang bán: phạm vi (Bán mới / Bán thêm…) thành nhóm có số dịch vụ, mỗi dịch vụ 1 chip; nhiều kênh giống nhau gộp 1 nhóm (vd Shopee · TikTok khác nhau thì tách) */
+function servicesCard(chans) {
+  const leaves = n => (n.c || []).length ? n.c.reduce((k, x) => k + leaves(x), 0) : 1;
+  const chips = list => { const w = el('div', 'sv-chips'); list.forEach(x => { const c = el('span', 'sv-chip', x.t); if (x.n) { c.append(el('small', null, x.n)); c.title = x.t + ': ' + x.n; } w.append(c); }); return w; };
+  const block = (n, depth) => {
+    const box = el('div', 'sv-grp d' + depth), kids = (n.c || []).filter(k => !/^Tool /.test(k.t));
+    if (depth) {
+      const h = el('div', 'sv-h'); h.append(el('b', null, n.t)); if (n.tag) h.append(el('span', 'sv-pill', n.tag));
+      else if (kids.length) h.append(el('span', 'sv-pill', leaves(n) + ' dịch vụ'));
+      box.append(h);
+    }
+    if (n.n) box.append(el('p', 'sv-note', n.n));
+    if (kids.length && kids.every(k => !k.c)) box.append(chips(kids));
+    else kids.forEach(k => box.append(k.c ? block(k, depth + 1) : chips([k])));
+    return box;
+  };
+  const items = chans.map(ch => ({ ch, d: (ch.c || []).find(k => k.t === 'Dịch vụ đang bán') })).filter(x => x.d);
+  if (!items.length) return null;
+  // Gộp kênh có cùng danh sách dịch vụ
+  const groups = [];
+  items.forEach(x => { const key = JSON.stringify(x.d.c); const g = groups.find(y => y.key === key); if (g) g.names.push(x.ch.t); else groups.push({ key, names: [x.ch.t], d: x.d }); });
+  const wrap = el('div', 'sv-card');
+  groups.forEach(g => {
+    const sec = el('div', 'sv-sec');
+    const top = el('div', 'sv-top');
+    if (groups.length > 1 || items.length > 1) top.append(el('b', 'sv-ch', g.names.join(' · ')));
+    // Tổng ở đầu: đếm tên dịch vụ không trùng (1 dịch vụ có thể nằm ở nhiều nhóm, vd Net ở cả Bán mới các sale team)
+    const names = new Set(); (function w(n) { (n.c || []).forEach(k => k.c ? w(k) : names.add(k.t.toLowerCase())); })(g.d);
+    top.append(el('span', 'sv-count', names.size + ' dịch vụ'));
+    if (g.d.tag && !/^\d+ (dịch vụ|danh mục)$/.test(g.d.tag)) top.append(el('span', 'sv-pill', g.d.tag));
+    sec.append(top, block(g.d, 0));
+    wrap.append(sec);
+  });
+  return wrap;
+}
 /* Cách tạo đơn kiểu demo: chọn tình huống (Bán mới / Bán thêm…) → dải số bước → xem từng bước, Bước trước / Bước tiếp.
    Kênh có hướng dẫn demo (window.GD_GUIDES) thì thêm nút ▶ Xem demo có ảnh (đóng popup, mở khung demo) */
 function howStepper(node, guide) {
