@@ -32,7 +32,8 @@
   "id": "cancel",
   "folder": "09-HUY-DON-HANG",
   "title": "Hủy đơn hàng",
-  "desc": "Tổng quan: Inside › Quản lý hợp đồng › Hợp đồng NOT OK V3 › tab Trước sử dụng.\nMục đích: Hủy đơn hàng; xử lý khác nhau theo đơn đã hay chưa thanh toán.\nLuồng chính: Chưa thanh toán: hủy ngay PTC, khoản thu, đơn Đã hủy · Đã thanh toán: TPKD duyệt → ghi nhận hủy → PTC chưa hoàn tất thì hủy.",
+  "tab": "Tool Hợp đồng NOT OK V3",
+  "desc": "Tổng quan: Inside › Quản lý hợp đồng › Hợp đồng NOT OK V3 › tab Trước sử dụng. Đơn chưa thanh toán còn hủy được bằng SR thanh lý trước sử dụng (tab bên cạnh).\nMục đích: Hủy đơn hàng; xử lý khác nhau theo đơn đã hay chưa thanh toán.\nLuồng chính: Chưa thanh toán: hủy ngay PTC, khoản thu, đơn Đã hủy · Đã thanh toán: TPKD duyệt → ghi nhận hủy → PTC chưa hoàn tất thì hủy.",
   "nodes": [
     ["od",0,1.2,"Đơn hàng","Tạo đơn trên kênh bán","SPF","st","order"],
     ["hy",1.15,1.2,"Thao tác hủy đơn","HĐ NOT OK V3 › tab Trước sử dụng","Inside","A"],
@@ -61,6 +62,44 @@
     ["pc","y4",{"f":"b","t":"t","l":"Rồi","c":"dep"}],
     ["pc","y3",{"f":"b","t":"t","l":"Chưa","c":"dep"}],
     ["y1","rf",{"f":"b","t":"t","c":"B"}]
+  ],
+  "tabs": [
+    {
+      "id": "cancel-sr",
+      "tab": "SR thanh lý trước sử dụng",
+      "desc": "⚠ Chỉ áp dụng cho đơn hàng CHƯA THANH TOÁN, dịch vụ chưa active.\nTổng quan: Fox ERP › Service Request › SR thanh lý trước sử dụng (TL TSD), tạo trên tool SR hoặc tự động từ SPF.\nMục đích: Hủy toàn phần đơn chưa thanh toán qua SR thay cho thao tác trên Hợp đồng NOT OK V3.\nLuồng chính: Tạo SR theo mã đơn → phân công → tư vấn → CBQL duyệt thanh lý → SPF hủy toàn bộ dịch vụ, sản phẩm, phiếu thi công, khoản thu.\nĐiều kiện tạo: Đơn Bình thường, chưa thanh toán · hợp đồng chưa có SR thanh lý trước sử dụng của đơn đó; không đủ điều kiện thì hệ thống báo không tạo được SR.",
+      "nodes": [
+        ["od",0,1,"Đơn hàng","Bình thường · CHƯA thanh toán","SPF","st","order"],
+        ["tao",1.2,1,"Tạo SR thanh lý trước SD","Theo mã đơn · chưa có SR của đơn này","Tool SR","A","sr-tltsd"],
+        ["pc",2.4,1,"Phân công tự động","NV bán → AU → rổ đơn vị","Hệ thống SR","A"],
+        ["ac",3.6,1,"Có dịch vụ active?","","","d"],
+        ["hu",3.6,2.3,"Hủy – KH đã active","Chỉ ghi nhận, kết thúc SR","Hệ thống SR","na"],
+        ["kq",4.8,1,"Tư vấn: KH muốn?","","","d"],
+        ["tc",6,0,"Chuyển thi công","Kiểm tra PTC · đề xuất hạ tầng nếu cần","Inside","dep","ptc"],
+        ["dy",6,1.6,"Duyệt thanh lý","CBQL · NOT OK: quay lại dùng tiếp","Hệ thống SR","A"],
+        ["hd",7.2,1.6,"Hủy đơn hàng SPF","SR gửi yêu cầu hủy toàn phần sang SPF","SR → SPF","x"],
+        ["sp",4.8,3.1,"Hủy toàn bộ DV, sản phẩm","Mọi dịch vụ + thiết bị, gồm giá trị PMH","SPF","x"],
+        ["x1",6,3.1,"Hủy phiếu thi công","SPF hủy PTC của đơn","SPF","dep","ptc"],
+        ["x2",7.2,3.1,"Hủy khoản thu","SPF hủy khoản thu của đơn","SPF","B","receipt"],
+        ["iv",7.2,4.3,"Không xuất hóa đơn","SPF gửi sự kiện hủy về INVOICE","INVOICE","inv","invoice"],
+        ["rs",6,4.3,"SPF trả kết quả từng mục","SR Đã xử lý · báo Fchat NV bán, NV xử lý → KH đánh giá → Đã hoàn tất","SPF → SR","done"]
+      ],
+      "edges": [
+        ["od","tao",{}],
+        ["tao","pc",{}],
+        ["pc","ac",{}],
+        ["ac","kq",{"l":"Không","c":"A"}],
+        ["ac","hu",{"f":"b","t":"t","l":"Có","c":"na"}],
+        ["kq","tc",{"l":"Dùng tiếp","c":"dep"}],
+        ["kq","dy",{"l":"Thanh lý","c":"A"}],
+        ["dy","hd",{"c":"x"}],
+        ["hd","sp",{"f":"b","t":"t","c":"x"}],
+        ["sp","x1",{"c":"dep"}],
+        ["x1","x2",{"c":"B"}],
+        ["x2","iv",{"f":"b","t":"t","dash":1,"c":"inv"}],
+        ["x2","rs",{"f":"b","t":"t","c":"done"}]
+      ]
+    }
   ]
 }
 </script>
