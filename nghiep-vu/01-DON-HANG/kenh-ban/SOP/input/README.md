@@ -2,6 +2,12 @@
 
 Tài liệu đầu vào của 2 kênh SOP: [`../DESKTOP.md`](../DESKTOP.md) (Web SOP) và [`../MOBILE.md`](../MOBILE.md) (App SOP). Thư mục này chỉ dùng cho SOP, không dùng chung với kênh khác.
 
+## Tool
+
+### Tool thao tác, cập nhật
+- **Web SOP** — tạo đơn trên máy tính. STG: https://portal-sop-stg.fpt.vn/user/login/basic-auth
+- **App SOP** — tải app tại https://s3-api.fpt.vn/fptvn-storage/sop/download/index.html (QC cung cấp 10/12/2026).
+
 ## Nguồn
 
 - Thông tin QC cung cấp (ghi ở từng mục trong `DESKTOP.md`, `MOBILE.md`): 03/11/2026, 17/11/2026, 19/11/2026, 20/11/2026

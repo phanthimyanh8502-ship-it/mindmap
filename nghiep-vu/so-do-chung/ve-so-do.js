@@ -154,7 +154,7 @@ function drawFlowChart(node, def, svg, hooks = {}) {
       const k = howKey(n);
       g.addEventListener('click', () => hooks.how(k));
       g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hooks.how(k); } });
-      g.append(sv('title', null, 'Bấm để xem cách thao tác và tải tool'));
+      g.append(sv('title', null, 'Bấm để xem cách thao tác'));
     }
     svg.append(g);
   });

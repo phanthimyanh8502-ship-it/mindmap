@@ -760,6 +760,7 @@ const DATA = {
     { id: 'channel', col: 2, t: 'Kênh bán', tag: '26 kênh', n: '15 kênh đang tạo được đơn · 11 kênh chưa dùng được', c: [
       { t: 'Sau khi tạo đơn (mọi kênh)', n: 'Đơn tạo xong sẽ có thông tin hợp đồng. Tùy PTTT mà sinh khoản thu và giao & lắp đặt', see: ['contract', 'receipt', 'deploy'] },
       { id: 'grp-sop', t: 'SOP - SalePlatform', tag: '2 kênh', n: chNote('grp-sop'), c: [
+        { t: 'Tải App SOP', n: 'Trang tải App SOP (QC cung cấp 10/12/2026)', url: 'https://s3-api.fpt.vn/fptvn-storage/sop/download/index.html' },
         { id: 'ch-desktop', t: 'Desktop', tag: 'ID 2', n: chNote('ch-desktop'), see: ['receipt', 'deploy'], c: [
           { t: 'Web SOP', url: 'https://portal-sop-stg.fpt.vn/user/login/basic-auth' },
           { t: 'Dịch vụ đang bán', tag: '19 dịch vụ', n: 'Bán mới + bán thêm. Không bán Prepaid 3', c: svc(SVC19) },
@@ -1648,7 +1649,7 @@ function drawFlowChart(node, def, svg, hooks = {}) {
       const k = howKey(n);
       g.addEventListener('click', () => hooks.how(k));
       g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hooks.how(k); } });
-      g.append(sv('title', null, 'Bấm để xem cách thao tác và tải tool'));
+      g.append(sv('title', null, 'Bấm để xem cách thao tác'));
     }
     svg.append(g);
   });
