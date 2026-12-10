@@ -2,7 +2,6 @@
 /* ---------- Chế độ hướng dẫn lên đơn (chọn kênh → bấm từng bước → ô tương ứng sáng lên) ---------- */
 .gd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .gd-bar .gd-lbl { font-weight: 600; font-size: 13px; }
-.gd-bar .gd-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-ch { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .gd-ch:hover:not(:disabled) { border-color: var(--b15); }
 .gd-ch[aria-pressed="true"] { background: var(--b15); border-color: var(--b15); color: var(--on-br); font-weight: 600; }
@@ -75,6 +74,14 @@ span.gd-url { color: var(--muted); }
 .gd-lb .gd-shot { width: min(1200px, 100%); cursor: zoom-out; }
 .gd-lb .gd-mk i { width: 28px; height: 28px; line-height: 28px; font-size: 14px; left: -14px; top: -14px; }
 .gd-svg .gd-tag { display: none; font-size: 10.5px; font-weight: 700; fill: var(--b15); }
+/* Nút ▶ Demo trong ô kênh */
+.gd-btn { cursor: pointer; outline: none; }
+.gd-btn rect { fill: var(--surface); stroke: var(--b15); stroke-width: 1.2; }
+.gd-btn text { font-size: 10px; font-weight: 700; fill: var(--b15); }
+.gd-btn:hover rect, .gd-btn:focus-visible rect, .gd-btn[aria-pressed="true"] rect { fill: var(--b15); }
+.gd-btn:hover text, .gd-btn:focus-visible text, .gd-btn[aria-pressed="true"] text { fill: var(--on-br); }
+.gd-btn:focus-visible rect { stroke: var(--focus); stroke-width: 2; }
+.gd-hint { margin: 0; font-size: 12.5px; }
 .gd-svg.demo .gd-tag { display: block; }
 .gd-svg.demo .gd-chnode { cursor: pointer; }
 .gd-svg.demo .gd-chnode:not(.has-demo) > rect { fill: #f1f2f4; }
