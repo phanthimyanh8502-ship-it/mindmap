@@ -5,6 +5,9 @@ Tài liệu đầu vào của rule kênh ở [`../DKOL.md`](../DKOL.md). Thư m�
 ## Tool
 
 ### Tool thao tác, cập nhật
+- **Web FPT.vn** — tạo đơn DKOL trên web FPT.vn (staging). https://staging.fpt.vn/vi
+- **Web Tri ân CAND** — cán bộ, chiến sĩ Công an tạo đơn (staging). https://staging.fpt.vn/vip
+- **Web F-citizen** — CBNV FPT tạo đơn (staging). https://staging.fpt.vn/fcitizen
 - **App HiFPT (iOS, staging v9.4)** — tải app tại https://hi-static.fpt.vn/sys/hifpt/iOS_Staging/v9_4_Staging/index.html (QC cung cấp 10/12/2026).
 - **App HiFPT (Android, staging)** — tải bản cài trong thư mục Google Drive https://drive.google.com/drive/folders/1Cmna-97OSYKtNzoeD5bCWIkcVTtEvAhL (QC cung cấp 10/12/2026).
 

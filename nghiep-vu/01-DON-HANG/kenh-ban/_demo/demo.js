@@ -242,7 +242,7 @@ const GD_CH = {};   // mã ô kênh → [các hướng dẫn] (nhiều hướng 
 Object.entries(GUIDES).forEach(([k, g]) => (GD_CH[A(g.node)] = GD_CH[A(g.node)] || []).push(k));
 // Bấm ô trên sơ đồ luôn mở chi tiết (owns = false); demo chỉ mở bằng nút ở thanh Demo
 function gdDemoNode() { return false; }
-window.gdDemo = { owns: gdDemoNode, click: n => gdDemoClick(n), open: key => gdOpen(key), close: () => gdCloseAll() };
+window.gdDemo = { owns: gdDemoNode, click: n => gdDemoClick(n), open: (key, i, mode) => { gdOpen(key); if (mode && mode !== gd.mode && (GUIDES[key].modes || []).some(m => m.id === mode)) { gd.mode = mode; gdShow(0); } if (i) gdShow(Math.min(i, gdSteps().length - 1)); }, close: () => gdCloseAll() };
 function gdDemoClick(n) {
   const id = n.id || n, keys = GD_CH[id];
   if (!keys) { const t = nodeEl(id) && nodeEl(id).querySelector('text'); C.toast('Hiện chưa có thông tin demo cho kênh ' + (t ? t.textContent : id)); return; }

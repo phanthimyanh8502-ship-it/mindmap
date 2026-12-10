@@ -196,6 +196,26 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .hw-nav button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .hw-nav button.pri { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .hw-nav button:disabled { opacity: .45; cursor: default; }
+/* Cách tạo đơn theo demo: chữ bên trái, ảnh bên phải */
+.hwd-goal { font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
+.hwd-modes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.hwd-modes button { font: inherit; font-size: 12.5px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.hwd-modes button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+.hwd-mdesc { margin: 4px 0 2px; font-size: 12.5px; color: var(--muted); }
+.hwd-grid { display: grid; grid-template-columns: 1fr minmax(0, 42%); gap: 14px; align-items: start; }
+.hwd-grid:has(> :only-child) { grid-template-columns: 1fr; }
+@media (max-width: 760px) { .hwd-grid { grid-template-columns: 1fr; } }
+.hwd-sec { margin: 6px 0; font-size: 13px; }
+.hwd-sec > b { display: block; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.hwd-sec ul { margin: 0; padding-left: 18px; }
+.hwd-sec li { margin: 2px 0; }
+.hwd-sec.qc > b { color: var(--b4); }
+.hwd-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.hwd-chips span { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.hwd-shot { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.hwd-shot img { display: block; width: 100%; height: auto; }
+.hwd-shot.tall img { max-height: 420px; width: auto; max-width: 100%; margin: 0 auto; }
+.hwd-shot figcaption { font-size: 11.5px; color: var(--muted); padding: 4px 8px; border-top: 1px solid var(--line); }
 .ch-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ch-links li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .ch-links .op-name { font-weight: 600; }
@@ -815,6 +835,7 @@ const DATA = {
             ]}
           ]},
           { id: 'ch-fptvn', t: 'DKOL · FPT.vn', tag: 'ID 4', n: chNote('ch-fptvn'), see: ['receipt', 'ptc', 'counter', 'vendor', 'nophieu'], c: [
+            { t: 'Web FPT.vn (tạo đơn)', tag: 'Staging', n: 'Khách tự đăng ký, tạo đơn trên web FPT.vn (QC cung cấp 10/12/2026)', url: 'https://staging.fpt.vn/vi' },
             { t: 'Dịch vụ đang bán', tag: 'Bán mới + nâng cấp', n: 'Sale team: DKOL (KH vãng lai), CTV_sale (208), ANCS (239), Đối tác (238)', c: [
               { t: 'Bán mới', c: [
                 { t: 'KH vãng lai', tag: '11 dịch vụ', n: 'Như bán mới HiFPT, thêm HyperFast SA, bỏ thiết bị y tế', c: svc('Net, combo Net–Camera, combo Net–PayTV, TripleF Net–PayTV–Cam, Ultra Fast SA, FPT Play SA, HyperFast SA, Smart Home, Smart TV, thiết bị modem, Camera combo (lẻ)') },
@@ -827,9 +848,11 @@ const DATA = {
             { t: 'Dịch vụ đang bán', tag: 'Bán mới · link Sale AM, khách vãng lai', n: 'Sale team AM (sale IBB). Không bán Smart TV nên không có nhánh Vendor', c: svc('Bộ gói Sales cấu hình trên AM SOP, 9 gói chung cho khách vãng lai') }
           ]},
           { id: 'ch-cand', t: 'DKOL · Tri ân CAND', tag: 'ID 4', n: chNote('ch-cand'), see: ['receipt', 'ptc'], c: [
+            { t: 'Web Tri ân CAND (tạo đơn)', tag: 'Staging', n: 'Cán bộ, chiến sĩ Công an nhập mã khuyến mãi rồi đăng ký trên trang này (QC cung cấp 10/12/2026)', url: 'https://staging.fpt.vn/vip' },
             { t: 'Dịch vụ đang bán', tag: 'Bán mới · cán bộ chiến sĩ Công an', n: 'Combo, Triple chỉ có phiếu thi công (TIN/PNC)', c: svc('Combo Internet–truyền hình, Triple Internet–truyền hình–Camera') }
           ]},
           { id: 'ch-fcitizen', t: 'DKOL · F-citizen', tag: 'ID 4', n: chNote('ch-fcitizen'), see: ['receipt', 'ptc', 'counter', 'nophieu'], c: [
+            { t: 'Web F-citizen (tạo đơn)', tag: 'Staging', n: 'CBNV FPT xác thực email rồi đăng ký trên trang này (QC cung cấp 10/12/2026)', url: 'https://staging.fpt.vn/fcitizen' },
             { t: 'Dịch vụ đang bán', tag: 'Bán mới · CBNV FPT có HĐLĐ chính thức', n: 'Không bán Smart TV nên không có nhánh Vendor', c: svc('Gói cước theo chính sách F-citizen hiện hành') }
           ]}
         ]},
@@ -2332,7 +2355,9 @@ function channelOverview(node) {
   } else c2.append(el('p', 'ch-none', 'Chưa ghi link tool cho kênh này.'));
   // Cách tạo đơn: nội dung như popup Cách tạo đơn
   const guide = howToData(one || node, chans), c3 = card('📋', 'Cách tạo đơn', 'wide');
-  if (guide.length) c3.append(howStepper(node, guide)); else c3.append(el('p', 'ch-none', 'Chưa có hướng dẫn tạo đơn.'));
+  const dk = HOW_FROM_DEMO.includes(node.id) && window.gdDemo ? demoKeys(node) : [];
+  if (dk.length) c3.append(howFromDemo(dk));
+  else if (guide.length) c3.append(howStepper(node, guide)); else c3.append(el('p', 'ch-none', 'Chưa có hướng dẫn tạo đơn.'));
   return wrap;
 }
 const CH_ONE = { 'grp-sop': 'ch-desktop' };
@@ -2373,6 +2398,58 @@ function servicesCard(chans) {
 }
 /* Cách tạo đơn kiểu demo: chọn tình huống (Bán mới / Bán thêm…) → dải số bước → xem từng bước, Bước trước / Bước tiếp.
    Kênh có hướng dẫn demo (window.GD_GUIDES) thì thêm nút ▶ Xem demo có ảnh (đóng popup, mở khung demo) */
+/* Cách tạo đơn lấy theo hướng dẫn demo (cùng bước, ảnh, điểm kiểm với ▶ Demo) — QC 10/12/2026, bắt đầu từ DKOL · HiFPT */
+const HOW_FROM_DEMO = ['ch-hifpt', 'ch-fptvn'];
+const demoKeys = node => { const al = (window.GD_DEMO_CONFIG && GD_DEMO_CONFIG.alias) || {}, G = window.GD_GUIDES || {}; return Object.keys(G).filter(k => G[k].node === node.id || al[G[k].node] === node.id); };
+function howFromDemo(keys) {
+  const G = window.GD_GUIDES, box = el('div', 'hwd');
+  const tabs = el('div', 'hw-tabs'), body = el('div', 'hw-body');
+  tabs.setAttribute('role', 'tablist'); tabs.hidden = keys.length < 2;
+  const html = (cls, h) => { const d = el('div', cls); d.innerHTML = h; return d; };
+  const list = (title, arr, cls) => { if (!arr || !arr.length) return null; const d = el('div', 'hwd-sec ' + (cls || '')); d.append(el('b', null, title)); const ul = el('ul'); arr.forEach(x => { const li = el('li'); li.innerHTML = x; ul.append(li); }); d.append(ul); return d; };
+  // Kênh có nhiều phương án (modes, vd FPT.vn: ZaloPay / COD): thanh chọn phương án trên dải số bước
+  let mode = null;
+  const show = (gi, si) => {
+    [...tabs.children].forEach((b, j) => b.setAttribute('aria-selected', String(j === gi)));
+    const key = keys[gi], g = G[key];
+    if (!g.modes) mode = null; else if (!g.modes.some(m => m.id === mode)) mode = g.modes[0].id;
+    const S = g.steps.filter(x => !x.only || x.only === mode).map(x => Object.assign({}, x, x.by && x.by[mode]));
+    const st = S[si], t0 = st.tabs ? Object.assign({}, st, st.tabs[0]) : st;
+    body.replaceChildren();
+    if (g.modes) {
+      const bar = el('div', 'hwd-modes'); bar.append(el('b', null, 'Phương án thanh toán:'));
+      g.modes.forEach(m => { const b = el('button', null, m.t); b.type = 'button'; b.setAttribute('aria-pressed', String(m.id === mode)); b.addEventListener('click', () => { mode = m.id; show(gi, 0); }); bar.append(b); });
+      const cur = g.modes.find(m => m.id === mode); body.append(bar); if (cur && cur.desc) body.append(el('p', 'hwd-mdesc', cur.desc));
+    }
+    const strip = el('ol', 'hw-steps');
+    S.forEach((x, k) => { const li = el('li'), b = el('button', k < si ? 'done' : k === si ? 'cur' : '', String(k + 1)); b.type = 'button'; b.title = x.t; b.addEventListener('click', () => show(gi, k)); li.append(b); strip.append(li); });
+    const card = el('div', 'hw-card hwd-card');
+    card.append(el('div', 'hw-k', 'Bước ' + (si + 1) + ' / ' + S.length + (st.phase ? ' · ' + st.phase : '')));
+    card.append(el('div', 'hw-t', st.t));
+    if (st.goal) card.append(html('hwd-goal', st.goal));
+    const grid = el('div', 'hwd-grid'), txt = el('div', 'hwd-txt');
+    [list('Thao tác', t0.act), list('Kết quả', t0.out), list('QC kiểm tra', t0.qc, 'qc')].forEach(x => x && txt.append(x));
+    if (st.tabs) { const d = el('div', 'hwd-sec'); d.append(el('b', null, 'Kiểm tra ở ' + st.tabs.length + ' nơi')); const ul = el('div', 'hwd-chips'); st.tabs.forEach(x => ul.append(el('span', null, x.tab))); d.append(ul); txt.append(d); }
+    grid.append(txt);
+    const shot = (t0.shots || [])[0];
+    if (shot) {
+      const f = el('figure', 'hwd-shot' + (shot.h > shot.w ? ' tall' : '')), im = el('img'); im.src = shot.img; im.alt = shot.cap || st.t; im.loading = 'lazy';
+      f.append(im); if (shot.cap) f.append(el('figcaption', null, shot.cap + (t0.shots.length > 1 ? ' (+' + (t0.shots.length - 1) + ' ảnh trong demo)' : '')));
+      grid.append(f);
+    }
+    card.append(grid);
+    const nav = el('div', 'hw-nav');
+    const prev = el('button', null, '← Bước trước'), demo = el('button', null, '▶ Xem bước này trong demo'), next = el('button', 'pri', si + 1 < S.length ? 'Bước tiếp →' : '✓ Xong');
+    [prev, demo, next].forEach(b => b.type = 'button'); prev.disabled = si === 0; next.disabled = si + 1 >= S.length;
+    prev.addEventListener('click', () => show(gi, si - 1)); next.addEventListener('click', () => show(gi, si + 1));
+    demo.addEventListener('click', () => { closeFlowModal(); gdDemo.open(key, si, mode); });
+    nav.append(prev, demo, next);
+    body.append(strip, card, nav);
+  };
+  keys.forEach((kk, i) => { const b = el('button', null, G[kk].tab || G[kk].title); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => show(i, 0)); tabs.append(b); });
+  box.append(tabs, body); show(0, 0);
+  return box;
+}
 function howStepper(node, guide) {
   const wrap = el('div', 'hw');
   const chs = howChannels(guide), c = chs[0];
@@ -3496,5 +3573,5 @@ setView(savedView);
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js?v=2026121006"></script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/CRM/huong-dan-demo/huong-dan.js?v=2026121006"></script>
 <script src="nghiep-vu/01-DON-HANG/kenh-ban/TIKTOK/huong-dan-demo/huong-dan.js?v=2026121006"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121006"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121008"></script>
 </html>
