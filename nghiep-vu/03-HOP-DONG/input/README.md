@@ -21,8 +21,8 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ### Cập nhật hợp đồng
 1. Chỉ đổi thông tin khách hàng: Inside › Quản lý hợp đồng › Cập nhật hợp đồng (New).
-2. Đổi dịch vụ, địa điểm hoặc trạng thái hợp đồng: tạo SR tương ứng trên Fox ERP › Service Request.
-3. SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ: theo dõi phiếu thi công sinh từ hợp đồng.
+2. Đổi dịch vụ, địa điểm hoặc trạng thái hợp đồng: tạo SR tương ứng trên Fox ERP › Service Request (chuyển dịch vụ, chuyển địa điểm, thanh lý / tạm ngưng, khôi phục dịch vụ…).
+3. Riêng SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ: xử lý SR xong hệ thống tự sinh phiếu thi công từ hợp đồng; tìm phiếu theo số hợp đồng ở Inside new v5 › Thông tin chung › Triển khai, theo dõi tới khi phiếu hoàn tất.
 
 ## Nghiệp vụ chính
 
