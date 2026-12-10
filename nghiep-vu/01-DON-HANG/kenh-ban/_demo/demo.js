@@ -33,7 +33,7 @@ const panel = document.querySelector(C.panel);
 panel.insertAdjacentHTML('beforebegin', '  <p class="hint gd-hint" id="gdDemoHint">Ô kênh có nút <b>▶ Demo</b>: bấm nút để xem lên đơn từ đâu, qua màn hình nào, thao tác gì. Bấm phần còn lại của ô để xem chi tiết.</p>\n');
 const layout = document.createElement('div'); layout.className = 'gd-layout'; layout.id = 'gdLayout';
 panel.before(layout); layout.append(panel);
-layout.insertAdjacentHTML('beforeend', '  <aside class="gd-side" id="gdSide" hidden aria-labelledby="gdTitle">\n    <div class="gd-head">\n      <h3><span id="gdTitle"></span><button type="button" class="gd-x" id="gdClose" aria-label="Tắt hướng dẫn">✕</button></h3>\n      <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="Loại đơn" hidden></div>\n      <ol class="gd-steps" id="gdSteps" aria-label="Các bước"></ol>\n      <div class="gd-legend"><span class="gd-src real">Đã chạy thật bằng tool</span><span class="gd-src doc">Theo tài liệu</span><span class="gd-src guess">Phỏng đoán</span></div>\n    </div>\n    <div class="gd-body" id="gdBody" aria-live="polite"></div>\n    <div class="gd-nav">\n      <button type="button" id="gdPrev">← Bước trước</button>\n      <button type="button" id="gdNext" class="pri">Bước tiếp →</button>\n    </div>\n  </aside>\n');
+layout.insertAdjacentHTML('beforeend', '  <aside class="gd-side" id="gdSide" hidden aria-labelledby="gdTitle">\n    <div class="gd-head">\n      <h3><span id="gdTitle"></span><button type="button" class="gd-x" id="gdClose" aria-label="Tắt hướng dẫn">✕</button></h3>\n      <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="Loại đơn" hidden></div>\n      <ol class="gd-steps" id="gdSteps" aria-label="Các bước"></ol>\n      <div class="gd-legend"><span class="gd-src real">Đã chạy thật</span><span class="gd-src doc">Theo tài liệu</span><span class="gd-src guess">Phỏng đoán</span></div>\n    </div>\n    <div class="gd-body" id="gdBody" aria-live="polite"></div>\n    <div class="gd-nav">\n      <button type="button" id="gdPrev">← Bước trước</button>\n      <button type="button" id="gdNext" class="pri">Bước tiếp →</button>\n    </div>\n  </aside>\n');
 document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidden role="dialog" aria-label="Ảnh màn hình phóng to"></div>');
 
 /* ---------- Chế độ hướng dẫn lên đơn ----------
@@ -57,7 +57,7 @@ const gd = { key: null, i: 0, sub: 0, mode: null, badges: null, cur: null };
 const gdSteps = () => GUIDES[gd.key].steps.filter(s => !s.only || s.only === gd.mode).map(s => Object.assign({}, s, s.by && s.by[gd.mode]));
 const gdEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GD_WHO = { tool: ['tool', t => 'Tool ' + t + ' chạy hộ được'], qc: ['qc', () => 'QC tự thao tác'] };
-const GD_SRC = { real: ['real', 'Đã chạy thật bằng tool'], doc: ['doc', 'Theo tài liệu'], guess: ['guess', 'Phỏng đoán'] };
+const GD_SRC = { real: ['real', 'Đã chạy thật'], doc: ['doc', 'Theo tài liệu'], guess: ['guess', 'Phỏng đoán'] };
 function gdOpen(key) {
   gd.key = key; gdMarkBtns(); gd.i = 0; gd.mode = GUIDES[key].modes ? GUIDES[key].modes[0].id : null;   // phương án đầu là mặc định
   document.getElementById('gdLayout').classList.add('on');
@@ -113,7 +113,8 @@ function gdShow(i, sub = 0) {
   const list = (a, tag) => a && a.length ? '<' + tag + '>' + a.map(x => '<li>' + x + '</li>').join('') + '</' + tag + '>' : '';
   const [cls, lbl] = GD_SRC[s.src];
   let h = '<div class="gd-phase">Bước ' + (i + 1) + '/' + S.length + ' · ' + gdEsc(s.phase) + (mode && picked >= 0 && i > picked ? ' · ' + gdEsc(mode.t) : '') + '</div>';
-  const who = s.who && GD_WHO[s.who] ? ' <span class="gd-who ' + GD_WHO[s.who][0] + '">' + GD_WHO[s.who][1](G.tool || '') + '</span>' : '';
+  // Nhãn ai thao tác (tool chạy hộ / QC tự làm) không hiện nữa: bỏ thông tin tool QC tự phát triển (QC yêu cầu 10/12/2026)
+  const who = false && s.who && GD_WHO[s.who] ? ' <span class="gd-who ' + GD_WHO[s.who][0] + '">' + GD_WHO[s.who][1](G.tool || '') + '</span>' : '';
   h += '<h4>' + gdEsc(s.t) + ' <span class="gd-src ' + cls + '">' + lbl + '</span>' + who + '</h4>';
   if (b.tabs) h += '<div class="gd-tabs gd-subtabs" role="tablist" aria-label="Chọn mục">' + b.tabs.map((x, k) => '<button type="button" role="tab" data-sub="' + k + '" aria-selected="' + (k === gd.sub) + '">' + gdEsc(x.tab) + '</button>').join('') + '</div>';
   if (s.pick && mode) h += '<div class="gd-modes" role="group" aria-label="Chọn phương án">' + G.modes.map(m => '<button type="button" class="gd-ch" data-mode="' + gdEsc(m.id) + '" aria-pressed="' + (m.id === gd.mode) + '">' + gdEsc(m.t) + '</button>').join('') + '</div><div class="gd-cap">' + gdEsc(mode.desc) + '</div>';

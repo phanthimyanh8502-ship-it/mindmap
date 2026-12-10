@@ -1,7 +1,7 @@
 # RULE — PHIẾU GIAO HÀNG NCC
 
 > Loại triển khai: NCC Samsung / Sony / Casper — thiết bị lẻ mua từ nhà cung ứng (NCU) bán lại (TV…). Viết lại theo góc nhìn BA ngày 19/11/2026.
-> Nguồn ([`input/`](input/README.md)): URD INSIDE M-Vendor Cooperation V1.1 — **chỉ mục "Quản lý giao hàng"** (Iteration 2: workflow, diễn giải các bước, BR01–BR02, màn hình danh sách phiếu giao hàng) · List HT triển khai · URD Xuất hóa đơn REQ-XHD-043 · thông tin QC cung cấp (BBĐT, tool GH Vendor). Quy tắc chung ở [tổng quan Giao & lắp đặt](../quy-trinh-nghiep-vu.md).
+> Nguồn ([`input/`](input/README.md)): URD INSIDE M-Vendor Cooperation V1.1 — **chỉ mục "Quản lý giao hàng"** (Iteration 2: workflow, diễn giải các bước, BR01–BR02, màn hình danh sách phiếu giao hàng) · List HT triển khai · URD Xuất hóa đơn REQ-XHD-043 · thông tin QC cung cấp (BBĐT). Quy tắc chung ở [tổng quan Giao & lắp đặt](../quy-trinh-nghiep-vu.md).
 > **⚠ BA** = điểm cần xác nhận, xem §6.
 
 ---
@@ -62,7 +62,6 @@ Menu **Quản lý NCU › Giao hàng, triển khai NCU** có 2 tab: *Quản lý 
 | BR-VD-04 | Tình trạng giao hàng: Chưa giao hàng · Đang giao hàng · Đã hoàn tất · Đã hủy | QC xác nhận 19/11/2026 |
 | BR-VD-05 | Chỉ hủy được (→ **Đã hủy**) khi phiếu đang **Chưa giao hàng**; sau khi chuyển **Đang giao hàng** thì không cập nhật được Đã hủy | QC xác nhận 19/11/2026 |
 
-**Thao tác trên STG (thông tin QC cung cấp):** tool QC **GH Vendor** chạy nhanh luồng cập nhật phiếu giao hàng NCU: nhập mã đơn hàng FTEL → tự chuyển **Đang giao hàng** (kèm hóa đơn NCU, hóa đơn điện tử) → **Đã hoàn tất**. Tool đăng nhập **Fox ERP** (đúng nơi có màn hình ✅ BA-14).
 
 ## 6. Điểm cần xác nhận với BA / PO
 
@@ -71,6 +70,6 @@ Menu **Quản lý NCU › Giao hàng, triển khai NCU** có 2 tab: *Quản lý 
 | BA-11 | Mục Quản lý giao hàng không có danh sách tình trạng giao hàng; 3 tình trạng trên chỉ lấy từ ảnh màn hình mẫu | ✅ Chưa giao hàng · Đang giao hàng · Đã hoàn tất · Đã hủy |
 | BA-12 | Bước kiểm tra điều kiện (bước 10 trong URD) không nêu điều kiện là gì; không nói "Chắc chắn" chuyển sang tình trạng nào | ✅ Mục Quản lý giao hàng không mô tả điều kiện ⇒ không cần (theo bạn) |
 | BA-13 | Mục không nói khi nào Vendor gửi tín hiệu giao hàng hoàn tất cho INVOICE, cũng không nói Hủy đơn hàng ở đây có báo về SPF không | Xác nhận tín hiệu ra (INVOICE, SPF) khi Đã hoàn tất và khi Hủy đơn hàng |
-| BA-14 | URD đặt menu trong **Inside**, tool GH Vendor trên STG lại thao tác trên **Fox ERP** | ✅ Ở **Fox ERP** |
-| BA-15 | Tool GH Vendor ghi "Đang giao hàng (**kèm hóa đơn**)": URD mục này không nói gì về hóa đơn NCU | ✅ Hóa đơn **NCU** và **hóa đơn điện tử**, bắt buộc user nhập, không kiểm tra tồn tại |
+| BA-14 | URD đặt menu trong **Inside**, trên STG lại thao tác trên **Fox ERP** | ✅ Ở **Fox ERP** |
+| BA-15 | Trên STG bước "Đang giao hàng" đi **kèm hóa đơn**: URD mục này không nói gì về hóa đơn NCU | ✅ Hóa đơn **NCU** và **hóa đơn điện tử**, bắt buộc user nhập, không kiểm tra tồn tại |
 | BA-10 | BR01 "kết nối giao hàng đối tác SCM" cho thấy **cùng hệ thống Vendor** cũng là nơi kết nối ĐVVC cho phiếu giao tại quầy ([Phiếu giao dịch thiết bị tại quầy](../02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY/quy-trinh-nghiep-vu.md)) | 🟡 Bạn trả lời 19/11/2026: **là 1 hệ thống** nhưng chưa chắc chắn — cần xác nhận lại |

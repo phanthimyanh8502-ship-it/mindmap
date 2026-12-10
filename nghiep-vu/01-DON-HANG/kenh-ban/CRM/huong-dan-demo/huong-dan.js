@@ -30,8 +30,7 @@
         ['Cơ hội', 'Nhu cầu mua của 1 khách hàng; đi qua các giai đoạn Khảo sát → Demo → Chào giá → Đàm phán → Kết thúc.'],
         ['Version báo giá', 'Mỗi lần chào giá là 1 version (V1, V2…). Khách chọn version nào thì đánh dấu version đó; hệ thống tạo chính sách cho version đó; đơn hàng tạo từ version đã chọn.'],
         ['Mã triển khai', 'Mỗi địa chỉ lắp đặt của đơn = 1 mã triển khai (Số HĐ-TKx), có Order ID SPF riêng.'],
-        ['Order ID (SPF)', 'Mã đơn bên SPF. Từ đây đơn đi tiếp như các kênh khác: phiếu thi công, khoản thu, BBĐT.'],
-        ['CRM Data Tool', 'Tool ngoài repo tạo hộ cơ hội, báo giá, đánh dấu version, đơn hàng bằng API. Dừng trước Tạo Order ID (SPF).']] },
+        ['Order ID (SPF)', 'Mã đơn bên SPF. Từ đây đơn đi tiếp như các kênh khác: phiếu thi công, khoản thu, BBĐT.']] },
 
     { phase: 'Cơ hội', t: 'Tạo cơ hội (khách hàng, sản phẩm quan tâm)', src: 'real', who: 'tool',
       hit: ['ch-crm'],
@@ -69,7 +68,7 @@
           [1106, 395, 1300, 450, 'Hệ thống duyệt', 'green', 'r'],
           [315, 630, 1880, 800, 'Cước thuê bao/tháng: 90.000', '', 't'],
           [315, 890, 1880, 970, 'Phí khởi tạo: lắp đặt 2 × 50.000', 'dash', 't']])],
-      act: ['Tool tạo báo giá theo báo giá mẫu, rồi đánh dấu version mới nhất là <b>KH đã chọn</b>.', 'Làm tay: Cơ hội › tab Báo giá › Tạo báo giá; bảng version › <b>Đánh dấu version KH chọn</b>.'],
+      act: ['Cơ hội › tab Báo giá › Tạo báo giá; bảng version › <b>Đánh dấu version KH chọn</b>.'],
       out: ['Đánh dấu xong: version có Id chính sách, trạng thái <b>Đang được ban hành</b> → vài phút sau <b>Đã ban hành</b> (rule owner: chờ 5 phút).'],
       qc: ['Mỗi gói thuê bao phải có dòng phí khởi tạo tương ứng (số lượng thuê bao = số lượng phí khởi tạo), nếu không sẽ lỗi khi lưu.', 'Id chính sách trên version = chính sách ở bước 1.'],
       data: [['Báo giá', 'CH2610200004_BG01 · V1'], ['Giá trị', '190.000 (chưa VAT)']] },
@@ -77,7 +76,7 @@
     { phase: 'Đơn hàng', t: 'Tạo đơn hàng, rồi tạo Order ID (SPF) ở tab Triển khai', src: 'real', who: 'qc',
       hit: ['order', 'contract'], rel: ['policy', 'ch-crm'],
       badge: { order: ['DH2610200004-002 · Đang thực hiện'], contract: ['HĐ SGABP5055'] },
-      goal: 'Từ version đã chọn, tạo đơn hàng CRM (tool làm được). Sau đó ở tab <b>Triển khai</b>, mỗi địa chỉ bấm <b>Tạo Order ID (SPF)</b> để đẩy đơn sang SPF (QC tự bấm).',
+      goal: 'Từ version đã chọn, tạo đơn hàng CRM. Sau đó ở tab <b>Triển khai</b>, mỗi địa chỉ bấm <b>Tạo Order ID (SPF)</b> để đẩy đơn sang SPF (QC tự bấm).',
       shots: [
         pc('06-don-hang.jpg', W, H, 'Chi tiết đơn hàng › Tổng quan.', [
           [334, 245, 700, 295, 'Mã version báo giá', '', 'b'],
@@ -91,7 +90,7 @@
       act: ['Tạo đơn: dòng version › <b>Tạo đơn hàng</b> › 3 bước: Thông tin khách hàng · Hợp đồng/Phụ lục · Phân bổ đơn hàng (địa chỉ triển khai, SPDV, số lượng). Tool làm hộ được.', 'Đơn hàng › tab <b>Triển khai</b> › <b>Tạo Order ID (SPF)</b> › <b>Đồng ý</b>.'],
       out: ['Tạo đơn: trạng thái <b>Mới tạo</b>, có số hợp đồng; mã triển khai = Số HĐ-TK0001, nhãn "Chưa tạo đơn hàng SPF".', 'Tạo Order ID xong: mã triển khai <b>Đang triển khai</b>, có Order ID (SPF); đơn CRM sang <b>Đang thực hiện</b>.'],
       qc: ['Dòng SPDV, số lượng, đơn giá, VAT, gói tính cước (tháng / lần) đúng như version báo giá.', 'Mã triển khai đúng số hợp đồng, địa chỉ, người liên hệ; Order ID (SPF) có giá trị.'],
-      warn: ['Đơn tool tạo 09/12/2026 (DH2612090001-001) bấm Tạo Order ID (SPF) báo "Tạo OrderID (SPF) không thành công. Vui lòng kiểm tra lại thông tin dữ liệu…", đơn vẫn Mới tạo.'],
+      warn: ['Đơn tạo 09/12/2026 (DH2612090001-001) bấm Tạo Order ID (SPF) báo "Tạo OrderID (SPF) không thành công. Vui lòng kiểm tra lại thông tin dữ liệu…", đơn vẫn Mới tạo.'],
       data: [['Đơn hàng CRM', 'DH2610200004-002'], ['Mã triển khai', 'SGABP5055-TK0001'], ['Order ID (SPF)', '3676916']] },
 
     { phase: 'Đơn hàng', t: 'Đơn bên SPF', src: 'real', who: 'qc',

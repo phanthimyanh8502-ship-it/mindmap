@@ -42,7 +42,6 @@
     [280, 784, 1030, 832, 'Xác nhận hợp đồng: mở BBĐT để ký online', 'dash', 't'],
     [280, 848, 1030, 896, 'Đóng', '', 'r']] });
   const DONE_GEN = 'Đơn được tạo, đồng thời hệ thống sinh <b>Hợp đồng</b>, <b>Khoản thu</b>, <b>Phiếu thi công</b> và <b>Biên bản điện tử</b>: xem từng thứ ở bước Hậu kỳ.';
-  const DONE_TOOL = 'Kiểm tra lại đơn bằng tool Tao_DH: tab <b>Xem đơn hàng</b> tra theo mã đơn (chỉ xem được đơn do tool tạo).';
   (window.GD_GUIDES = window.GD_GUIDES || {})['dkol-fptvn'] = Object.assign({ node: 'ch-dkol', tab: 'Web FPT.vn' }, {
     title: 'Lên đơn DKOL trên FPT.vn',
     modes: [
@@ -141,13 +140,12 @@
             shots: [doneShot('05b-hoan-tat-zalopay.jpg', 'Ảnh chụp trên staging ngày 09/12/2026, đơn ZaloPay 0000OY60POV4.', 'ZaloPay: Thanh toán thành công', [562, 374, 748, 413])],
             out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Đã thanh toán</b>, tiền nhập cọc.', 'Hóa đơn <b>dịch vụ</b>: trả tiền sau 18:00 thì xuất ngay (realtime); trước giờ chốt thì chờ worker đợt <b>12:05</b> hoặc <b>18:05</b>.', 'Hóa đơn <b>thiết bị</b>: chỉ xuất khi giao hàng hoàn tất.'],
             data: [['Mã đơn hàng', '0000OY60POV4 (12 ký tự)'], ['Số hợp đồng', 'SGABP6787'], ['Trạng thái', 'Thanh toán thành công'], ['Tổng thanh toán', '974.000đ']],
-            warn: [DONE_TOOL, 'Đơn phải hợp lệ (đơn, hợp đồng, đủ thông tin) mới xuất hóa đơn.'] },
+            warn: ['Đơn phải hợp lệ (đơn, hợp đồng, đủ thông tin) mới xuất hóa đơn.'] },
           cod: {
             badge: { order: ['Mã đơn 0000OY48NSTC'], contract: ['Số HĐ SGABP6786'], receipt: ['974.000đ · Chưa TT'], deploy: ['PTC Chưa phân công'], minutes: ['BBĐT cần ký'] },
             shots: [doneShot('05-hoan-tat.jpg', CAP, 'COD: Chưa thanh toán', [585, 374, 725, 413])],
             out: [DONE_GEN, 'Khoản thu bằng tổng đơn, <b>Chưa thanh toán</b> nên chưa xuất hóa đơn dịch vụ.'],
-            data: [['Mã đơn hàng', '0000OY48NSTC (12 ký tự)'], ['Số hợp đồng', 'SGABP6786'], ['Khoản thu', '974.000đ'], ['Phiếu', 'TK.SGABP6786.2612090941 · Triển khai mới']],
-            warn: [DONE_TOOL] }
+            data: [['Mã đơn hàng', '0000OY48NSTC (12 ký tự)'], ['Số hợp đồng', 'SGABP6786'], ['Khoản thu', '974.000đ'], ['Phiếu', 'TK.SGABP6786.2612090941 · Triển khai mới']] }
         } },
       { phase: 'Hậu kỳ', t: 'Hậu kỳ: kiểm tra đơn hàng, hợp đồng, khoản thu, phiếu thi công, BBĐT', src: 'real', who: 'qc',
         goal: 'Sau khi có đơn, QC mở từng nơi để kiểm tra dữ liệu sinh ra đúng chính sách và đúng thông tin đã nhập, rồi làm tiếp các việc hậu kỳ (hoàn tất phiếu, ký BBĐT, thu tiền).',

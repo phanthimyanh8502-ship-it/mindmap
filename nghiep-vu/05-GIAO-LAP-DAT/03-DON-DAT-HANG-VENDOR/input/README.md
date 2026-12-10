@@ -6,7 +6,6 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 
 ### Tool thao tác, cập nhật
 - **M-Vendor trên Fox ERP** — Quản lý NCU › Giao hàng, triển khai NCU › tab Quản lý phiếu giao hàng — cập nhật tình trạng phiếu giao hàng NCC. https://fox-erp-stag.fpt.net/
-- **Tool GH Vendor** (tool QC) — nhập mã đơn hàng FTEL — chạy nhanh tới Đã hoàn tất.
 - BBĐT tự động ký; tín hiệu giao hàng hoàn tất về INVOICE do Vendor gửi.
 
 ## Thao tác
@@ -20,9 +19,6 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 ### Hủy phiếu giao hàng NCC
 1. Chọn Hủy đơn hàng — chỉ khi phiếu còn Chưa giao hàng.
 
-### Chạy nhanh khi test
-1. Tool GH Vendor: nhập mã đơn hàng FTEL, chạy tới Đã hoàn tất.
-
 ## Ý chính tài liệu
 
 ### `ISC_INSIDE-M-VendorCooperation_V1.1_URD_V1.0.docx`
@@ -34,7 +30,6 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 
 ### Thông tin QC cung cấp
 - Loại BBĐT (11/11/2026): BBĐT của phiếu giao hàng NCC tự động ký; phiếu chỉ sinh sau khi đơn đã thanh toán (BR-VD-02).
-- Tool QC GH Vendor: đăng nhập Fox ERP, tự chuyển Đang giao hàng (kèm hóa đơn NCU, hóa đơn điện tử) → Đã hoàn tất.
 
 ## File trong thư mục này
 
@@ -43,4 +38,4 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 ## Nguồn
 
 - `ISC_INSIDE-M-VendorCooperation_V1.1_URD_V1.0.docx`: **chỉ dùng mục "Quản lý giao hàng"** (Iteration 2: workflow, diễn giải các bước, BR01–BR02, ảnh màn hình danh sách phiếu giao hàng)
-- Thông tin QC cung cấp: loại BBĐT (11/11/2026), tool QC GH Vendor
+- Thông tin QC cung cấp: loại BBĐT (11/11/2026)

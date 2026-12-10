@@ -10,7 +10,6 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 - **SCM (FTELSCM)** — Quản lý kho › Nhập kho / Xác nhận tạm ứng từ Inside — tạo tồn kho test, xác nhận xuất vật tư theo MAC. https://ftelscm-uat.fpt.net — Cần host.
 - **GHTK staging** — Thông tin tài khoản › Cấu hình API › Webhook — giả lập ĐVVC đổi trạng thái vận đơn. https://khachhang-staging.ghtklab.com/web/
 - **Vendor vận chuyển** — tự động: tạo vận đơn, kết nối ĐVVC, tracking, đối soát.
-- **Tool GH Quầy** (tool QC, đang thử nghiệm) — chạy nhanh luồng phiếu có shipper theo số hợp đồng.
 
 ### Tool kiểm tra
 - **Tool quầy (QLVT)** — Quản lý chuỗi cung ứng › Giao dịch thiết bị — tìm hợp đồng, kiểm tra trạng thái ngay trên phiếu.

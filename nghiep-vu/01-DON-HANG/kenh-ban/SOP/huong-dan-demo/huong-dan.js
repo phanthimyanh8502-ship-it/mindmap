@@ -331,7 +331,7 @@
         'Bảng Dịch vụ: dòng Giga trả trước 3 tháng có Tiền dịch vụ <b>675.000</b>, Phí hòa mạng <b>299.000</b> (tổng đơn 974.000đ).',
         'Bảng Thiết bị: Access Point AC1200T, Internet Hub AX1800C loại <b>Trang bị</b> 0đ: đơn SPF và phiếu thi công mang đúng 2 thiết bị này.',
         'Không có chính sách thỏa: App SOP không hiện gói, không tạo được đơn.'],
-      out: ['Đơn mẫu tool Don_SOP tạo trên App SOP ngày 09/12/2026: <b>Internet Giga · Gói 3T</b>, khách Gia đình, PTTT VNPay-QR. Bước 2 → 8 tạo đơn, bước 9 – 10 Hậu kỳ.', MPOL],
+      out: ['Đơn mẫu tạo trên App SOP ngày 09/12/2026: <b>Internet Giga · Gói 3T</b>, khách Gia đình, PTTT VNPay-QR. Bước 2 → 8 tạo đơn, bước 9 – 10 Hậu kỳ.', MPOL],
       data: [['Mã chính sách', 'INT.26120081 (PolicyId 28920)'], ['Loại', 'Chính sách giá nền - dịch vụ · Only · Internet'], ['Hiệu lực', '09/12/2026 → 31/12/2026'], ['Giá Giga', '1T 235.000 · 3T 675.000 · 6T 1.350.000 · 13T 2.700.000'], ['Phí hòa mạng', '299.000'], ['Thiết bị trang bị', 'Access Point AC1200T · Internet Hub AX1800C']],
       terms: TERMS },
 
@@ -500,8 +500,7 @@
       goal: 'Bán thêm cho khách <b>đã có hợp đồng</b>: thêm dịch vụ / thiết bị vào hợp đồng đó, không tạo hợp đồng mới, không qua báo giá.',
       shots: [shot('bm01-tab-ban-them.jpg', 'App SOP › Theo dõi đơn hàng › tab Bán thêm. Ảnh App SOP staging ngày 09/12/2026.', [
         [150, 135, 270, 195, 'Tab Bán thêm', '', 'b'], [442, 1066, 520, 1144, 'Bấm +', '', 'l']])],
-      act: ['Trang chủ › ô <b>Đơn hàng</b> › tab <b>Bán thêm</b> › bấm <b>+</b>.'],
-      warn: ['Tool Don_SOP chưa tạo được đơn bán thêm trên App (chỉ tạo qua Desktop): QC tự thao tác.'] },
+      act: ['Trang chủ › ô <b>Đơn hàng</b> › tab <b>Bán thêm</b> › bấm <b>+</b>.'] },
 
     { phase: 'Tạo đơn', t: 'Tìm hợp đồng theo số hợp đồng, mở hợp đồng, bấm + ở địa chỉ', src: 'real', who: 'qc',
       hit: ['contract'], rel: ['grp-sop'],

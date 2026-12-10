@@ -151,6 +151,28 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 .ch-card details summary .sv-n, .ch-card .sv-n { color: var(--muted); font-weight: 400; font-size: 12.5px; }
 .ch-card details ul { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
 .ch-card .sv-ch { font-weight: 600; margin-top: 6px; }
+.hw-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hw-top .hw-where { flex: 1; color: var(--muted); font-size: 13px; }
+.hw-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 4px 0 10px; }
+.hw-tabs[hidden] { display: none; }
+.hw-tabs button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 7px 14px; cursor: pointer; }
+.hw-tabs button[aria-selected="true"] { color: var(--focus); border-bottom-color: var(--focus); }
+.hw-head { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.hw-n { margin: 2px 0 8px; color: var(--muted); font-size: 12.5px; }
+.hw-steps { list-style: none; margin: 6px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.hw-steps li { display: flex; align-items: center; }
+.hw-steps li + li::before { content: ''; width: 10px; height: 1.5px; background: var(--line); margin-right: 4px; }
+.hw-steps button { font: inherit; font-size: 12px; min-width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums; }
+.hw-steps button.done { border-color: var(--b4); color: var(--b4); }
+.hw-steps button.cur { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
+.hw-card { border: 1px solid var(--line); border-left: 4px solid var(--b15); border-radius: 10px; padding: 12px 16px; background: color-mix(in srgb, var(--b15) 4%, var(--surface)); }
+.hw-card .hw-k { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.hw-card .hw-t { font-size: 16px; font-weight: 600; margin: 4px 0 2px; }
+.hw-card .hw-next { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.hw-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.hw-nav button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.hw-nav button.pri { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.hw-nav button:disabled { opacity: .45; cursor: default; }
 .ch-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ch-links li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .ch-links .op-name { font-weight: 600; }
@@ -541,7 +563,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
 .mn-br > .lk-open { align-self: flex-start; margin-top: auto; }
 </style>
 <!-- Chế độ demo lên đơn: giao diện chung ở _demo/, nội dung từng kênh ở <KÊNH>/huong-dan-demo/ (xem CLAUDE.md §6) -->
-<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css?v=2026121005">
+<link rel="stylesheet" href="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.css?v=2026121006">
 
 <div class="wrap">
   <header>
@@ -737,7 +759,7 @@ const DATA = {
 
     { id: 'channel', col: 2, t: 'Kênh bán', tag: '26 kênh', n: '15 kênh đang tạo được đơn · 11 kênh chưa dùng được', c: [
       { t: 'Sau khi tạo đơn (mọi kênh)', n: 'Đơn tạo xong sẽ có thông tin hợp đồng. Tùy PTTT mà sinh khoản thu và giao & lắp đặt', see: ['contract', 'receipt', 'deploy'] },
-      { id: 'grp-sop', t: 'Nhóm SOP', tag: '2 kênh', n: chNote('grp-sop'), c: [
+      { id: 'grp-sop', t: 'SOP - SalePlatform', tag: '2 kênh', n: chNote('grp-sop'), c: [
         { id: 'ch-desktop', t: 'Desktop', tag: 'ID 2', n: chNote('ch-desktop'), see: ['receipt', 'deploy'], c: [
           { t: 'Web SOP', url: 'https://portal-sop-stg.fpt.vn/user/login/basic-auth' },
           { t: 'Dịch vụ đang bán', tag: '19 dịch vụ', n: 'Bán mới + bán thêm. Không bán Prepaid 3', c: svc(SVC19) },
@@ -746,7 +768,6 @@ const DATA = {
             { t: 'Tạo đơn bán mới', steps: SOP_NEW, see: ['contract'] },
             { t: 'Tạo đơn bán thêm', steps: SOP_ADD, see: ['contract'] },
             SOP_QUOTE,
-            { t: 'Tool Don_SOP', tag: 'Tool QC · đang khảo sát', n: 'Tạo nhanh đơn test SOP. Desktop: gọi thẳng API Sale Platform. Mobile: điều khiển app SOP trên điện thoại Android thật cắm USB (adb). Kết quả lưu ở output/orders.csv', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'Xin người phát triển tool file khoá .cache/sp-keys.json và tài khoản test', 'cp .env.example .env, điền APP_USERNAME / APP_PASSWORD', 'npm run ui', 'Mở http://localhost:3008'] }
           ]}
         ]},
         { id: 'ch-mobile', t: 'Mobile', tag: 'ID 1', n: chNote('ch-mobile'), see: ['ch-desktop'], c: [
@@ -755,7 +776,6 @@ const DATA = {
             { t: 'Tạo đơn bán mới', steps: ['Menu Đơn hàng → tab bán mới', ...SOP_NEW], see: ['contract'] },
             { t: 'Tạo đơn bán thêm', steps: ['Menu Đơn hàng → tab bán thêm', ...SOP_ADD], see: ['contract'] },
             SOP_QUOTE,
-            { t: 'Tool tạo đơn App SOP', tag: 'Tool QC · đang phát triển', n: 'App SOP Order Tool: tạo nhanh đơn test của App SOP bằng cách gọi thẳng API Sale Platform, không cần mở app. Chạy giao diện web ở cổng 3008, kết quả lưu ở output/orders.csv', steps: ['Lấy thư mục App_SOP từ người phát triển tool', 'cp .env.example .env, điền tài khoản test', 'npm run ui', 'Mở http://localhost:3008 trên máy đang chạy tool'] }
           ]}
         ]}
       ]},
@@ -769,7 +789,6 @@ const DATA = {
             ]}
           ]},
           { id: 'ch-fptvn', t: 'DKOL · FPT.vn', tag: 'ID 4', n: chNote('ch-fptvn'), see: ['receipt', 'ptc', 'counter', 'vendor', 'nophieu'], c: [
-            { t: 'Tool Tao_DH', tag: 'Tool QC', n: 'Lên đơn từ staging.fpt.vn: nhập link gói → tạo đơn hàng → thanh toán (tại nhà / thẻ test / VietQR) → xem đơn', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định, thẻ test nếu cần', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3001'] },
             { t: 'Dịch vụ đang bán', tag: 'Bán mới + nâng cấp', n: 'Sale team: DKOL (KH vãng lai), CTV_sale (208), ANCS (239), Đối tác (238)', c: [
               { t: 'Bán mới', c: [
                 { t: 'KH vãng lai', tag: '11 dịch vụ', n: 'Như bán mới HiFPT, thêm HyperFast SA, bỏ thiết bị y tế', c: svc('Net, combo Net–Camera, combo Net–PayTV, TripleF Net–PayTV–Cam, Ultra Fast SA, FPT Play SA, HyperFast SA, Smart Home, Smart TV, thiết bị modem, Camera combo (lẻ)') },
@@ -792,7 +811,6 @@ const DATA = {
           { t: 'Dịch vụ đang bán', tag: '1 dịch vụ', c: svc('FPT Play Stands Alone') },
           { t: 'Cách tạo đơn', tag: 'Web FPL', c: [
             { t: 'Tạo đơn trên web FPL', steps: ['Mở link gói trên dev.fptplay.vn (vd /dich-vu/v-vip2)', 'Đăng nhập SĐT test bằng OTP mặc định môi trường dev', 'Chọn kỳ hạn, mã giảm giá (nếu có), PTTT', 'Nhấn Mua gói', 'Thanh toán bằng thẻ test', 'Kiểm tra trạng thái giao dịch và gói đã lên tài khoản'], url: 'https://dev.fptplay.vn' },
-            { t: 'Tool FPL', tag: 'Tool QC', n: 'FPT Play Order Tool: nhập link gói → tự đăng nhập OTP mặc định → tạo giao dịch → tự thanh toán thẻ test → xem trạng thái và gói trên tài khoản. Kết quả lưu ở output/orders.csv', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux) và Google Chrome (để tự thanh toán)', 'cp .env.example .env, điền SĐT test (FPL_PHONE) và thẻ test CARD_*', 'bash install.sh (hoặc npm run ui), không cần npm install', 'Mở http://localhost:3002', 'Nhập link gói → chọn kỳ hạn, PTTT → Mua gói → tick Tự thanh toán bằng thẻ test'] }
           ]},
           { t: 'Khoản thu & cọc', tag: 'Đã TT khi đăng ký', steps: ['Khách thanh toán khi đăng ký trên web FPL', 'Đăng ký thành công: hệ thống tạo đơn và khoản thu Đã thanh toán', 'Hệ thống nhập cọc', 'Xuất hóa đơn (delay 2 giờ)', 'Đã có cọc: hệ thống gạch nợ hóa đơn theo cọc'], see: ['receipt', 'invoice'] },
           { t: 'Thông tin xuất hóa đơn', n: 'Khách chọn có lấy hóa đơn; tự nhập 7 trường trong tối đa 2 giờ. Không lấy / quá 2h → dùng thông tin hợp đồng, ẩn nút Xuất hóa đơn', steps: ['Cách 1: tạo đơn thành công → thông báo có nút Xuất hóa đơn → khách nhấn nút để nhập thông tin', 'Cách 2: vào Tài khoản & cài đặt → Quản lý thanh toán và gói → Xuất hóa đơn', 'Nhập 7 trường thông tin xuất hóa đơn khách muốn (trong tối đa 2 giờ)'], see: ['contract'] },
@@ -800,7 +818,6 @@ const DATA = {
         ]}
       ]},
       { id: 'grp-tmdt', t: 'Nhóm TMĐT', tag: '2 kênh', n: chNote('grp-tmdt'), c: [
-        { t: 'Tool Don_TMDT', tag: 'Tool QC · đang thử nghiệm', n: 'Đăng nhập Access Token SPF Web Admin → nhập RefCode TikTok / Shopee → tra đơn → thử lại đơn lỗi / ngắt đơn cũ / tạo đơn mới với SĐT + địa chỉ → xem PĐK, HĐ, tiến độ queue → Quyết toán', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT mặc định nếu muốn', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3009'] },
         { id: 'ch-shopee', t: 'Shopee', tag: 'ID 20', n: chNote('ch-shopee'), see: ['tmdt', 'ptc', 'counter'], c: [
           { t: 'Dịch vụ đang bán', tag: '5 dịch vụ', n: 'Chỉ bán mới', c: svc('Internet, FPT Camera Only, FPT Play Stands Alone, FPT Play, Sản phẩm khác') },
           { t: 'Cách tạo đơn', tag: 'SPF Retry Order', c: [
@@ -923,7 +940,6 @@ const DATA = {
         { t: 'App HiFPT', n: 'Menu Thanh toán › Trả hộ ngay' },
         { t: 'Web FPT.vn', url: 'https://staging.fpt.vn/pay' },
         { t: 'SPF Web admin', n: 'Chi tiết đơn hàng › Receipt › Thanh toán online', see: ['order-info'], url: 'http://saleplatform-stag.fpt.net/web-admin/Account/Login' },
-        { t: 'Tool Thanh toán', tag: 'Tool QC', n: 'FPT.vn Bill Pay Tool: thanh toán khoản thu của hợp đồng test trên staging.fpt.vn/pay. Nhập số hợp đồng → chọn khoản thu → Thẻ Quốc Tế / Thẻ Nội địa → tool tự nhập thẻ test, OTP và kiểm tra tới khi Thành công. Thanh toán là thật trên staging: khoản thu đã trả không test lại được. Lịch sử lưu ở output/payments.csv', steps: ['Cần Node.js ≥ 20.12, Google Chrome, mạng công ty hoặc proxy công ty', 'cp .env.example .env (thẻ test tự lấy từ ../Tao_DH/.env, hoặc điền CARD_*)', 'bash install.sh (hoặc npm run ui)', 'Mở http://localhost:3006', 'Nhập số hợp đồng → Thanh toán → chọn khoản thu, PTTT → Thanh toán'] },
         { t: 'Thẻ test thanh toán (STG)', tag: '2 loại thẻ', c: [
           { t: 'Thẻ tín dụng', tag: 'VISA · Mastercard', steps: ['VISA: 4000000000001091', 'Mastercard: 5200000000001096', 'Tên chủ thẻ: NGUYEN VAN A', 'Hiệu lực thẻ: 12/26', 'CVV: 111', 'Pass: 1234'] },
           { t: 'Thẻ nội địa', steps: ['Số thẻ: 9704 0000 0000 0018', 'Tên chủ thẻ: NGUYEN VAN A', 'Ngày phát hành: 03/07', 'OTP: otp'] }
@@ -994,7 +1010,6 @@ const DATA = {
             { t: 'Sale', n: 'Nhân viên bán hàng. Chỉ thiết bị lẻ quản lý MAC' }
           ]},
           { t: 'Có shipper giao hàng', steps: ['Quản lý chuỗi cung ứng › Giao dịch thiết bị → tìm HĐ', 'Nhận xử lý phiếu', 'Chọn kho xuất KTN test', 'Đề nghị xuất vật tư', 'SCM: Quản lý kho › Nhập kho › Tạo phiếu nhập hàng cần giao, kho KTN test MAC', 'SCM: Xác nhận tạm ứng từ Inside', 'Phiếu giao dịch thiết bị → Lưu và đóng hàng', 'GHTK: Thông tin tài khoản › Cấu hình API', 'Webhook → Test → nhập mã vận đơn', 'Cập nhật trạng thái 5'], c: [
-            { t: 'Tool GH Quầy', tag: 'Tool QC · đang thử nghiệm', n: 'Nhập số HĐ → nhận xử lý phiếu, tạm ứng vật tư (Fox ERP) → phiếu nhập MAC, xác nhận tạm ứng (SCM) → GHTK, đóng hàng → đẩy trạng thái vận đơn (GHTK lab)', steps: ['Cần Node.js ≥ 20.12 (Ubuntu / Linux)', 'cp .env.example .env, điền SĐT kho (STOCK_PHONE)', 'bash install.sh (hoặc npm install && npm run ui)', 'Mở http://localhost:3004'] }
           ]},
           { t: 'Không có shipper', c: [
             { t: 'Đã có MAC', steps: ['Giao dịch thiết bị → tìm HĐ', 'Đối tác Bến Thành, Tổ 300', 'Chỉnh sửa → chọn danh sách MAC → Lưu', 'Kết quả xử lý Hoàn tất', 'Xác nhận'] },
@@ -1006,7 +1021,6 @@ const DATA = {
             { t: 'NCC', tag: 'Samsung / Sony / Casper', n: 'Chủ thể: nhà cung cấp. Chỉ thiết bị lẻ mua từ NCC bán lại (TV…)' }
           ]},
           { t: 'Hoàn tất đơn Vendor', tag: 'Fox ERP · Quản lý NCU', n: 'Cập nhật tình trạng phiếu giao hàng NCU: Chưa giao hàng → Đang giao hàng → Đã hoàn tất', steps: ['Fox ERP portal → mở ứng dụng Quản lý NCU', 'Giao hàng, triển khai NCU › tab Quản lý phiếu giao hàng → chờ danh sách tải (1–2 phút), tìm phiếu theo mã đơn hàng FTEL', 'Bấm dấu tích xanh cột Giao hàng: Chưa giao hàng → Đang giao hàng → Xác nhận', 'Popup Xác nhận giao hàng: nhập Hóa đơn NCU, ngày HĐ NCU, tệp hóa đơn điện tử, Hóa đơn FTEL → Xác nhận', 'Bấm dấu tích xanh lần nữa: Đang giao hàng → Đã hoàn tất → Xác nhận'], c: [
-            { t: 'Tool GH Vendor', tag: 'Tool QC', n: 'Chạy nhanh luồng cập nhật phiếu giao hàng NCU trên Fox ERP: nhập mã đơn hàng FTEL → tool tự chuyển Đang giao hàng (kèm hóa đơn) → Đã hoàn tất. Kết quả lưu ở output/runs.csv', steps: ['Cần Node.js ≥ 20.12 và Google Chrome (hoặc Edge)', 'npm install rồi npm run ui (hoặc bash install.sh)', 'Mở http://localhost:3005, bấm Fox ERP để đăng nhập lần đầu', 'Nhập mã đơn hàng FTEL, chọn Chạy tới Đã hoàn tất → Chạy'] }
           ]}
         ]}
       ]},
@@ -1182,7 +1196,7 @@ const W = 210, H = 82; // ô chủ thể cao hơn để mô tả công dụng (2
 // Sơ đồ rút gọn: kênh (SOP, TMĐT gom thành 1 ô nhóm) → Đơn hàng → các đầu ra → Xuất hóa đơn → Gạch nợ; ô phụ (chính sách, hủy, 3 tool vật tư)
 // Chữ trên đường nối chỉ hiện khi rê chuột vào ô. Mỗi ô kênh ghi rule chính của kênh
 const FCH = [
-  ['grp-sop',    'SOP · Desktop, Mobile', chCardNote('grp-sop')],
+  ['grp-sop',    'SOP - SalePlatform', chCardNote('grp-sop')],   // QC 10/12/2026: không ghi Desktop, Mobile trên sơ đồ
   ['ch-hifpt',   'DKOL · HiFPT',       chCardNote('ch-hifpt')],
   ['ch-fptvn',   'DKOL · FPT.vn',      chCardNote('ch-fptvn')],
   ['ch-am',      'DKOL · AM',          chCardNote('ch-am')],
@@ -2201,7 +2215,11 @@ function fillServices(node, tab) {
   const act = el('div', 'fcm-act');
   if (guide.length) {
     const b = el('button', 'how-btn primary', '📋 Cách tạo đơn'); b.type = 'button';
-    b.addEventListener('click', () => openHow('Cách tạo đơn · ' + node.t, guide));
+    b.addEventListener('click', () => {   // cùng giao diện kiểu demo với thẻ Cách tạo đơn ở tab Tổng quan
+      const m = document.getElementById('howModal'), body = document.getElementById('howBody');
+      document.getElementById('howTitle').textContent = 'Cách tạo đơn · ' + node.t;
+      body.replaceChildren(howStepper(node, guide)); HOW_BACK = document.activeElement; m.hidden = false; body.scrollTo(0, 0); document.getElementById('howClose').focus();
+    });
     act.append(b);
   }
   if (act.childElementCount) box.append(act);
@@ -2252,14 +2270,16 @@ function servicesBlock(node, tab) {
 function channelOverview(node) {
   const wrap = el('div', 'ch-ov');
   const card = (icon, title, cls) => { const c = el('section', 'ch-card' + (cls ? ' ' + cls : '')); c.append(el('h4', null, icon + ' ' + title)); wrap.append(c); return c; };
-  const chans = node.id.startsWith('ch-') ? [node] : (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
+  // SOP - SalePlatform: 1 kênh trên mindmap (QC 10/12/2026: bỏ thông tin Desktop, Mobile) ⇒ lấy dữ liệu kênh Desktop, không tách từng kênh
+  const one = CH_ONE[node.id] && NODES[CH_ONE[node.id]];
+  const chans = one ? [one] : node.id.startsWith('ch-') ? [node] : (node.c || []).filter(c => c.id && c.id.startsWith('ch-'));
   // Giới thiệu: ai tạo đơn · owner · nơi tạo của kênh (nhóm kênh: từng kênh 1 dòng)
   const c0 = card('🧭', 'Giới thiệu', 'wide');
-  [node.id.startsWith('grp-') ? node : null, ...chans].filter(Boolean).forEach(ch => {
+  [node.id.startsWith('grp-') ? node : null, ...(one ? [] : chans)].filter(Boolean).forEach(ch => {
     const r = el('div', 'ch-row'); r.append(el('b', null, ch.t + ': '), chNote(ch.id)); c0.append(r);
   });
   // Dịch vụ đang bán: mở sẵn
-  const det = servicesBlock(node, null), c1 = card('🛒', 'Dịch vụ đang bán');
+  const det = servicesBlock(one || node, null), c1 = card('🛒', 'Dịch vụ đang bán');
   if (det) { det.open = true; c1.append(det); } else c1.append(el('p', 'ch-none', 'Chưa có thông tin dịch vụ đang bán.'));
   // Link tool thao tác: mục có link / menu trong nhánh của kênh (+ tool của nhóm), không lấy mục chỉ trỏ sang chủ thể khác
   const c2 = card('🔗', 'Link tool thao tác'), seen = new Set(), rows = [];
@@ -2269,11 +2289,8 @@ function channelOverview(node) {
     if (k.c) walk(k);
   });
   if (grp && grp.id && grp.id.startsWith('grp-')) (grp.c || []).filter(k => k.url || k.menus).forEach(k => { if (!seen.has(k.url || k.t)) { seen.add(k.url || k.t); rows.push(k); } });
-  walk(node);
-  // Tool QC: của chính kênh + tool chung của nhóm (mục con trực tiếp của nhóm), không lấy tool của kênh khác cùng nhóm
-  const isQc = k => /^Tool /.test(k.t) && k.steps, qcTools = grp && grp.id && grp.id.startsWith('grp-') && grp !== node ? (grp.c || []).filter(isQc) : [];
-  (function w(n) { (n.c || []).forEach(k => { if (isQc(k)) { if (!qcTools.includes(k)) qcTools.push(k); } else w(k); }); })(node);
-  if (rows.length || qcTools.length) {
+  walk(one || node);
+  if (rows.length) {
     const ul = el('ul', 'ch-links');
     rows.forEach(k => {
       const li = el('li'); li.append(el('span', 'op-name', k.t.replace(/^Tạo đơn trên /, '')));
@@ -2283,12 +2300,65 @@ function channelOverview(node) {
       if (/cần host/i.test(k.tag || '')) li.append(el('span', 'tag', 'Cần host'));
       ul.append(li);
     });
-    qcTools.forEach(k => { const li = el('li'); li.append(el('span', 'op-name', k.t), el('span', 'op-menu', (k.tag || 'Tool QC') + ' · cách chạy xem ở Cách tạo đơn')); ul.append(li); });
     c2.append(ul);
   } else c2.append(el('p', 'ch-none', 'Chưa ghi link tool cho kênh này.'));
   // Cách tạo đơn: nội dung như popup Cách tạo đơn
-  const guide = howToData(node, chans), c3 = card('📋', 'Cách tạo đơn', 'wide');
-  if (guide.length) c3.append(howView(guide)); else c3.append(el('p', 'ch-none', 'Chưa có hướng dẫn tạo đơn.'));
+  const guide = howToData(one || node, chans), c3 = card('📋', 'Cách tạo đơn', 'wide');
+  if (guide.length) c3.append(howStepper(node, guide)); else c3.append(el('p', 'ch-none', 'Chưa có hướng dẫn tạo đơn.'));
+  return wrap;
+}
+const CH_ONE = { 'grp-sop': 'ch-desktop' };
+/* Cách tạo đơn kiểu demo: chọn tình huống (Bán mới / Bán thêm…) → dải số bước → xem từng bước, Bước trước / Bước tiếp.
+   Kênh có hướng dẫn demo (window.GD_GUIDES) thì thêm nút ▶ Xem demo có ảnh (đóng popup, mở khung demo) */
+function howStepper(node, guide) {
+  const wrap = el('div', 'hw');
+  const chs = howChannels(guide), c = chs[0];
+  const top = el('div', 'hw-top');
+  top.append(el('span', 'hw-where', [c.tag ? 'Tạo đơn trên ' + c.tag : '', c.note].filter(Boolean).join(' · ')));
+  if (c.web) { const a = el('a', 'how-btn', 'Mở ' + c.web.t + ' ↗'); a.href = c.web.url; a.target = '_blank'; a.rel = 'noopener'; top.append(a); }
+  const al = (window.GD_DEMO_CONFIG && GD_DEMO_CONFIG.alias) || {}, G = window.GD_GUIDES || {};
+  const gk = Object.keys(G).filter(k => G[k].node === node.id || al[G[k].node] === node.id);
+  if (gk.length && window.gdDemo) {
+    const b = el('button', 'how-btn primary', '▶ Xem demo có ảnh'); b.type = 'button';
+    b.addEventListener('click', () => { closeFlowModal(); gdDemo.open(gk[0]); });
+    top.append(b);
+  }
+  wrap.append(top);
+  if (c.calls.length) {
+    const box = el('div', 'how-call'); box.append(el('b', null, '⚑ Trước khi bắt đầu'));
+    c.calls.forEach(k => {
+      const it = el('div', 'how-call-it'); if (k.t !== 'Bắt đầu') it.append(el('span', 'k', k.t));
+      if (k.n) it.append(el('span', null, k.n));
+      if (k.steps) { const ol = el('ol', 'st-mini'); k.steps.forEach(x => ol.append(el('li', null, x))); it.append(ol); }
+      box.append(it);
+    });
+    wrap.append(box);
+  }
+  const scen = c.tabs.filter(t => !/^Tool /.test(t.t));
+  if (!scen.length) { wrap.append(el('p', 'ch-none', 'Chưa có hướng dẫn chi tiết.')); return wrap; }
+  const tabs = el('div', 'hw-tabs'), body = el('div', 'hw-body');
+  tabs.setAttribute('role', 'tablist'); tabs.hidden = scen.length < 2;
+  const show = (ti, si) => {
+    [...tabs.children].forEach((b, j) => b.setAttribute('aria-selected', String(j === ti)));
+    const t = scen[ti], steps = t.steps || [];
+    body.replaceChildren();
+    const head = el('div', 'hw-head'); head.append(el('b', null, t.t)); if (t.tag) head.append(el('span', 'tag', t.tag)); body.append(head);
+    if (t.n) body.append(el('p', 'hw-n', t.n));
+    if (!steps.length) { if (t.url) { const a = el('a', 'how-btn', 'Mở trang ↗'); a.href = t.url; a.target = '_blank'; a.rel = 'noopener'; body.append(a); } return; }
+    const strip = el('ol', 'hw-steps');
+    steps.forEach((x, k) => { const li = el('li'), b = el('button', k < si ? 'done' : k === si ? 'cur' : '', String(k + 1)); b.type = 'button'; b.title = x; b.addEventListener('click', () => show(ti, k)); li.append(b); strip.append(li); });
+    const cardEl = el('div', 'hw-card');
+    cardEl.append(el('div', 'hw-k', 'Bước ' + (si + 1) + ' / ' + steps.length), el('div', 'hw-t', steps[si]));
+    if (si + 1 < steps.length) cardEl.append(el('div', 'hw-next', 'Tiếp theo: ' + steps[si + 1]));
+    const nav = el('div', 'hw-nav');
+    const prev = el('button', null, '← Bước trước'), next = el('button', 'pri', si + 1 < steps.length ? 'Bước tiếp →' : '✓ Xong');
+    prev.type = next.type = 'button'; prev.disabled = si === 0; next.disabled = si + 1 >= steps.length;
+    prev.addEventListener('click', () => show(ti, si - 1)); next.addEventListener('click', () => show(ti, si + 1));
+    nav.append(prev, next);
+    body.append(strip, cardEl, nav);
+  };
+  scen.forEach((t, i) => { const b = el('button', null, HOW_ICON(t) + (/^Tạo đơn bán /.test(t.t) ? t.t.replace(/^Tạo đơn bán /, 'Bán ') : t.t)); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => show(i, 0)); tabs.append(b); });
+  wrap.append(tabs, body); show(0, 0);
   return wrap;
 }
 /* Popup kênh bán có 2 tab: 📋 Tổng quan (channelOverview) · 🔀 Workflow (sơ đồ luồng bán hàng). Chủ thể: thanh tab nằm trong trang so-do-chi-tiet.html */
@@ -2403,20 +2473,15 @@ const HOW = {
   'counter-done': () => {
     const c = NODES.counter.c || [];
     const ship = c.find(k => k.t === 'Có shipper giao hàng'), noShip = c.find(k => k.t === 'Không có shipper');
-    const tool = ship && (ship.c || []).find(k => /^Tool /.test(k.t));
-    const tabs = [];
-    tabs.push({ note: 1, t: 'Kênh áp dụng', n: 'Tool GH Quầy áp dụng cho đơn DKOL, chưa áp dụng cho đơn SOP (Desktop, Mobile).' });
-    tabs.push({ note: 1, t: 'Trường hợp hỗ trợ', n: 'Tool mới hỗ trợ CÓ shipper giao hàng. KHÔNG có shipper giao hàng chưa có tool: làm tay theo tab Không shipper.' });
+    const tabs = [];   // tool QC tự phát triển (GH Quầy) đã bỏ khỏi mindmap (QC yêu cầu 10/12/2026)
     if (ship) tabs.push({ t: 'Có shipper giao hàng', steps: ship.steps, n: ship.n });
-    if (tool) tabs.push({ ...tool, t: 'Tool GH Quầy', n: 'Chỉ dùng cho trường hợp có shipper giao hàng. ' + (tool.n || '') });
-    (noShip && noShip.c || []).forEach(k => tabs.push({ t: 'Không shipper · ' + k.t, steps: k.steps, n: [k.n, 'Làm tay: chưa có tool cho trường hợp không có shipper.'].filter(Boolean).join(' · ') }));
+    (noShip && noShip.c || []).forEach(k => tabs.push({ t: 'Không shipper · ' + k.t, steps: k.steps, n: k.n }));
     return { title: 'Hoàn tất phiếu giao dịch thiết bị tại quầy', head: 'Hoàn tất phiếu quầy', tabs };
   },
   'vendor-done': () => {
     const d = (NODES.vendor.c || []).find(k => k.t === 'Hoàn tất đơn Vendor');
     if (!d) return null;
-    const tool = (d.c || []).find(k => /^Tool /.test(k.t));
-    return { title: 'Hoàn tất phiếu giao hàng NCC', head: 'Hoàn tất phiếu giao hàng NCC', tabs: [{ t: 'Thao tác trên Fox ERP', tag: d.tag, n: d.n, steps: d.steps }, ...(tool ? [tool] : [])] };
+    return { title: 'Hoàn tất phiếu giao hàng NCC', head: 'Hoàn tất phiếu giao hàng NCC', tabs: [{ t: 'Thao tác trên Fox ERP', tag: d.tag, n: d.n, steps: d.steps }] };
   }
 };
 function openHowKey(key) {
@@ -3337,11 +3402,11 @@ setView(savedView);
 </script>
 <!-- Chế độ demo lên đơn (CLAUDE.md §6). Ô DKOL của hướng dẫn FPT.vn trên v2 là ch-fptvn -->
 <script>window.GD_DEMO_CONFIG = { alias: { 'ch-dkol': 'ch-fptvn', 'ch-tiktok': 'grp-tmdt' } };</script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/huong-dan.js?v=2026121005"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/huong-dan.js?v=2026121005"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/HIFPT/huong-dan-demo/huong-dan.js?v=2026121005"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js?v=2026121005"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/CRM/huong-dan-demo/huong-dan.js?v=2026121005"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/TIKTOK/huong-dan-demo/huong-dan.js?v=2026121005"></script>
-<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121005"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/huong-dan.js?v=2026121006"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/huong-dan.js?v=2026121006"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/DKOL/HIFPT/huong-dan-demo/huong-dan.js?v=2026121006"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/FPL/huong-dan-demo/huong-dan.js?v=2026121006"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/CRM/huong-dan-demo/huong-dan.js?v=2026121006"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/TIKTOK/huong-dan-demo/huong-dan.js?v=2026121006"></script>
+<script src="nghiep-vu/01-DON-HANG/kenh-ban/_demo/demo.js?v=2026121006"></script>
 </html>
