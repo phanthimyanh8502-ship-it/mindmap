@@ -40,7 +40,7 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
   const onlyFlow = new URLSearchParams(location.search).get('only') === 'flow';
   if (onlyFlow) viewBar.hidden = true;
   // Tab sơ đồ chính: Tổng quan / Mục đích đã ở chế độ Tổng quan nên Workflow chỉ giữ phần còn lại (Luồng chính, lưu ý)
-  const flowDesc = (t, i) => i ? t.desc : String(t.desc || '').split('\n').filter(l => !/^(Tổng quan|Mục đích):/.test(l)).join('\n');
+  const flowDesc = (t, i) => i ? t.desc : String(t.desc || '').split('\n').filter(l => !/^(Tổng quan|Mục đích|Dự án|Owner):/.test(l)).join('\n');
   const pick = i => {
     [...bar.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
     const t = tabs[i];
@@ -103,8 +103,8 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     const wrap = el('section', 'doc-md doc-sum sd-sum');
     wrap.append(el('p', 'doc-src', 'nghiep-vu/' + folder + '/'));
     const card = (icon, title, sub, cls) => { const c = el('section', 'doc-card' + (cls ? ' ' + cls : '')); c.append(el('h3', null, icon + ' ' + title)); if (sub) c.append(el('p', 'doc-sub', sub)); wrap.append(c); return c; };
-    // Giới thiệu: dòng Tổng quan / Mục đích trong mô tả sơ đồ chính
-    const intro = String(F.desc || '').split('\n').filter(l => /^(Tổng quan|Mục đích):/.test(l)).join('\n');
+    // Giới thiệu: dòng Tổng quan / Mục đích / Dự án / Owner trong mô tả sơ đồ chính (Dự án, Owner chỉ có khi tài liệu gốc / QC cung cấp)
+    const intro = String(F.desc || '').split('\n').filter(l => /^(Tổng quan|Mục đích|Dự án|Owner):/.test(l)).join('\n');
     // Link thao tác: tool ở "### Tool thao tác, cập nhật" (không có thì "### Tool test nhanh") của input/README.md — tên tool · đường dẫn menu (›) · link STG
     const toolSub = name => { const m = new RegExp('^###\\s+' + name + '[^\\n]*\\n([\\s\\S]*?)(?=^###?\\s|(?![\\s\\S]))', 'mi').exec(docSection(inp, 'Tool')); return m ? m[1] : ''; };
     const opLinks = (toolSub('Tool thao tác') || toolSub('Tool test nhanh')).split('\n').map(l => {

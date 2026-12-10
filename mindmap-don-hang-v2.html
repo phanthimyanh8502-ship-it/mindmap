@@ -1713,9 +1713,9 @@ function drawLegend(def, ES, hasSub) {
 function setDesc(box, text) {
   box.replaceChildren();
   const lines = String(text || '').split('\n').filter(Boolean);
-  if (lines.length < 2 && !/^(Tổng quan|Mục đích|Luồng chính):/.test(lines[0] || '')) { box.textContent = text || ''; return; }
+  if (lines.length < 2 && !/^(Tổng quan|Mục đích|Dự án|Owner|Luồng chính):/.test(lines[0] || '')) { box.textContent = text || ''; return; }
   lines.forEach(l => {
-    const m = /^(Tổng quan|Mục đích|Luồng chính):\s*(.*)$/.exec(l), row = el('div', 'desc-row' + (m ? '' : ' desc-warn'));
+    const m = /^(Tổng quan|Mục đích|Dự án|Owner|Luồng chính):\s*(.*)$/.exec(l), row = el('div', 'desc-row' + (m ? '' : ' desc-warn'));
     if (m) { row.append(el('b', null, m[1] + ': '), m[2]); } else row.textContent = l;
     box.append(row);
   });
