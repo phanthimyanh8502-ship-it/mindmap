@@ -5,6 +5,7 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 ## Tool
 
 ### Tool thao tác, cập nhật
+- **Inside** — Inside new v5 › Thông tin chung › Triển khai: phân tuyến, phân công phiếu thi công · Quản lý hợp đồng › HĐ NOT OK V3 › PTC NOT OK: hủy phiếu thi công hoặc chuyển thi công lại.
 - **App MobiX** — nhân sự TIN/PNC hoàn tất phiếu thi công (TIN/PNC, TIN/PNC giao hàng, FTI).
 - **Tool quầy (QLVT)** — Fox ERP › Quản lý chuỗi cung ứng › Giao dịch thiết bị — hoàn tất phiếu giao dịch thiết bị tại quầy (Quầy, Sale).
 - **M-Vendor trên Fox ERP** — Quản lý NCU › Giao hàng, triển khai NCU — hoàn tất phiếu giao hàng NCC. https://fox-erp-stag.fpt.net/
@@ -12,6 +13,9 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 ### Tool test nhanh
 - **SPF Web admin** — Chi tiết đơn hàng › PTC › Hoàn tất PTC — hoàn tất phiếu thi công (TIN/PNC, TIN/PNC giao hàng, FTI). http://saleplatform-stag.fpt.net/web-admin/Account/Login
 - **Partner portal** — Bypass — bypass điều kiện hoàn tất PTC (tối đa 24 giờ). http://partner-stag.fpt.net/pt-portal/bypass
+
+### Tool kiểm tra
+- **Inside new v5** — Thông tin chung › Triển khai — nhập số hợp đồng, kiểm tra phiếu thi công và trạng thái.
 
 ## Thao tác
 
