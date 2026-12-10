@@ -1292,7 +1292,7 @@ const FE = [
   { a: 'receipt', b: 'invoice', l: 'Đã thanh toán', note: ['⚡ xuất HĐ dịch vụ'], main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
   // Nhãn Đã giao hàng đặt dưới đường. end.at = 'lane': khung Kết thúc nằm thẳng hàng sau góc rẽ của đường (đường đi thẳng vào khung, rẽ lên Hóa đơn); end.x = mép trái khung
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['⚡ xuất HĐ thiết bị'], lx: 852, ly: 399, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['⚡ xuất HĐ thiết bị'], nx: 943, ny: 318, lx: 826, ly: 361, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
   { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   // Vật tư cung cấp cho Giao & lắp đặt (QC 10/12/2026): rev = mũi tên chỉ về ô nguồn (Giao & lắp đặt), màu theo ô vật tư
   { a: 'deploy', b: 'mat-ptc', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
@@ -3162,7 +3162,7 @@ function buildFlow() {
     g.append(sv('path', { d, [e.rev ? 'marker-start' : 'marker-end']: 'url(#arr)', style: 'stroke: var(--ec)' }));
     if (e.l) { const tx = sv('text', { x: e.lx ?? lx, y: e.ly ?? ly, 'text-anchor': e.anchor || anchor }, e.l); g.append(tx); labels.push([g, tx]); }
     // Ghi chú thêm của đường (e.note: các dòng), chữ nhỏ nghiêng nằm ngay trên nhãn
-    (e.note || []).forEach((t, i, a) => { const tx = sv('text', { class: 'enote', x: e.lx ?? lx, y: (e.ly ?? ly) - 13 * (a.length - i), 'text-anchor': e.anchor || anchor }, t); g.append(tx); labels.push([g, tx]); });
+    (e.note || []).forEach((t, i, a) => { const tx = sv('text', { class: 'enote', x: e.nx ?? e.lx ?? lx, y: e.ny != null ? e.ny + 13 * i : (e.ly ?? ly) - 13 * (a.length - i), 'text-anchor': e.nx != null ? 'start' : e.anchor || anchor }, t);   /* nx/ny: ghi chú đặt riêng (vd cạnh đoạn đi lên) */ g.append(tx); labels.push([g, tx]); });
     // Bước nằm trên đường nối (vd Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
     if (e.pill) pills.push({ e, A, B, stroke });
     if (e.end) ends.push({ e, lineY: A.y + A.h / 2 + (e.fy || 0), lane: e.lane, stroke });
