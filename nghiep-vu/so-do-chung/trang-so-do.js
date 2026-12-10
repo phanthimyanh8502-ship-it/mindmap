@@ -105,10 +105,37 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
     const card = (icon, title, sub, cls) => { const c = el('section', 'doc-card' + (cls ? ' ' + cls : '')); c.append(el('h3', null, icon + ' ' + title)); if (sub) c.append(el('p', 'doc-sub', sub)); wrap.append(c); return c; };
     // Giới thiệu: dòng Tổng quan / Mục đích / Dự án / Owner trong mô tả sơ đồ chính (Dự án, Owner chỉ có khi tài liệu gốc / QC cung cấp)
     const intro = String(F.desc || '').split('\n').filter(l => /^(Tổng quan|Mục đích|Dự án|Owner):/.test(l)).join('\n');
-    // Giới thiệu: chỉ Tổng quan, Mục đích, Dự án, Owner (QC 10/12/2026 bỏ dòng Link thao tác: tool đã có ở thẻ Tool)
-    if (intro) { const c0 = card('🧭', 'Giới thiệu', '', 'doc-intro'), d = el('div', 'sd-intro'); setDesc(d, intro); c0.append(d); }
+    // Link thao tác: tool ở "### Tool thao tác, cập nhật" (không có thì "### Tool test nhanh") của input/README.md — tên tool · đường dẫn menu (›) · link STG
+    const toolSub = name => { const m = new RegExp('^###\\s+' + name + '[^\\n]*\\n([\\s\\S]*?)(?=^###?\\s|(?![\\s\\S]))', 'mi').exec(docSection(inp, 'Tool')); return m ? m[1] : ''; };
+    const opName = toolSub('Tool thao tác') ? 'Tool thao tác' : 'Tool test nhanh';
+    const opLinks = toolSub(opName).split('\n').map(l => {
+      const m = /^\s*[-*]\s+\*\*(.+?)\*\*(.*)$/.exec(l); if (!m) return null;
+      const url = (/https?:\/\/[^\s)]+/.exec(m[2]) || [''])[0].replace(/[.,;]+$/, '');
+      const seg = m[2].split(/\s+—\s+/).map(x => x.trim()).filter(x => x && !/https?:/.test(x));
+      // Menu: đoạn có "›", hoặc đoạn đầu ngắn viết hoa (vd "Service Request"); bỏ đoạn mô tả
+      const menu = seg.find(x => x.includes('›')) || (seg[0] && seg[0].length <= 40 && /^[A-ZÀ-ỸĐ]/.test(seg[0]) ? seg[0] : '');
+      return url || menu ? { name: m[1], menu, url, host: /cần host/i.test(m[2]) } : null;
+    }).filter(Boolean);
+    if (intro || opLinks.length) {
+      const c0 = card('🧭', 'Giới thiệu', '', 'doc-intro'), d = el('div', 'sd-intro'); setDesc(d, intro); c0.append(d);
+      if (opLinks.length) {
+        const row = el('div', 'desc-row sd-oplinks'); row.append(el('b', null, 'Link thao tác:'));
+        const ul = el('ul');
+        opLinks.forEach(x => {
+          const li = el('li'); li.append(el('span', 'op-name', x.name));
+          if (x.menu) li.append(el('span', 'op-menu', x.menu));
+          if (x.url) { const a = el('a', 'op-url', '↗ ' + x.url.replace(/^https?:\/\//, '').replace(/\/$/, '')); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); }
+          if (x.host) li.append(el('span', 'tag', 'Cần host'));
+          ul.append(li);
+        });
+        row.append(ul); c0.append(row);
+      }
+    }
     const sTool = docSection(inp, 'Tool'), sOps = docSection(inp, 'Thao tác'), sMain = docSection(inp, 'Ý chính tài liệu'), sSrc = docSection(inp, 'Nguồn'), sBiz = docSection(inp, 'Nghiệp vụ chính');
-    if (sTool) md(card('🛠', 'Tool'), sTool);
+    // Link STG chỉ hiện 1 nơi (QC 10/12/2026): nhóm tool đã lên "Link thao tác" ở Giới thiệu thì thẻ Tool bỏ đường link, giữ tên tool + menu + mô tả
+    const noUrl = txt => txt.replace(new RegExp('(^###\\s+' + opName + '[^\\n]*\\n)([\\s\\S]*?)(?=^###?\\s|(?![\\s\\S]))', 'mi'),
+      (m, h, body) => h + body.replace(/\s*(?:—\s*)?<?https?:\/\/[^\s)>]+>?\.?/g, '').replace(/\s+—\s*$/gm, ''));
+    if (sTool) md(card('🛠', 'Tool'), opLinks.some(x => x.url) ? noUrl(sTool) : sTool);
     if (sOps) md(card('▶', 'Thao tác'), sOps);
     if (!sTool && !sMain && !sBiz && !inp) {
       wrap.append(el('p', 'doc-none doc-empty', 'Chưa có tài liệu cho mục này. Xem luồng ở tab 🔀 Workflow.'));
