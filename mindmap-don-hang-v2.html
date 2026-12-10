@@ -1307,11 +1307,12 @@ const FE = [
   { a: 'order', b: 'minutes', main: 1 },
   { a: 'order', b: 'cancel', l: 'Khách hủy đơn', lane: 556, lx: 548, ly: 580, anchor: 'end' },
   // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho chữ Thanh toán trên đường Khoản thu → Xuất hóa đơn
-  { a: 'contract', b: 'invoice', l: 'Cung cấp thông tin khách hàng', main: 1, lane: 937 },
-  { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
+  // Vào Hóa đơn (QC 10/12/2026): Hợp đồng chỉ cung cấp dữ liệu (nét chấm, vào từ trên); Khoản thu, Giao & lắp đặt là điều kiện kích hoạt xuất hóa đơn (nét liền, ghi chú loại hóa đơn)
+  { a: 'contract', b: 'invoice', l: 'Cung cấp thông tin khách hàng', d: 'M816,138 H1050 V211', lx: 824, ly: 131, anchor: 'start' },
+  { a: 'receipt', b: 'invoice', l: 'Đã thanh toán', note: ['⚡ xuất HĐ dịch vụ'], main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
   // Nhãn Đã giao hàng đặt dưới đường. end.at = 'lane': khung Kết thúc nằm thẳng hàng sau góc rẽ của đường (đường đi thẳng vào khung, rẽ lên Hóa đơn); end.x = mép trái khung
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', lx: 852, ly: 386, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['⚡ xuất HĐ thiết bị'], lx: 852, ly: 399, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
   { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192, lx: 1186, ly: 192, anchor: 'end' },   // chữ ở khe giữa ô Hủy đơn và Hóa đơn
   // Vật tư cung cấp cho Giao & lắp đặt (QC 10/12/2026): rev = mũi tên chỉ về ô nguồn (Giao & lắp đặt), màu theo ô vật tư

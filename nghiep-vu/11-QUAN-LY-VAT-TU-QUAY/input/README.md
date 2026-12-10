@@ -28,6 +28,13 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 1. Vào Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi, tìm theo hợp đồng hoặc phiếu thu hồi.
 2. Cập nhật kết quả thu hồi → nhập kho thu hồi.
 
+## Nghiệp vụ chính
+
+- Luồng vật tư quầy: giao dịch viên đề nghị tạm ứng ⇒ thủ kho xác nhận trên SCM ⇒ giao thiết bị cho khách ⇒ hoàn ứng (kế toán xác nhận).
+- Giao dịch thiết bị tại quầy gồm bán, thuê, đổi bảo hành, đổi mới; xong thì cập nhật hóa đơn và hoàn tất phiếu.
+- Phiếu giao tại quầy của đơn SPF là phiếu bán thiết bị, lấy vật tư từ tool này.
+- Hoàn tất phiếu không có shipper: có MAC thì hoàn tất ngay, chưa có MAC thì tạm ứng và tạo MAC trước.
+
 ## Ý chính tài liệu
 
 ### `ISC_INSIDE_Retail-Counter-V1.0_URD_V1.0_18072024.docx`

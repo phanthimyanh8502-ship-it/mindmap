@@ -40,6 +40,13 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 ### Kiểm tra tiền trả trước (người dùng)
 1. Vào Inside › Quản lý kế toán › Cước trả trước › Tra cứu new, tìm theo hợp đồng, xem tiền trả trước đã được add sau khi hóa đơn gạch nợ xong.
 
+## Nghiệp vụ chính
+
+- Khách thanh toán ⇒ khoản thu Đã thanh toán ⇒ tiền vào cọc ⇒ xuất hóa đơn ⇒ hệ thống gạch nợ hóa đơn bằng cọc.
+- Đơn Shopee, TikTok gạch nợ tạm theo Paid; sàn quyết toán thì gạch nợ thật.
+- Hóa đơn Đã gạch nợ khi tổng tiền đã trả bằng tổng tiền hóa đơn.
+- Sau khi xuất hóa đơn, hệ thống đẩy hóa đơn điện tử; hóa đơn đã gạch nợ thì add tiền trả trước (chỉ Internet, FPT Play), mỗi đơn 1 lần.
+
 ## Ý chính tài liệu
 
 ### Thông tin QC cung cấp

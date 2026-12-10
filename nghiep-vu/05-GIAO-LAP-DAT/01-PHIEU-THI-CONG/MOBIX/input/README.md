@@ -47,6 +47,14 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 ### Nhả tuyến
 1. Chi tiết phiếu › Nhả tuyến › chọn nguyên nhân › Cập nhật.
 
+## Nghiệp vụ chính
+
+- Nhân viên kỹ thuật nhận và xử lý phiếu thi công, bảo trì trên MobiX: nhận ca → di chuyển → xử lý → hoàn tất.
+- Đơn bán mới DKOL phải cập nhật CCCD khách mới hoàn tất phiếu; ca cần SR phải tạo SR thành công mới hoàn tất.
+- Nhân viên kỹ thuật thu khoản thu của phiếu tại nhà khách (tiền mặt tạm, Ví FPT Pay, QR VNPay); hợp đồng còn BBĐT chưa ký thì không thu được.
+- Tiền mặt tạm phải nộp trước 10 giờ ngày làm việc kế tiếp, quá hạn bị khóa thu tiền.
+- Vật tư lắp đặt lấy từ kho tạm của nhân viên kỹ thuật; MAC giữ quá 15 ngày bị cảnh báo, từ 30 ngày bị khóa.
+
 ## Ý chính tài liệu
 
 ### `MBX - V2.3 - FTQ - Mô tả thay đổi tình trạng ticket TKBT` (v2.4)

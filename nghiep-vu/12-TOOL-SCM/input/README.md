@@ -29,6 +29,13 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 1. Vào Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi, tìm theo hợp đồng hoặc phiếu thu hồi.
 2. Cập nhật kết quả thu hồi → nhập kho thu hồi.
 
+## Nghiệp vụ chính
+
+- SCM là kho tổng cấp vật tư cho tool Quản lý vật tư và Quản lý vật tư quầy.
+- Tạm ứng: tool vật tư đề nghị, thủ kho xác nhận trên SCM thì vật tư về kho tạm.
+- Hoàn ứng, bồi thường: kế toán xác nhận; nhập, trả vật tư: thủ kho xác nhận.
+- Phiếu giao tại quầy có shipper cần SCM xác nhận tạm ứng trước khi đóng hàng.
+
 ## Ý chính tài liệu
 
 ### `Quy-trình-SCM.docx`

@@ -29,6 +29,13 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 1. Vào Quản lý chuỗi cung ứng › Quản lý vật tư thu hồi, tìm theo hợp đồng hoặc phiếu thu hồi.
 2. Cập nhật kết quả thu hồi → nhập kho thu hồi.
 
+## Nghiệp vụ chính
+
+- Luồng vật tư: kho tổng SCM ⇒ tạm ứng về kho tạm của nhân viên kỹ thuật ⇒ lắp đặt theo phiếu thi công ⇒ hoàn ứng.
+- Tạm ứng do thủ kho xác nhận; hoàn ứng do kế toán xác nhận.
+- Phiếu thi công lấy vật tư lắp đặt và vật tư thu hồi từ tool này.
+- Bán thiết bị: chính sách lấy dữ liệu thiết bị từ Quản lý vật tư rồi trả ra SPF.
+
 ## Ý chính tài liệu
 
 ### `ISC_INSIDE-Resource-Equipment V1.0_URD_V1.0.docx`

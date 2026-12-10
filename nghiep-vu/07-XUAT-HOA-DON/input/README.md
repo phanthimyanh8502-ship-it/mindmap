@@ -31,6 +31,14 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 1. Vào Inside › Quản lý kế toán › Liệt kê cước.
 2. Tìm theo hợp đồng, xem hóa đơn đã xuất.
 
+## Nghiệp vụ chính
+
+- Hệ thống tự xuất hóa đơn cho đơn SPF của mọi kênh trong phạm vi.
+- Dịch vụ xuất hóa đơn khi khách thanh toán xong; thiết bị xuất khi giao hàng xong; 1 đơn có thể có nhiều hóa đơn.
+- Hóa đơn chạy theo lịch chốt 12:00 và 18:00 (FPL 2 giờ/lần); tín hiệu đến sau giờ chốt cuối xử lý ngay.
+- Đơn không hợp lệ hoặc thiếu dữ liệu thì không xuất, ghi log; mỗi dòng chỉ xuất 1 lần.
+- Chi nhánh xuất là chi nhánh quản lý hợp đồng; xuất xong gửi bản tin báo đã phát hành để gạch nợ, hậu kỳ.
+
 ## Ý chính tài liệu
 
 ### `Invoice_Issuance_Architecture_v2_2_URD_v2_0.docx`

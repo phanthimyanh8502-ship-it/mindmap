@@ -21,6 +21,14 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 1. Vào Bán hàng › tab Bán hàng, tìm mã chính sách vừa gửi đề xuất.
 2. Tích chọn, tạo quyết định, nhập thông tin hợp lệ rồi lưu.
 
+## Nghiệp vụ chính
+
+- Chính sách quyết định đơn bán được gì: giá, gói, khu vực, thiết bị đi kèm, đối tượng khách, kênh bán, phương thức thanh toán, hình thức triển khai.
+- Chính sách đi qua các bước đề xuất ⇒ xem xét ⇒ phê duyệt ⇒ ban hành; ban hành xong các kênh bán mới lấy được giá.
+- Voucher do khách hoặc nhân viên nhập lúc tạo đơn; voucher phân phối theo quyền tài khoản HRIS.
+- Hình thức triển khai khai báo trên chính sách quyết định đơn đi phiếu nào: TIN/PNC, FTI ⇒ phiếu thi công; Quầy, Sale ⇒ phiếu tại quầy; NCC ⇒ phiếu giao hàng NCC; Không ⇒ không có phiếu.
+- Đơn có dịch vụ đi TIN/PNC trộn với Quầy / Sale / Không ⇒ cả đơn đi luồng TIN/PNC.
+
 ## Ý chính tài liệu
 
 ### `ISC_Business-Policy_2.1-URD-v1.1.docx`

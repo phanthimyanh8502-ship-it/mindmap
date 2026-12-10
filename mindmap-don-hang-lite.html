@@ -1187,7 +1187,7 @@ const DATA = {
         { t: 'Worker', n: 'Tín hiệu trước giờ chốt. Gộp DV/TB đủ điều kiện của cùng đơn trong đợt vào 1 hóa đơn' },
         { t: 'Realtime', n: 'Tín hiệu sau giờ chốt cuối (FPL sau 22h). Không gộp: mỗi tín hiệu 1 hóa đơn đúng thành phần' }
       ]},
-      { t: 'Thay thế / điều chỉnh giảm hóa đơn', tag: 'Fox ERP · Quản lý hóa đơn', n: 'Tạo đề nghị thay thế hoặc điều chỉnh giảm, sau đó duyệt đề nghị (QC cung cấp 26/11/2026)', steps: ['Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › Tạo đề nghị', 'Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › Duyệt đề nghị'], menus: ['Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu'], url: 'https://fox-erp-stag.fpt.net/', see: ['revenue'] },
+      { t: 'Thay thế / điều chỉnh giảm hóa đơn', tag: 'Fox ERP · Quản lý hóa đơn', n: 'Tạo đề nghị thay thế hoặc điều chỉnh giảm, sau đó duyệt đề nghị (QC cung cấp 26/11/2026)', steps: ['Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › Tạo đề nghị', 'Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › Duyệt đề nghị'], menus: ['Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu'], url: 'https://fox-erp-stag.fpt.net/' },
       { t: 'Kiểm tra hóa đơn đã xuất', tag: 'Inside', n: 'Vào Inside › Quản lý kế toán › Liệt kê cước để xem hóa đơn đã xuất của hợp đồng (QC cung cấp 25/11/2026)', menus: ['Inside › Quản lý kế toán › Liệt kê cước'] },
       { t: 'Thông tin trên hóa đơn', c: [
         { t: 'Billing System', n: 'Ghi BillNumber và BillDate (= ngày phát hành thực tế)' },
@@ -1219,27 +1219,6 @@ const DATA = {
       { t: 'Quy tắc add tiền trả trước', n: 'Chỉ đơn mua Internet hoặc FPT Play mới có tiền trả trước. Chỉ đẩy khi hóa đơn Đã gạch nợ. Add vào hợp đồng, mỗi đơn 1 lần. Hóa đơn chỉ thiết bị không add. Áp cả bán mới, bán thêm', see: ['contract'] }
     ]},
 
-    { id: 'revenue', col: 14, t: 'Phân bổ doanh thu', tag: 'PRD v1.1 · Master doanh thu', n: 'Hóa đơn gạch nợ xong, hệ thống mới chia doanh thu vào các tháng khách dùng dịch vụ (QC cung cấp 01/12/2026). Hóa đơn chưa có kỳ hạn lúc xuất: chia từ ngày active, chưa active thì treo. Hóa đơn đã có kỳ hạn: chia như cũ', see: ['postproc', 'invoice'], c: [
-      { t: 'Flow phân bổ dương', tag: 'S-01 → S-06', steps: ['Xuất hóa đơn (giao hàng hoặc thanh toán hoàn tất)', 'Gạch nợ hóa đơn xong thì mới phân bổ (QC cung cấp 01/12/2026)', 'Xét dịch vụ: không có trong danh mục cần phân bổ (hoặc hợp đồng FTI, chi nhánh 90) thì không chia', 'Kiểm tra kỳ hạn: lúc xuất đã có từ ngày – đến ngày (vd hóa đơn gia hạn) thì chia như hiện nay', 'Kiểm tra active: đã active thì chia luôn', 'Chưa active: treo vào danh sách chờ (báo cáo treo)', 'Active: phân bổ dương từ ngày active, đủ số tháng, đánh dấu Đã phân bổ'], see: ['invoice'] },
-      { t: 'Phân bổ dương', tag: 'PBD', c: [
-        { t: 'Danh mục phân bổ', n: 'Chỉ chia dịch vụ trong danh mục cần phân bổ. Hợp đồng FTI (chi nhánh 90) không phân bổ. B2B, B2C chung cơ chế', see: ['contract'] },
-        { t: 'Dịch vụ hóa đơn', n: 'Các dòng cùng dịch vụ trên 1 hóa đơn là 1 nhóm: 1 dòng active thì cả nhóm chia từ ngày đó. Gói con khác số tháng: chung ngày bắt đầu, kết thúc riêng' },
-        { t: 'Đã có kỳ hạn lúc xuất', n: 'Chia theo kỳ hạn như cũ, không tra active, không treo. Thứ tự theo workflow: xét dịch vụ → kỳ hạn → active (chốt 19/11/2026)' },
-        { t: 'Treo khi chưa active', n: 'Chưa active: treo, chưa tính doanh thu. Active mới chia, ngày bắt đầu = ngày active (Internet: FirstAccess)' },
-        { t: 'Khóa sổ', n: 'Kế toán chốt tháng T ngày 02/T+1. Active tháng T về trễ đến hết 01/T+1 vẫn vào tháng T; về từ 02/T+1: vẫn treo, cảnh báo, phân bổ thủ công vào tháng đang mở' },
-        { t: 'Kỳ chia', n: 'Tháng dương lịch: ngày active + số tháng − 1 ngày · Tháng 30 ngày: ngày active + số tháng × 30 − 1 ngày' },
-        { t: 'Chia theo số ngày', n: 'Trên tiền trước VAT. Tiền 1 ngày = tổng ÷ số ngày (làm tròn đồng). Tháng lẻ = số ngày × tiền 1 ngày, tháng trọn chia đều phần còn lại' }
-      ]},
-      { t: 'Phân bổ âm', tag: 'PBA', c: [
-        { t: 'Trừ từ tháng xa nhất', n: 'Khoản giảm (ĐCG) tính trên tổng tiền dịch vụ, ghi riêng, trừ từ tháng xa nhất lùi về' },
-        { t: 'Gốc treo thì giảm treo', n: 'Hóa đơn gốc còn treo thì khoản giảm cũng treo; gốc chia xong mới trừ' },
-        { t: 'Tối đa 3 lần', n: 'Lần sau trừ trên phần còn lại; tổng giảm không vượt tổng đã chia' },
-        { t: 'Hóa đơn bị thay thế', n: 'Hóa đơn cũ → Đã hủy, ghi âm toàn bộ: đã chia → phân bổ âm; còn treo → treo âm. ⚠ Chờ chốt phần tháng đã qua' },
-        { t: 'Ngoài phạm vi', n: 'Không làm điều chỉnh 0đ đổi kỳ hạn' }
-      ]},
-      { t: 'Báo cáo treo', tag: 'BCT · Master doanh thu', n: 'Menu Inside › Quản lý kế toán › Master doanh thu › Báo cáo treo (QC cung cấp 25/11/2026). Chỉ gồm dịch vụ chưa active của hóa đơn luồng mới và hóa đơn điều chỉnh liên quan. Tổng hợp 4 nhóm Còn lại · Phát sinh · Đã điều chỉnh · Đã thay thế theo chi nhánh, khu vực, toàn quốc; bấm số hóa đơn mở danh sách chi tiết. Đã online chưa chia → cảnh báo "Đã online, chưa phân bổ"' },
-      { t: 'Báo cáo doanh thu phân bổ', tag: 'BCPB · Master doanh thu', n: 'Menu Inside › Quản lý kế toán › Master doanh thu › Báo cáo doanh thu phân bổ (QC cung cấp 25/11/2026). Chuyển từ menu cũ Báo cáo doanh thu › BC kế toán › PB Doanh thu; giống báo cáo cũ, thêm 3 cột DT chờ phân bổ · Đã phân bổ · DT phân bổ trong kỳ. Tiền còn treo phải khớp nhóm Còn lại của báo cáo treo cùng kỳ' }
-    ]},
 
     { id: 'systems', col: 10, t: 'Hệ thống STG', tag: 'URL', c: [
       { t: 'Tool BP', tag: 'Cần host', url: 'http://bp-stag.fpt.net/' },
@@ -1291,7 +1270,6 @@ const FN = [
   { id: 'minutes',  x: 606,  y: 445, col: 13, t: 'Biên bản điện tử HĐ/PLHĐ', s: 'Khách ký xác nhận dịch vụ đã mua; có dịch vụ hệ thống tự ký' },
   // Gạch nợ hóa đơn không còn ô trên sơ đồ tổng quan (QC yêu cầu 10/12/2026); popup Gạch nợ vẫn mở từ cây
   { id: 'invoice',  x: 950,  y: 215, col: 7, t: 'Hóa đơn',            s: 'Hệ thống tự phát hành khi khách trả tiền hoặc nhận hàng' },
-  { id: 'revenue',  x: 1224, y: 100, col: 14, t: 'Phân bổ doanh thu',  s: 'Hệ thống tự chia doanh thu vào từng tháng khách dùng' },
   { id: 'prepaid',  x: 1224, y: 215, col: 8, t: 'Add tiền trả trước', s: 'Hệ thống tự cộng tiền trả trước gói Internet, FPT Play' },
   { id: 'mat-ptc',  x: 950,  y: 418, col: 11, t: 'Quản lý vật tư',    s: 'Nhân viên kỹ thuật nhận vật tư về để lắp đặt cho đơn', minor: 1 },
   { id: 'mat-counter', x: 950, y: 518, col: 11, t: 'Quản lý vật tư quầy', s: 'Nhân viên quầy giao thiết bị, vật tư cho khách tại quầy', minor: 1 },
@@ -1309,13 +1287,13 @@ const FE = [
   { a: 'order', b: 'minutes', main: 1 },
   { a: 'order', b: 'cancel', l: 'Khách hủy đơn', lane: 556, lx: 548, ly: 580, anchor: 'end' },
   // Hợp đồng, Giao & lắp đặt gom vào Xuất hóa đơn ở làn 937 (sát ô) để chừa chỗ cho chữ Thanh toán trên đường Khoản thu → Xuất hóa đơn
-  { a: 'contract', b: 'invoice', l: 'Cung cấp thông tin khách hàng', main: 1, lane: 937 },
-  { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
+  // Vào Hóa đơn (QC 10/12/2026): Hợp đồng chỉ cung cấp dữ liệu (nét chấm); Khoản thu, Giao & lắp đặt là điều kiện kích hoạt xuất hóa đơn (nét liền, có ghi chú loại hóa đơn)
+  { a: 'contract', b: 'invoice', l: 'Cung cấp thông tin khách hàng', d: 'M816,138 H1050 V211', lx: 824, ly: 131, anchor: 'start' },
+  { a: 'receipt', b: 'invoice', l: 'Đã thanh toán', note: ['⚡ xuất HĐ dịch vụ'], main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
   // Nhãn Đã giao hàng đặt dưới đường. end.at = 'lane': khung Kết thúc nằm thẳng hàng sau góc rẽ của đường (đường đi thẳng vào khung, rẽ lên Hóa đơn); end.x = mép trái khung
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', lx: 852, ly: 386, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', note: ['⚡ xuất HĐ thiết bị'], lx: 852, ly: 399, anchor: 'start', end: { at: 'lane', x: 1196, w: 180, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
   { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
-  { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192, lx: 1186, ly: 192, anchor: 'end' },   // chữ ở khe giữa ô Hủy đơn và Hóa đơn
   // Vật tư cung cấp cho Giao & lắp đặt (QC 10/12/2026): rev = mũi tên chỉ về ô nguồn (Giao & lắp đặt), màu theo ô vật tư
   { a: 'deploy', b: 'mat-ptc', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
   { a: 'deploy', b: 'mat-counter', l: 'Cung cấp vật tư', fy: 18, lane: 846, rev: 1 },
@@ -1397,7 +1375,7 @@ const nearestId = n => { while (n && !n.id) n = PARENT.get(n); return n ? n.id :
 // Thực thể = đối tượng nghiệp vụ. Nhánh Liên kết chỉ hiện thực thể (không hiện kênh bán)
 // Bảng thời điểm sinh và ma trận kênh × đầu ra nằm trong thực thể Đơn hàng (order-entity)
 // Phiếu thi công / phiếu quầy / Vendor quy về Giao & lắp đặt; 3 tool vật tư (Quản lý vật tư, Quản lý vật tư quầy, SCM) là 3 thực thể riêng
-const ENTITY = new Set(['order-entity', 'policy', 'contract', 'receipt', 'deploy', 'minutes', 'mat-ptc', 'mat-counter', 'scm', 'cancel', 'invoice', 'postproc', 'prepaid', 'revenue']);
+const ENTITY = new Set(['order-entity', 'policy', 'contract', 'receipt', 'deploy', 'minutes', 'mat-ptc', 'mat-counter', 'scm', 'cancel', 'invoice', 'postproc', 'prepaid']);
 const entityOf = n => { while (n && !(n.id && ENTITY.has(n.id))) n = PARENT.get(n); return n ? n.id : null; };
 const topCol = n => { if (n === DATA) return undefined; while (PARENT.get(n) !== DATA) n = PARENT.get(n); return n.col; };
 let focusId = 'order', VIEW = null, currentView = 'outline', MPATH = [];
@@ -1418,7 +1396,7 @@ function sv(tag, attrs, text) {
 }
 
 /* Tài liệu: mỗi chủ thể 1 thư mục nghiep-vu/<chủ thể>/ (input/ + quy-trinh-nghiep-vu.md), nội dung quy trình nhúng sẵn vào trang (scripts/embed-docs.py) */
-const DOC_OF = { 'order-entity': '01-DON-HANG', policy: '02-QUAN-LY-CHINH-SACH', contract: '03-HOP-DONG', receipt: '04-KHOAN-THU', deploy: '05-GIAO-LAP-DAT', ptc: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG', mobix: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX', counter: '05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY', vendor: '05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR', minutes: '06-BIEN-BAN-DIEN-TU', invoice: '07-XUAT-HOA-DON', postproc: '08-GACH-NO-HAU-KY', prepaid: '08-GACH-NO-HAU-KY', cancel: '09-HUY-DON-HANG', 'mat-ptc': '10-QUAN-LY-VAT-TU', 'mat-counter': '11-QUAN-LY-VAT-TU-QUAY', scm: '12-TOOL-SCM', revenue: '13-PHAN-BO-DOANH-THU', 'contract-sr': '14-SR', 'sr-ttkh': '14-SR/01-THAY-DOI-THONG-TIN-KH', 'sr-cdd': '14-SR/02-CHUYEN-DIA-DIEM', 'sr-cdv': '14-SR/03-CHUYEN-DICH-VU', 'sr-tltn': '14-SR/04-THANH-LY-TAM-NGUNG', 'sr-kpdv': '14-SR/05-KHOI-PHUC-DICH-VU', 'sr-tltsd': '14-SR/06-THANH-LY-TRUOC-SU-DUNG', 'sr-fplock': '14-SR/07-KHOA-UNG-DUNG-FPT-PLAY', 'sr-pay': '14-SR/08-THU-TUC-THANH-TOAN', 'sr-refund': '14-SR/09-HOAN-TIEN' };
+const DOC_OF = { 'order-entity': '01-DON-HANG', policy: '02-QUAN-LY-CHINH-SACH', contract: '03-HOP-DONG', receipt: '04-KHOAN-THU', deploy: '05-GIAO-LAP-DAT', ptc: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG', mobix: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX', counter: '05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY', vendor: '05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR', minutes: '06-BIEN-BAN-DIEN-TU', invoice: '07-XUAT-HOA-DON', postproc: '08-GACH-NO-HAU-KY', prepaid: '08-GACH-NO-HAU-KY', cancel: '09-HUY-DON-HANG', 'mat-ptc': '10-QUAN-LY-VAT-TU', 'mat-counter': '11-QUAN-LY-VAT-TU-QUAY', scm: '12-TOOL-SCM', 'contract-sr': '14-SR', 'sr-ttkh': '14-SR/01-THAY-DOI-THONG-TIN-KH', 'sr-cdd': '14-SR/02-CHUYEN-DIA-DIEM', 'sr-cdv': '14-SR/03-CHUYEN-DICH-VU', 'sr-tltn': '14-SR/04-THANH-LY-TAM-NGUNG', 'sr-kpdv': '14-SR/05-KHOI-PHUC-DICH-VU', 'sr-tltsd': '14-SR/06-THANH-LY-TRUOC-SU-DUNG', 'sr-fplock': '14-SR/07-KHOA-UNG-DUNG-FPT-PLAY', 'sr-pay': '14-SR/08-THU-TUC-THANH-TOAN', 'sr-refund': '14-SR/09-HOAN-TIEN' };
 /* Nút 📋 Tổng quan: mở popup thông tin của chủ thể ở tab Tổng quan (trang nghiep-vu/<thư mục>/so-do-chi-tiet.html: Giới thiệu · Tool · Thao tác · Tài liệu nhận được,
    lấy từ input/README.md của thư mục). v2 không giữ tài liệu; DOC_PAGES (thư mục → tiêu đề, có "Ý chính tài liệu" không) do scripts/embed-docs.py sinh.
    Chỉ hiện nút khi thư mục có tài liệu gốc (input/README.md nhắc file .docx/.xlsx/.pdf, URD/PRD hoặc có mục ## Tool). */
@@ -2198,7 +2176,8 @@ const detailPageOf = node => { for (let n = node; n; n = PARENT.get(n)) if (n.id
 const PAGE_V = '?v=' + Date.now().toString(36);
 // Trang có 2 chế độ xem: không có # ⇒ 📋 Tổng quan; #workflow hoặc #<tên tab sơ đồ> ⇒ 🔀 Workflow. Kênh bán mở thẳng Workflow
 // Kênh: tab Tổng quan do mindmap dựng nên trang chỉ hiện Workflow (&only=flow: ẩn thanh tab của trang)
-const detailUrl = (pg, tab, flow) => { const h = tab || pg.tab || (flow ? 'workflow' : ''); return pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + (flow ? '&only=flow' : '') + (h ? '#' + encodeURIComponent(h) : ''); };
+// Lite bỏ tab Workflow (QC 10/12/2026): trang chủ thể mở ở chế độ chỉ Tổng quan (&only=ov); kênh bán dùng tab Tổng quan dựng sẵn, không cần sơ đồ
+const detailUrl = (pg, tab, flow) => pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + (flow ? '&only=flow' : '&only=ov');
 function showDetailPage(node, pg, tab) {
   // Kênh bán có trang riêng (DKOL HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): tiêu đề luồng bán hàng + owner + dịch vụ đang bán, Cách tạo đơn
   const isCh = /^(ch|grp)-/.test(node.id || ''), title = document.getElementById('fcmTitle');
@@ -2543,7 +2522,7 @@ function setChannelView(node) {
   ov.replaceChildren(channelOverview(node));
   const pick = v => { box.classList.toggle('ov-on', v === 'ov'); [...bar.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v))); document.querySelector('#fcModal .fcm-body').scrollTo(0, 0); };
   bar.replaceChildren(...[['ov', '📋 Tổng quan'], ['flow', '🔀 Workflow']].map(([v, t]) => { const b = el('button', null, t); b.type = 'button'; b.dataset.v = v; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(v)); return b; }));
-  bar.hidden = false; pick(CH_VIEW || 'ov'); CH_VIEW = null;
+  bar.hidden = true; pick('ov'); CH_VIEW = null;   // lite: chỉ tab Tổng quan, không có Workflow
 }
 let CH_VIEW = null;   // tab mở sẵn lần tới (vd ô sơ đồ trỏ sang kênh kèm tab sơ đồ ⇒ Workflow)
 /* Gom hướng dẫn tạo đơn của kênh: mục "Cách tạo đơn" + các tool tạo đơn (trong kênh và ở nhóm cha) */
@@ -2851,7 +2830,6 @@ const DETAIL_HIDE = {
   invoice: ['Thay thế / điều chỉnh giảm hóa đơn', 'Kiểm tra hóa đơn đã xuất'],
   postproc: ['Quy trình tổng quan', 'Kiểm tra tiền đặt cọc', 'Kiểm tra gạch nợ tạm'],
   prepaid: ['Kiểm tra tiền trả trước'],
-  revenue: ['Flow phân bổ dương']
 };
 function fillPopupDetail(node) {
   const box = document.getElementById('fcmDetail');
@@ -3000,7 +2978,6 @@ const REL = {};
   ['contract', 'receipt', 'Mỗi khoản thu thuộc 1 hợp đồng; khách trả tiền xong thì dịch vụ trong hợp đồng được kích hoạt'],
   ['contract', 'minutes', 'Đơn có FPT Play: ký BBĐT xong thì tài khoản FPT Play trong hợp đồng mới được kích hoạt'],
   ['contract', 'deploy', 'Phiếu thi công hiện thông tin hợp đồng; ngoài đơn hàng, phiếu thi công còn sinh từ hợp đồng khi có SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ'],
-  ['contract', 'revenue', 'Doanh thu được chia theo dịch vụ của hợp đồng; hợp đồng FTI (chi nhánh 90) không chia'],
   ['receipt', 'deploy', 'Thanh toán khi triển khai: phiếu sinh cùng lúc với khoản thu. Thanh toán online: khách trả tiền xong mới sinh phiếu'],
   ['receipt', 'minutes', 'Thanh toán khi triển khai: khoản thu và BBĐT sinh cùng lúc khi tạo đơn. Khách trả tiền xong thì dịch vụ được kích hoạt, riêng FPT Play phải chờ ký BBĐT'],
   ['receipt', 'invoice', 'Khách trả tiền xong (khoản thu Đã thanh toán) thì hệ thống xuất hóa đơn dịch vụ'],
@@ -3017,8 +2994,6 @@ const REL = {};
   ['cancel', 'invoice', 'Đơn đã hủy thì không được xuất hóa đơn'],
   ['invoice', 'postproc', 'Phát hành hóa đơn xong thì chuyển sang gạch nợ hóa đơn'],
   ['postproc', 'prepaid', 'Hóa đơn Đã gạch nợ, có dịch vụ trả trước thì hệ thống add tiền trả trước vào hợp đồng, mỗi đơn 1 lần'],
-  ['postproc', 'revenue', 'Hóa đơn gạch nợ xong thì doanh thu mới được chia vào các tháng khách dùng dịch vụ'],
-  ['invoice', 'revenue', 'Hóa đơn phải được xuất và gạch nợ xong rồi mới phân bổ doanh thu']
 ].forEach(([a, b, t]) => { REL[a + '|' + b] = REL[b + '|' + a] = t; });
 function render(id) {
   const node = NODES[id] || DATA;

@@ -37,6 +37,14 @@ Phiếu thi công hoàn tất trên Inside new v5, SPF Web admin hoặc app Mobi
 ### Phân công quota PTC
 1. Fox ERP › Quản lý đối tác › Quản lý Block › Quota PTC - TUT.
 
+## Nghiệp vụ chính
+
+- Phiếu thi công sinh từ đơn hàng, hoặc từ hợp đồng khi tạo SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ.
+- Luồng: phân tuyến ⇒ phân công nhân viên kỹ thuật ⇒ xử lý trên app MobiX ⇒ Đã xử lý hoàn tất ⇒ gửi tín hiệu giao hàng để xuất hóa đơn.
+- Không đủ điều kiện thi công ⇒ phiếu NOT OK ⇒ chuyển thi công lại hoặc hủy phiếu.
+- Hoàn tất phiếu cần hợp đồng bình thường, đã phân công nhân sự, check-in đúng vị trí, dịch vụ active, MAC khớp; không còn cần ký BBĐT và thanh toán khoản thu.
+- Hoàn tất phiếu thì nghiệm thu và hoàn ứng vật tư tự động.
+
 ## Ý chính tài liệu
 
 ### `ISC_Phat-trien-phan-he-Trien-khai_v2.0_URD-v1.0.docx`

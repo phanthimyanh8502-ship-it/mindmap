@@ -37,6 +37,15 @@ Hình thức triển khai trên đơn quyết định loại phiếu và nơi ho
 3. Giao xong: chuyển Đang giao hàng → Đã hoàn tất.
 4. Hủy phiếu: chọn Hủy đơn hàng, chỉ làm được khi phiếu còn Chưa giao hàng.
 
+## Nghiệp vụ chính
+
+- Hình thức triển khai trên đơn quyết định loại phiếu: TIN/PNC, FTI ⇒ phiếu thi công; Quầy, Sale ⇒ phiếu giao dịch thiết bị tại quầy; NCC Samsung / Sony / Casper ⇒ phiếu giao hàng NCC; Không ⇒ không có phiếu.
+- Phiếu thi công sinh ngay khi tạo đơn nếu thanh toán khi triển khai; thanh toán online thì sinh sau khi khách trả tiền. Phiếu tại quầy, phiếu NCC chỉ sinh sau khi đơn đã thanh toán.
+- Đơn trộn TIN/PNC với hình thức khác ⇒ cả đơn đi phiếu thi công.
+- Mỗi loại phiếu hoàn tất trên tool của nó; phiếu hoàn tất thì gửi tín hiệu giao hàng để xuất hóa đơn thiết bị.
+- Hình thức Không: không có phiếu, thiết bị chỉ xuất hóa đơn khi quầy gửi tín hiệu.
+- Hoàn tất phiếu thi công không còn cần đã ký BBĐT và khoản thu đã thanh toán.
+
 ## Ý chính tài liệu
 
 ### `AnhNQ75-List HT Triển khai.xlsx`

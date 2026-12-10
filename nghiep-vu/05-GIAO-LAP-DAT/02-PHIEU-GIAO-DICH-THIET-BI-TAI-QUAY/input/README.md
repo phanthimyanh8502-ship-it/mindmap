@@ -26,6 +26,14 @@ Tài liệu đầu vào của [`../quy-trinh-nghiep-vu.md`](../quy-trinh-nghiep-
 1. Chưa có MAC: tạm ứng trên Quản lý vật tư quầy, xác nhận tạm ứng và nhập MAC trên SCM.
 2. Đã có MAC: Giao dịch thiết bị → tìm hợp đồng → chọn đối tác, tổ → Chỉnh sửa, chọn MAC → Lưu → kết quả Hoàn tất → Xác nhận.
 
+## Nghiệp vụ chính
+
+- Phiếu chỉ tạo khi đơn đã thanh toán và có vật tư chính.
+- Khách nhận tại quầy: nhân viên quầy chọn MAC và hoàn tất; chưa có MAC thì tạm ứng vật tư trước.
+- Giao qua shipper: thủ kho xuất vật tư ⇒ đóng hàng ⇒ tạo vận đơn ⇒ đơn vị vận chuyển giao; 1 phiếu 1 đơn vị vận chuyển.
+- Giao thành công thì hoàn ứng tự động và báo SPF đơn hoàn tất, có tín hiệu xuất hóa đơn thiết bị.
+- Hủy giao hàng: chưa lấy hàng thì vật tư về kho tạm, đã lấy thì về kho tổng.
+
 ## Ý chính tài liệu
 
 ### `QC-ISC_Resource-Equipment_v2.2_URD_v1.0.docx`

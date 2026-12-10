@@ -39,6 +39,9 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
   // Popup kênh trên mindmap tự có tab Tổng quan: trang chỉ hiện Workflow (?…&only=flow)
   const onlyFlow = new URLSearchParams(location.search).get('only') === 'flow';
   if (onlyFlow) viewBar.hidden = true;
+  // Mindmap lite chỉ hiện Tổng quan (QC 10/12/2026): ?…&only=ov ẩn thanh tab, luôn ở tab 📋 Tổng quan
+  const onlyOv = new URLSearchParams(location.search).get('only') === 'ov';
+  if (onlyOv) viewBar.hidden = true;
   // Tab sơ đồ chính: Tổng quan / Mục đích đã ở chế độ Tổng quan nên Workflow chỉ giữ phần còn lại (Luồng chính, lưu ý)
   const flowDesc = (t, i) => i ? t.desc : String(t.desc || '').split('\n').filter(l => !/^(Tổng quan|Mục đích|Dự án|Owner):/.test(l)).join('\n');
   const pick = i => {
@@ -53,7 +56,7 @@ const readJson = id => { const x = document.getElementById(id); try { return x ?
   tabs.forEach((t, i) => { const b = el('button', 'btn', t.tab); b.type = 'button'; b.setAttribute('role', 'tab'); b.addEventListener('click', () => pick(i)); bar.append(b); });
   bar.hidden = tabs.length < 2;
   const showView = () => {
-    const want = decodeURIComponent(location.hash.slice(1)), docsOnly = !onlyFlow && (!want || want === 'tong-quan' || want === 'tai-lieu');
+    const want = decodeURIComponent(location.hash.slice(1)), docsOnly = onlyOv || (!onlyFlow && (!want || want === 'tong-quan' || want === 'tai-lieu'));
     document.body.classList.toggle('docs-only', docsOnly);
     [...viewBar.children].forEach(b => b.setAttribute('aria-selected', String((b.dataset.view === 'tong-quan') === docsOnly)));
     if (docsOnly) { docsView(); return; }

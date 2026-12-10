@@ -24,6 +24,13 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 2. Đổi dịch vụ, địa điểm hoặc trạng thái hợp đồng: tạo SR tương ứng trên Fox ERP › Service Request.
 3. SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ: theo dõi phiếu thi công sinh từ hợp đồng.
 
+## Nghiệp vụ chính
+
+- Tạo đơn xong hệ thống có hợp đồng: bán mới tạo hợp đồng mới, bán thêm gắn hợp đồng đang có.
+- Cập nhật hợp đồng: Inside chỉ sửa thông tin khách hàng; các thay đổi khác (chuyển dịch vụ, chuyển địa điểm, thanh lý, tạm ngưng, khôi phục) làm bằng SR.
+- Thông tin khách trên hóa đơn lấy theo hợp đồng tại lúc phát hành.
+- Hợp đồng phải còn hiệu lực mới xuất hóa đơn; hợp đồng tổ chức phải duyệt PĐK; hợp đồng con, hợp đồng SST, hợp đồng nghiệp vụ không tự xuất hóa đơn.
+
 ## Ý chính tài liệu
 
 ### Thông tin QC cung cấp
