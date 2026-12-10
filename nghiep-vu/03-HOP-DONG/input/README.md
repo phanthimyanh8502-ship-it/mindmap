@@ -27,15 +27,10 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 3. Nhập thông tin khách hàng cần cập nhật.
 4. Bấm Cập nhật để ghi nhận thay đổi.
 
-### Cập nhật hợp đồng
-1. Chỉ đổi thông tin khách hàng: làm theo mục Cập nhật thông tin khách hàng trên Inside ở trên.
-2. Đổi dịch vụ, địa điểm hoặc trạng thái hợp đồng: tạo SR tương ứng trên Fox ERP › Service Request (chuyển dịch vụ, chuyển địa điểm, thanh lý / tạm ngưng, khôi phục dịch vụ…).
-3. Riêng SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ: xử lý SR xong hệ thống tự sinh phiếu thi công từ hợp đồng; tìm phiếu theo số hợp đồng ở Inside new v5 › Thông tin chung › Triển khai, theo dõi tới khi phiếu hoàn tất.
-
 ## Nghiệp vụ chính
 
 - Tạo đơn xong hệ thống có hợp đồng: bán mới tạo hợp đồng mới, bán thêm gắn hợp đồng đang có.
-- Cập nhật hợp đồng: Inside chỉ sửa thông tin khách hàng; các thay đổi khác (chuyển dịch vụ, chuyển địa điểm, thanh lý, tạm ngưng, khôi phục) làm bằng SR.
+- Cập nhật hợp đồng: Inside chỉ sửa thông tin khách hàng; các thay đổi khác (chuyển dịch vụ, chuyển địa điểm, thanh lý, tạm ngưng, khôi phục) làm bằng SR. SR chuyển dịch vụ, chuyển địa điểm, khôi phục dịch vụ xử lý xong thì hệ thống tự sinh phiếu thi công từ hợp đồng.
 - Thông tin khách trên hóa đơn lấy theo hợp đồng tại lúc phát hành.
 - Hợp đồng phải còn hiệu lực mới xuất hóa đơn; hợp đồng tổ chức phải duyệt PĐK; hợp đồng con, hợp đồng SST, hợp đồng nghiệp vụ không tự xuất hóa đơn.
 
