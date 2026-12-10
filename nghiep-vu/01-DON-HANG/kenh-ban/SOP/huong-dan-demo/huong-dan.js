@@ -162,7 +162,7 @@
 
     { phase: 'Tạo đơn', t: 'Tạo báo giá: có mã đơn, link báo giá', src: 'real', who: 'qc',
       hit: ['order'], rel: ['grp-sop', 'policy'],
-      badge: { order: ['Mã đơn HCMXM0026Z83'], policy: ['CS INT.26070136 (ID 22131) · PMH CA5024TESTNET'] },
+      badge: { order: ['Mã đơn HCMXL0026Z4S'], policy: ['CS INT.26070136 (ID 22131) · PMH CA5024TESTNET'] },
       goal: 'Có mã đơn hàng và link báo giá gửi khách. Chính sách (câu lệnh giá, PTTT, phiếu mua hàng) được chốt vào đơn từ bước này. <b>Chưa có hợp đồng.</b>',
       shots: [
         ds('dm11-chi-tiet-bao-gia.jpg', 1920, 2126, 'Chi tiết báo giá ngay sau khi tạo.', [
@@ -171,18 +171,18 @@
         ds('dm12-link-bao-gia.jpg', 1920, 1055, 'Mở link báo giá: trang khách xem trên staging.fpt.vn.', [
           [524, 295, 1396, 347, 'Mã đơn.'], [539, 665, 1380, 815, 'Internet FGame 3 tháng + phí lắp đặt + thiết bị WiFi.'],
           [539, 845, 1380, 905, 'Ưu đãi CA5024TESTNET.'], [539, 940, 1380, 990, 'Cần thanh toán 1.159.000đ.']])],
-      data: [['Mã đơn', 'HCMXM0026Z83'], ['Trạng thái', 'Báo giá đã khởi tạo · Chưa thanh toán']] },
+      data: [['Mã đơn', 'HCMXL0026Z4S'], ['Trạng thái', 'Báo giá đã khởi tạo · Chưa thanh toán']] },
 
     { phase: 'Tạo đơn', t: 'Tạo hợp đồng: có số HĐ, nút Thanh toán', src: 'real', who: 'qc',
       hit: ['contract', 'receipt', 'minutes'], rel: ['order'],
-      badge: { contract: ['Số HĐ SGABP6850'], receipt: ['1.159.000đ · Chưa TT'], minutes: ['BBĐT chờ ký'] },
+      badge: { contract: ['Số HĐ SGABP6796'], receipt: ['1.159.000đ · Chưa TT'], minutes: ['BBĐT chờ ký'] },
       goal: 'Báo giá thành hợp đồng: có <b>số hợp đồng</b>, <b>khoản thu Chưa thanh toán</b>, BBĐT gửi khách ký trên Hi FPT.',
       shots: [ds('dm13-co-hop-dong.jpg', 1920, 2196, 'Chi tiết báo giá sau khi tạo hợp đồng.', [
-        [968, 132, 1897, 228, 'Mã hợp đồng SGABP6850.'], [22, 1425, 1897, 1490, 'Book Port (mẫu là bookport ảo).', 'dash'],
+        [968, 132, 1897, 228, 'Mã hợp đồng SGABP6796.'], [22, 1425, 1897, 1490, 'Book Port (mẫu là bookport ảo).', 'dash'],
         [20, 2125, 1897, 2175, 'Nút đổi thành Thanh toán.']])],
       act: ['Bấm <b>Tạo hợp đồng</b> (trả lời định danh nếu được hỏi).'],
       out: ['Có số hợp đồng, khoản thu Chưa thanh toán, BBĐT chờ ký (kiểm ở bước Hậu kỳ ①).', 'PTTT online (VNPay-QR): khách thanh toán xong mới sinh <b>khoản thu</b> và <b>phiếu thi công</b>.'],
-      data: [['Hợp đồng', 'SGABP6850'], ['Book Port', 'HCMP622.0382/HO (ảo)']] },
+      data: [['Hợp đồng', 'SGABP6796'], ['Book Port', 'HCMP622.0382/HO (ảo)']] },
 
     { phase: 'Hậu kỳ', t: 'Hậu kỳ: kiểm đơn, hợp đồng, khoản thu, BBĐT, phiếu thi công', src: 'real', who: 'qc',
       hit: ['order', 'contract', 'receipt', 'minutes', 'deploy'],
