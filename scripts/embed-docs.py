@@ -67,6 +67,15 @@ for page in sorted(ct.rglob('so-do-chi-tiet.html')):
         flows[d['id']] = d
     for a in f.get('aliases', []):
         aliases[a] = f['id']
+# Mô tả luồng của kênh bán có trang riêng (mã ch-…): mindmap hiện Tổng quan · Mục đích · Luồng chính ở thẻ Giới thiệu của tab 📋 Tổng quan
+ch_desc = {}
+for k, d in flows.items():
+    if k.startswith('ch-') and d['folder'].startswith('01-DON-HANG/kenh-ban/'):
+        ch_desc.setdefault(d['folder'], []).append({'id': k, 't': d.get('tab') or '', 'desc': d['desc']})
+CH_FLOW_DESC = {}
+for folder, lst in ch_desc.items():
+    for x in lst:
+        CH_FLOW_DESC.setdefault(lst[0]['id'], []).append({'t': x['t'], 'desc': x['desc']})
 # Bảng mã → { folder, tab } cho trang riêng (bấm ô sang trang / tab khác)
 index = {k: {'folder': d['folder'], 'tab': d.get('tab')} for k, d in flows.items()}
 index.update({a: index[k] for a, k in aliases.items()})
@@ -113,6 +122,6 @@ s = v2.read_text(encoding='utf-8')
 s = sub_once(s, r'/\* FLOWLIB:BEGIN.*?/\* FLOWLIB:END \*/',
              '/* FLOWLIB:BEGIN — chép từ nghiep-vu/so-do-chung/ve-so-do.js bởi scripts/embed-docs.py, không sửa tay */\n' + lib.rstrip() + '\n/* FLOWLIB:END */', v2.name)
 s = sub_once(s, r'/\* FLOWS:BEGIN \*/.*?/\* FLOWS:END \*/',
-             '/* FLOWS:BEGIN */\nconst DETAIL_PAGES = ' + safe(json.dumps(index, ensure_ascii=False)) + ';\nconst DOC_PAGES = ' + safe(json.dumps(doc_pages, ensure_ascii=False)) + ';\n/* FLOWS:END */', v2.name)
+             '/* FLOWS:BEGIN */\nconst DETAIL_PAGES = ' + safe(json.dumps(index, ensure_ascii=False)) + ';\nconst DOC_PAGES = ' + safe(json.dumps(doc_pages, ensure_ascii=False)) + ';\nconst CH_FLOW_DESC = ' + safe(json.dumps(CH_FLOW_DESC, ensure_ascii=False)) + ';\n/* FLOWS:END */', v2.name)
 v2.write_text(s, encoding='utf-8')
 print(v2.name + ':', f'bảng tài liệu {len(doc_pages)} thư mục; bảng {len(index)} mã → trang sơ đồ chi tiết ({len(flows)} sơ đồ) + thư viện vẽ; đã ghi tài liệu vào {len(folders)} file so-do-chi-tiet.html')
