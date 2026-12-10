@@ -580,7 +580,7 @@ summary > .sub { display: block; flex-basis: 100%; width: 100%; font-size: 12px;
       <div class="how-tabs fcm-tabs" id="fcmTabs" role="tablist" hidden></div>
       <div class="fcm-svc" id="fcmSvc" hidden></div>
       <div class="fcm-leg" id="fcmLegend" hidden></div>
-      <div class="fcm-body"><svg id="fcmSvg" role="img"></svg><div class="fcm-detail" id="fcmDetail"></div><iframe id="fcmFrame" class="fcm-frame" title="Sơ đồ chi tiết" hidden></iframe></div>
+      <div class="fcm-body"><svg id="fcmSvg" role="img"></svg><div class="fcm-detail" id="fcmDetail"></div><iframe id="fcmFrame" class="fcm-frame" title="Tổng quan và Workflow" hidden></iframe></div>
     </div>
   </div>
   <div class="fcm how" id="howModal" hidden>
@@ -1304,12 +1304,15 @@ function sv(tag, attrs, text) {
 
 /* Tài liệu: mỗi chủ thể 1 thư mục nghiep-vu/<chủ thể>/ (input/ + quy-trinh-nghiep-vu.md), nội dung quy trình nhúng sẵn vào trang (scripts/embed-docs.py) */
 const DOC_OF = { 'order-entity': '01-DON-HANG', policy: '02-QUAN-LY-CHINH-SACH', contract: '03-HOP-DONG', receipt: '04-KHOAN-THU', deploy: '05-GIAO-LAP-DAT', ptc: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG', mobix: '05-GIAO-LAP-DAT/01-PHIEU-THI-CONG/MOBIX', counter: '05-GIAO-LAP-DAT/02-PHIEU-GIAO-DICH-THIET-BI-TAI-QUAY', vendor: '05-GIAO-LAP-DAT/03-DON-DAT-HANG-VENDOR', minutes: '06-BIEN-BAN-DIEN-TU', invoice: '07-XUAT-HOA-DON', postproc: '08-GACH-NO-HAU-KY', prepaid: '08-GACH-NO-HAU-KY', cancel: '09-HUY-DON-HANG', 'mat-ptc': '10-QUAN-LY-VAT-TU', 'mat-counter': '11-QUAN-LY-VAT-TU-QUAY', scm: '12-TOOL-SCM', revenue: '13-PHAN-BO-DOANH-THU', 'contract-sr': '14-SR', 'sr-ttkh': '14-SR/01-THAY-DOI-THONG-TIN-KH', 'sr-cdd': '14-SR/02-CHUYEN-DIA-DIEM', 'sr-cdv': '14-SR/03-CHUYEN-DICH-VU', 'sr-tltn': '14-SR/04-THANH-LY-TAM-NGUNG', 'sr-kpdv': '14-SR/05-KHOI-PHUC-DICH-VU', 'sr-tltsd': '14-SR/06-THANH-LY-TRUOC-SU-DUNG', 'sr-fplock': '14-SR/07-KHOA-UNG-DUNG-FPT-PLAY', 'sr-pay': '14-SR/08-THU-TUC-THANH-TOAN', 'sr-refund': '14-SR/09-HOAN-TIEN' };
-/* Nút 📄 Tài liệu: popup hiện trang nghiep-vu/<thư mục>/so-do-chi-tiet.html#tai-lieu (3 thẻ Tool · Thao tác · Tài liệu nhận được,
+/* Nút 📋 Tổng quan: mở popup thông tin của chủ thể ở tab Tổng quan (trang nghiep-vu/<thư mục>/so-do-chi-tiet.html: Giới thiệu · Tool · Thao tác · Tài liệu nhận được,
    lấy từ input/README.md của thư mục). v2 không giữ tài liệu; DOC_PAGES (thư mục → tiêu đề, có "Ý chính tài liệu" không) do scripts/embed-docs.py sinh.
    Chỉ hiện nút khi thư mục có tài liệu gốc (input/README.md nhắc file .docx/.xlsx/.pdf, URD/PRD hoặc có mục ## Tool). */
 const docKeyOf = id => DOC_OF[id] && DOC_PAGES[DOC_OF[id]] ? DOC_OF[id] : null;
 function openDoc(key) {
   const info = DOC_PAGES[key]; if (!info) return;
+  // Chủ thể có trang riêng: mở popup thông tin của chủ thể ở tab 📋 Tổng quan (cùng popup với 🔀 Workflow)
+  const pid = Object.keys(DOC_OF).find(k => DOC_OF[k] === key && NODES[k] && (detailPageOf(NODES[k]) || {}).folder === key);
+  if (pid) { openPopup(pid, 'tong-quan'); return; }
   const m = document.getElementById('howModal'), body = document.getElementById('howBody');
   document.getElementById('howTitle').textContent = 'Tài liệu · ' + info.title;
   const url = pageBase() + 'nghiep-vu/' + key + '/so-do-chi-tiet.html' + PAGE_V + '#tai-lieu';
@@ -1324,13 +1327,13 @@ function openDoc(key) {
 function docButton(id) {
   const key = docKeyOf(id);
   if (!key) return null;
-  const b = el('button', 'doc-btn', '📄 Tài liệu');
+  const b = el('button', 'doc-btn', '📋 Tổng quan');
   b.type = 'button';
   b.addEventListener('click', e => { e.stopPropagation(); openDoc(key); });
   // Ghi chú ngay cạnh nút: tài liệu gồm những gì
   const hasMain = !!DOC_PAGES[key].main;
   const hint = '🛠 Tool thao tác, cập nhật · Tool kiểm tra · ▶ Các bước thao tác · ' + (hasMain ? '📥 Ý chính tài liệu nhận được' : '📋 Nghiệp vụ chính (QC cung cấp)');
-  b.title = 'Tài liệu gồm: ' + hint;
+  b.title = 'Tổng quan gồm: ' + hint;
   const w = el('span', 'doc-wrap'); w.append(b, el('span', 'doc-hint', hint));
   return w;
 }
@@ -2077,19 +2080,19 @@ const pageBase = () => /^(file:|https?:\/\/([^/]*github\.io|localhost|127\.0\.0\
 const detailPageOf = node => { for (let n = node; n; n = PARENT.get(n)) if (n.id && DETAIL_PAGES[n.id]) return DETAIL_PAGES[n.id]; return null; };
 // ?v=…: mỗi lần mở mindmap lấy bản mới nhất của trang (không dùng bản trình duyệt lưu tạm, GitHub Pages cho lưu 10 phút)
 const PAGE_V = '?v=' + Date.now().toString(36);
-const detailUrl = (pg, tab) => pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + ((tab || pg.tab) ? '#' + encodeURIComponent(tab || pg.tab) : '');
+// Trang có 2 chế độ xem: không có # ⇒ 📋 Tổng quan; #workflow hoặc #<tên tab sơ đồ> ⇒ 🔀 Workflow. Kênh bán mở thẳng Workflow
+const detailUrl = (pg, tab, flow) => { const h = tab || pg.tab || (flow ? 'workflow' : ''); return pageBase() + 'nghiep-vu/' + pg.folder + '/so-do-chi-tiet.html' + PAGE_V + (h ? '#' + encodeURIComponent(h) : ''); };
 function showDetailPage(node, pg, tab) {
-  const frame = document.getElementById('fcmFrame'), url = detailUrl(pg, tab);
   // Kênh bán có trang riêng (DKOL HiFPT, FPT.vn, AM, Tri ân CAND, F-citizen): tiêu đề luồng bán hàng + owner + dịch vụ đang bán, Cách tạo đơn
   const isCh = /^(ch|grp)-/.test(node.id || ''), title = document.getElementById('fcmTitle');
-  title.textContent = (isCh ? 'Sơ đồ luồng bán hàng · ' : 'Sơ đồ chi tiết · ') + node.t;
+  const frame = document.getElementById('fcmFrame'), url = detailUrl(pg, tab, isCh);
+  // Chủ thể: popup "Thông tin" gồm 2 tab 📋 Tổng quan (tài liệu) · 🔀 Workflow (sơ đồ), thanh chọn nằm trong trang
+  title.textContent = (isCh ? 'Sơ đồ luồng bán hàng · ' : 'Thông tin · ') + node.t;
   const own = isCh && ownerOf(node);
   if (own) title.append(el('span', 'fcm-owner', '👤 Owner: ' + own));
   if (isCh) title.append(el('span', 'fcm-owner', chActor(node.id)));
   const note = document.getElementById('fcmNote'); note.replaceChildren();
-  // Nội dung tài liệu: nút 📄 Tài liệu (popup sơ đồ chỉ hiện sơ đồ)
-  const docId = docKeyOf(node.id) ? node.id : Object.keys(DOC_OF).find(k => DOC_OF[k] === pg.folder), db = docId && docButton(docId);   // trang con (vd Add tiền trả trước) dùng tài liệu của chủ thể
-  if (db) { db.classList.add('fcm-docbtn'); note.append(db); }
+  // Tài liệu nằm ở tab 📋 Tổng quan của trang: không cần nút 📄 Tài liệu riêng
   // setAttribute: phần tử <svg> không nhận thuộc tính .hidden
   ['fcmDesc', 'fcmTabs', 'fcmSvc', 'fcmLegend', 'fcmSvg', 'fcmDetail'].forEach(k => document.getElementById(k).setAttribute('hidden', ''));
   document.getElementById('fcmDetail').replaceChildren();

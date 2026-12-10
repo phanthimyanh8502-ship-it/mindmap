@@ -2,7 +2,7 @@
 """Nhúng tài liệu + sơ đồ chi tiết. Chạy lại mỗi khi sửa quy-trinh-nghiep-vu.md, input/README.md hoặc so-do-chi-tiet.html:
     python3 scripts/embed-docs.py
 
-1. v2 không giữ tài liệu: nút 📄 Tài liệu mở popup hiện trang so-do-chi-tiet.html#tai-lieu của thư mục.
+1. v2 không giữ tài liệu: popup Thông tin hiện trang so-do-chi-tiet.html của thư mục (tab 📋 Tổng quan = tài liệu, 🔀 Workflow = sơ đồ).
    Script sinh bảng DOC_PAGES (thư mục → tiêu đề, có mục "Ý chính tài liệu" không) cho các thư mục có tài liệu gốc.
 2. Sơ đồ chi tiết: mỗi thư mục chủ thể có nghiep-vu/<thư mục>/so-do-chi-tiet.html (khối flowData = nguồn sự thật của sơ đồ).
    - Kiểm flowData của từng trang, sinh bảng DETAIL_PAGES (mã chủ thể / tab → thư mục) trong mindmap-don-hang-v2.html (giữa FLOWS:BEGIN / FLOWS:END):
@@ -99,7 +99,7 @@ for k, md in docs.items():
     if not re.search(r'\.(docx|xlsx|pdf)\b|\b(URD|PRD)\b|^##\s+Tool\b', inp, re.I | re.M):
         continue
     if k not in folders:
-        print(f'⚠ {k}: có tài liệu nhưng chưa có so-do-chi-tiet.html nên mindmap không hiện nút 📄 Tài liệu')
+        print(f'⚠ {k}: có tài liệu nhưng chưa có so-do-chi-tiet.html nên mindmap không hiện tab 📋 Tổng quan')
         continue
     m = re.search(r'^#\s+(?:RULE (?:CHỦ THỂ )?— )?(.*)', md, re.M)
     doc_pages[k] = {'title': (m.group(1).strip() if m else k), 'main': bool(re.search(r'^##\s+Ý chính tài liệu', inp, re.M))}
