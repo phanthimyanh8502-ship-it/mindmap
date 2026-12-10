@@ -2126,7 +2126,7 @@ const FLOWCHART = {
       ['ok', 'kt', { c: 'B' }], ['ok', 'hd', {}], ['ok', 'p1', { c: 'dep' }], ['hd', 'na', { dash: 1, c: 'na' }]
     ]
   },
-  'ch-vntt': SIMPLE('Tổng quan: Kênh VNTT.\nMục đích: Owner chỉ ghi nhận hợp đồng.\nLuồng chính: Ghi nhận hợp đồng, không tạo khoản thu.', [
+  'ch-vntt': SIMPLE('Tổng quan: Kênh VNTT.\nMục đích: Owner chỉ ghi nhận hợp đồng, không tạo khoản thu.\nLuồng chính: Không có.', [
     ['st', 'Owner lên đơn', 'Chỉ ghi nhận hợp đồng', 'VNTT', 'st'],
     ['o', 'Tạo đơn hàng', '', 'SPF', 'o', 'order-info'],
     ['hd', 'Ghi nhận hợp đồng', 'Không tạo khoản thu', 'Inside', 'A', 'contract'],
