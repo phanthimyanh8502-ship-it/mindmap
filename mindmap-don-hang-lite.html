@@ -84,10 +84,14 @@ h2 { margin: 10px 0 0; font-size: 1.05rem; font-weight: 600; }
 /* Chữ trên đường nối đã rút gọn (QC 01/12/2026): luôn hiện, rê chuột vào ô thì chữ của ô đó đậm lên */
 .fe text { opacity: .9; }
 /* Điểm kết thúc quy trình trên sơ đồ tổng quan (terminator) */
-.fend rect { fill: color-mix(in srgb, var(--ec) 10%, var(--surface)); stroke: var(--ec); stroke-width: 2.6; }
+.fend rect { fill: color-mix(in srgb, var(--ec) 9%, var(--surface)); stroke: var(--ec); stroke-width: 2.6; }
+.fend path { fill: none; stroke-width: 1.8; }
+.fend .dot { fill: var(--ec); }
+.fend rect.kb { fill: var(--ec); stroke: none; }
 .fend text { fill: var(--fg); }
-.fend .k { font-size: 9px; font-weight: 800; letter-spacing: .08em; fill: var(--ec); }
-.fend .t { font-size: 10.5px; font-weight: 600; }
+.fend .k { font-size: 8.5px; font-weight: 800; letter-spacing: .06em; fill: var(--on-br); }
+.fend .t { font-size: 10.5px; font-weight: 700; }
+.fend .s { font-size: 10px; fill: var(--muted); }
 .lg-end { fill: var(--surface); stroke: var(--fg); stroke-width: 2.4; }
 #flow .fe text.enote { font-size: 10.5px; font-style: italic; fill: var(--fg); opacity: .75; }   /* ghi chú thêm của đường nối */
 .flegend .lg-main { stroke: var(--b3); stroke-width: 2.8; }
@@ -1266,7 +1270,8 @@ const FE = [
   { a: 'contract', b: 'invoice', l: 'Thông tin khách hàng', main: 1, lane: 937 },
   { a: 'receipt', b: 'invoice', l: 'Thanh toán', main: 1, d: 'M816,256 H948', lx: 876, ly: 249, anchor: 'middle' },
   // end: điểm kết thúc quy trình (ký hiệu terminator: khung bo tròn viền đậm) đặt ngay trên nhãn — QC 10/12/2026
-  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', end: { t: 'Hoàn tất đơn hàng', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
+  // Nhãn Đã giao hàng đặt dưới đường (phía trên là khung Kết thúc); end.x / end.y: góc trên trái khung, mũi tên từ đường đi lên khung
+  { a: 'deploy', b: 'invoice', l: 'Đã giao hàng', lx: 852, ly: 386, anchor: 'start', end: { x: 820, y: 302, t: 'Hoàn tất đơn hàng', s: 'Kết thúc quy trình', tip: 'Đã giao hàng: hoàn tất đơn hàng, kết thúc quy trình' }, main: 1, lane: 937 },
   { a: 'invoice', b: 'prepaid', l: 'Đã gạch nợ', main: 1 },
   { a: 'invoice', b: 'revenue', l: 'Đã gạch nợ', main: 1, lane: 1192, lx: 1186, ly: 192, anchor: 'end' },   // chữ ở khe giữa ô Hủy đơn và Hóa đơn
   { a: 'deploy', b: 'mat-ptc', l: 'Lấy vật tư', fy: 18, lane: 846 },
@@ -3073,7 +3078,7 @@ function buildFlow() {
     (e.note || []).forEach((t, i, a) => { const tx = sv('text', { class: 'enote', x: e.lx ?? lx, y: (e.ly ?? ly) - 13 * (a.length - i), 'text-anchor': e.anchor || anchor }, t); g.append(tx); labels.push([g, tx]); });
     // Bước nằm trên đường nối (vd Thanh toán giữa Khoản thu và Xuất hóa đơn): ô tròn luôn hiện, vẽ sau cùng để nằm trên các đường
     if (e.pill) pills.push({ e, A, B, stroke });
-    if (e.end) ends.push({ e, x: e.lx ?? lx, y: e.ly ?? ly, stroke });
+    if (e.end) ends.push({ e, lineY: A.y + A.h / 2 + (e.fy || 0), stroke });
     svg.append(g);
     edges.push({ g, a: e.a, b: e.b });
   });
@@ -3106,13 +3111,19 @@ function buildFlow() {
     svg.append(g);
   });
   liftLabels(svg, labels);
-  // Điểm kết thúc: khung bo tròn viền đậm (terminator) nằm trên nhãn đường, dòng trên "■ KẾT THÚC", dòng dưới nội dung
-  ends.forEach(({ e, x, y, stroke }) => {
-    const w = 108, h = 34, x0 = x - 3, y0 = y - h - 14;   // vừa khe giữa ô nguồn và làn dọc (không chạm đường)
+  // Điểm kết thúc (terminator): khung bo tròn viền đậm, nhãn "KẾT THÚC" gắn trên viền; mũi tên rẽ từ đường nối lên khung
+  ends.forEach(({ e, lineY, stroke }) => {
+    const w = 112, h = 42, x0 = e.end.x, y0 = e.end.y, cx = x0 + w / 2;   // vừa khe giữa ô nguồn và làn dọc (không chạm đường)
     const g = sv('g', { class: 'fend' }); g.style.setProperty('--ec', stroke);
+    g.append(sv('circle', { class: 'dot', cx, cy: lineY, r: 3.2 }));   // điểm rẽ trên đường nối
+    g.append(sv('path', { d: `M${cx},${lineY - 3} V${y0 + h + 2}`, 'marker-end': 'url(#arr)', style: 'stroke: var(--ec)' }));
     g.append(sv('rect', { x: x0, y: y0, width: w, height: h, rx: h / 2 }));
-    g.append(sv('text', { class: 'k', x: x0 + w / 2, y: y0 + 13, 'text-anchor': 'middle' }, '■ KẾT THÚC'));
-    g.append(sv('text', { class: 't', x: x0 + w / 2, y: y0 + 27, 'text-anchor': 'middle' }, e.end.t));
+    g.append(sv('text', { class: 't', x: cx, y: y0 + 18, 'text-anchor': 'middle' }, e.end.t));
+    if (e.end.s) g.append(sv('text', { class: 's', x: cx, y: y0 + 32, 'text-anchor': 'middle' }, e.end.s));
+    // Nhãn KẾT THÚC nằm vắt trên viền trên của khung
+    const k = 'KẾT THÚC', kw = 62;
+    g.append(sv('rect', { class: 'kb', x: cx - kw / 2, y: y0 - 8, width: kw, height: 15, rx: 7.5 }));
+    g.append(sv('text', { class: 'k', x: cx, y: y0 + 3, 'text-anchor': 'middle' }, '■ ' + k));
     g.append(sv('title', null, e.end.tip || e.end.t));
     svg.append(g);
   });
