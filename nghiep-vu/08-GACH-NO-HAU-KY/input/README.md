@@ -17,17 +17,6 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ## Thao tác
 
-### Gạch nợ hóa đơn (hệ thống tự chạy)
-1. Đồng bộ Paid từ kênh thanh toán, luôn ghi nhận kể cả khi hóa đơn chưa phát hành.
-2. Xét gạch nợ ở 3 điểm chạm: đồng bộ Paid xong, sau khi xuất hóa đơn, worker 30 phút một lần.
-3. Lấy nợ, chọn luồng Paid hoặc Cọc; một đơn chỉ đi 1 luồng.
-4. Đơn sàn TMĐT gạch nợ tạm, sàn quyết toán thì gỡ tạm rồi gạch thật; nhánh Cọc đủ cọc mới trừ.
-5. Tổng Payment bằng tổng tiền hóa đơn ⇒ hóa đơn Đã gạch nợ.
-
-### Đẩy hậu kỳ (hệ thống tự chạy)
-1. Hóa đơn phát hành xong ⇒ đủ thông tin thì đẩy ngay sang hệ thống hóa đơn điện tử.
-2. Hóa đơn Đã gạch nợ ⇒ add tiền trả trước, mỗi đơn 1 lần.
-
 ### Kiểm tra khoản thu (người dùng)
 1. Inside › Foxpay › Thanh toán online › Đối soát khoản thu online.
 

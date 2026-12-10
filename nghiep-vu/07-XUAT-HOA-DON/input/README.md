@@ -15,15 +15,6 @@ Tài liệu đầu vào của quy trình nghiệp vụ ở [`../quy-trinh-nghiep
 
 ## Thao tác
 
-### Xuất hóa đơn tự động (hệ thống tự chạy, người dùng không thao tác)
-1. SPF đẩy sự kiện thanh toán, hủy đơn về INVOICE; tín hiệu giao hàng hoàn tất đi thẳng từ phiếu thi công, Vendor, phiếu giao tại quầy.
-2. INVOICE ghi nhận đơn theo lần đẩy cuối, map tín hiệu giao hàng vào thiết bị chưa xuất.
-3. Phân luồng: tín hiệu trước giờ chốt vào worker, sau giờ chốt cuối vào realtime.
-4. Xét điều kiện phát hành và điều kiện đơn hợp lệ.
-5. Worker gộp DV/TB đủ điều kiện của cùng đơn vào 1 hóa đơn; realtime không gộp.
-6. Phát hành qua Billing System, ghi BillNumber, BillDate.
-7. Báo hóa đơn đã phát hành (Invoice Event) để chuyển sang gạch nợ và hậu kỳ.
-
 ### Thay thế / điều chỉnh giảm hóa đơn (người dùng)
 1. Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › **Tạo đề nghị**: tạo đề nghị thay thế hoặc điều chỉnh giảm cho hóa đơn đã phát hành.
 2. Fox ERP › Quản lý hóa đơn › Hóa đơn & khoản thu › **Duyệt đề nghị**: duyệt đề nghị vừa tạo.
