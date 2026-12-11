@@ -6,7 +6,6 @@
 (function () {
   const S = window.GopyStore, LIVE = S.LIVE;
   const VER = (document.currentScript && document.currentScript.dataset.version) || 'lite';
-  const MANAGE = new URL('index.html', document.currentScript ? document.currentScript.src : location.href).href;
   const NAME_KEY = 'gopy-name', EMAIL_KEY = 'gopy-email', MAX = 1000, GAP = 15000;
   const SVG = document.getElementById('flow');
   const NS = 'http://www.w3.org/2000/svg';
@@ -59,8 +58,7 @@
   const form = el('form', { class: 'gy-form' }, toEl, nameIn, mailIn, txtIn, hp, el('div', { class: 'gy-row' }, cnt, send));
   const panel = el('aside', { class: 'gy-panel', role: 'dialog', 'aria-label': 'Góp ý', 'aria-hidden': 'true' },
     el('div', { class: 'gy-hd' },
-      el('div', null, el('h2', null, 'Góp ý'), el('p', null, 'Ai mở trang cũng xem và góp ý được. Bấm 💬 trên từng ô để góp ý riêng ô đó. Tên người góp ý được ẩn; góp ý đã xử lý tự ẩn.'),
-        el('a', { class: 'gy-manage', href: MANAGE, target: '_blank', rel: 'noopener' }, 'Trang tổng hợp góp ý · trạng thái xử lý ↗')),
+      el('div', null, el('h2', null, 'Góp ý'), el('p', null, 'Ai mở trang cũng xem và góp ý được. Bấm 💬 trên từng ô để góp ý riêng ô đó. Tên người góp ý được ẩn; góp ý đã xử lý tự ẩn.')),
       el('button', { class: 'gy-x', type: 'button', 'aria-label': 'Đóng góp ý', on: { click: close } }, '✕')),
     LIVE ? null : el('p', { class: 'gy-mode' }, '⚠ Chế độ xem thử: góp ý chỉ lưu trên trình duyệt này, người khác chưa thấy. Cấu hình Firebase để bật chia sẻ.'),
     filterEl, listEl, form);

@@ -55,8 +55,6 @@
 .gy-reply { margin-top: 4px; border: 0; background: none; padding: 0; color: var(--muted); font: 500 12px var(--font-body); cursor: pointer; }
 .gy-reply:hover { color: var(--fg); text-decoration: underline; }
 .gy-item.pending { opacity: .55; }
-.gy-manage { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--b15); text-decoration: none; }
-.gy-manage:hover { text-decoration: underline; }
 /* Trạng thái xử lý (đổi ở trang gop-y/index.html) */
 .gy-st { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
 .gy-why { margin: 6px 0 0; padding: 6px 9px; border-radius: 6px; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;

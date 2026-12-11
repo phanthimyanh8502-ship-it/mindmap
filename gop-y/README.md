@@ -9,7 +9,7 @@ Ai mở `mindmap-don-hang-lite.html` hoặc `mindmap-don-hang-v2.html` cũng gó
 
 ## Trang tổng hợp góp ý: `gop-y/index.html`
 
-Mở từ link **Trang tổng hợp góp ý · trạng thái xử lý ↗** trong khung góp ý (GitHub Pages: `…/gop-y/`). Bảng gồm:
+Mindmap không có link tới trang này (QC 11/12/2026): người xử lý mở thẳng `…/gop-y/` trên GitHub Pages. Bảng gồm:
 **Phiên bản** (Bản lite / Bản v2) · **Vị trí** (Góp ý chung hoặc tên ô) · **Tên · Email** · **Nội dung** · **Thời gian góp ý** · **Trạng thái** · **Thời gian xử lý** (kèm người cập nhật).
 
 - Trạng thái: **Chưa xử lý** (mặc định khi gửi) · **Đã xử lý** · **Không xử lý** (bắt buộc nhập lý do, sửa được bằng *Sửa lý do*). Dưới trạng thái ghi góp ý đang hiện / đã ẩn trên mindmap (Không xử lý: hiện đến ngày nào). Người cập nhật nhập tên ở ô *Người cập nhật* rồi chọn trạng thái ở cột cuối; dưới trạng thái hiện tên người cập nhật + thời gian.
