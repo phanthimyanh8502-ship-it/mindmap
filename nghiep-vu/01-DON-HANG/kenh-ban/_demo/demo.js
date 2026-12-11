@@ -320,6 +320,7 @@ function gdButtons() {
     g.append(b); g.classList.add('has-demo');
   });
   gdMarkBtns();
+  document.dispatchEvent(new CustomEvent('gd:buttons'));   // gop-y.js xếp huy hiệu 💬 sang trái nút Demo
 }
 function gdMarkBtns() { SVG.querySelectorAll('.gd-btn').forEach(b => b.setAttribute('aria-pressed', String((GD_CH[b.closest('[data-id]').dataset.id] || []).includes(gd.key)))); }
 // Gắn lớp cho ô (để sáng / mờ khi xem demo) + nút Demo. Trang vẽ lại sơ đồ (vd v2 vẽ lại sau khi tải font) thì gọi gdDemo.refresh() để gắn lại.

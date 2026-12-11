@@ -172,7 +172,10 @@
       const id = g.dataset.id, r = g.querySelector('rect.bx') || g.querySelector('rect'); if (!r) return;
       let p = g.querySelector(':scope > .gy-pin');
       const k = n[id] || 0, label = k ? '💬 ' + k : '💬', w = k ? 32 + String(k).length * 6 : 26, h = 17;
-      const x = +r.getAttribute('x') + +r.getAttribute('width') - w - 6, y = +r.getAttribute('y') + +r.getAttribute('height') - h - 5;
+      let x = +r.getAttribute('x') + +r.getAttribute('width') - w - 6, y = +r.getAttribute('y') + +r.getAttribute('height') - h - 5;
+      // Ô kênh có nút ▶ Demo (góc trên phải, demo.js): huy hiệu nằm cùng hàng, ngay bên trái nút Demo để không đè nhau
+      const db = g.querySelector(':scope > .gd-btn rect');
+      if (db) { x = +db.getAttribute('x') - w - 4; y = +db.getAttribute('y'); }
       if (!p) {
         p = sv('g', { class: 'gy-pin', tabindex: 0, role: 'button' });
         p.append(sv('rect', { rx: h / 2, height: h }), sv('text', { 'text-anchor': 'middle' }));
@@ -190,6 +193,7 @@
   }
   // Trang vẽ lại sơ đồ (sau khi tải font) ⇒ gắn lại huy hiệu
   new MutationObserver(() => { if (SVG.querySelector('g[data-id]') && !SVG.querySelector('.gy-pin')) pins(); }).observe(SVG, { childList: true });
+  document.addEventListener('gd:buttons', pins);   // demo.js vừa gắn nút ▶ Demo ⇒ xếp lại huy hiệu
 
   // ---------- Nút "💬 Góp ý ô này" trong popup chi tiết ----------
   let lastId = '';
