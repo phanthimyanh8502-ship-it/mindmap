@@ -59,6 +59,9 @@ span.gd-url { color: var(--muted); }
 .gd-gopy:hover { background: color-mix(in srgb, var(--b15) 10%, var(--surface)); }
 .gd-gopy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gd-gopy[hidden] { display: none; }
+/* Nút 💬 Góp ý trên từng ảnh (góc trên trái; ảnh phóng to cũng có) */
+.gd-gyimg { position: absolute; left: 8px; top: 8px; z-index: 3; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(15,20,28,.72); color: #fff; font: 600 13px/34px var(--font-body); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.4); white-space: nowrap; }
+.gd-gyimg:hover, .gd-gyimg:focus-visible { background: #2563eb; outline: none; }
 .gd-layout.on .gd-svg [data-a]:not(.gd-on) path { opacity: .15; }
 .gd-svg [data-a].gd-on path { stroke-width: 2.6; opacity: 1; }
 .gd-svg .gd-on text { fill: var(--ec, var(--fg)); font-weight: 600; opacity: 1; }

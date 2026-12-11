@@ -174,6 +174,18 @@ function gdThread() {
   return { id: ('demo:' + gd.key + ':' + mode + (gd.i + 1)).slice(0, 60),
     name: ('Demo ' + G.title + (G.tab && !G.title.includes(G.tab) ? ' · ' + G.tab : '') + ' · Bước ' + (gd.i + 1) + ': ' + s.t).slice(0, 120) };
 }
+// Góp ý cho từng ảnh (QC yêu cầu 11/12/2026): mã luồng = demo:<khóa hướng dẫn>:<tên file ảnh>, tên = Demo <tên hướng dẫn> · Bước N · Ảnh: <chú thích>
+function gdImgThread(sh) {
+  const G = GUIDES[gd.key], s = gdSteps()[gd.i], f = String(sh.img).split('/').pop().replace(/\.[a-z]+$/i, '');
+  return { id: ('demo:' + gd.key + ':' + f).slice(0, 60),
+    name: ('Demo ' + G.title + ' · Bước ' + (gd.i + 1) + (s ? ': ' + s.t : '') + ' · Ảnh: ' + (sh.cap || f)).slice(0, 120) };
+}
+function gdGyImgBtn(sh) {
+  if (!window.gopy || !gd.key) return '';
+  const t = gdImgThread(sh), k = window.gopy.count(t.id);
+  return '<button type="button" class="gd-gyimg" data-gy="' + gdEsc(t.id) + '" data-gyn="' + gdEsc(t.name) + '" title="Góp ý cho ảnh này" aria-label="Góp ý cho ảnh này' + (k ? ', đã có ' + k + ' góp ý' : '') + '">💬 Góp ý' + (k ? ' (' + k + ')' : '') + '</button>';
+}
+function gdGyImgOpen(b) { document.getElementById('gdLb').hidden = true; if (window.gopy) window.gopy.open(b.dataset.gy, b.dataset.gyn); }
 function gdGopyBtn() {
   const b = document.getElementById('gdGopy'), t = gdThread();
   if (!window.gopy || !t) { b.hidden = true; return; }
@@ -182,7 +194,11 @@ function gdGopyBtn() {
   b.setAttribute('aria-label', 'Góp ý cho bước ' + (gd.i + 1) + (k ? ', đã có ' + k + ' góp ý' : ''));
 }
 document.getElementById('gdGopy').addEventListener('click', () => { const t = gdThread(); if (t && window.gopy) window.gopy.open(t.id, t.name); });
-document.addEventListener('gopy:change', () => { if (gd.key) gdGopyBtn(); });
+document.addEventListener('gopy:change', () => {
+  if (!gd.key) return;
+  gdGopyBtn();
+  document.querySelectorAll('.gd-gyimg').forEach(b => { const k = window.gopy.count(b.dataset.gy); b.textContent = '💬 Góp ý' + (k ? ' (' + k + ')' : ''); });
+});
 function gdShot(sh, idx = 0, n0 = 0, lb = false) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   // Ảnh dọc: điện thoại (hẹp) = tall; tài liệu dài (hợp đồng, BBĐT…) = doc, trong khung hướng dẫn nằm trong ô cuộn được
@@ -194,6 +210,7 @@ function gdShot(sh, idx = 0, n0 = 0, lb = false) {
       return '<span class="gd-mk' + (m[5] ? ' ' + m[5] : '') + '" style="left:' + pc(m[0], sh.w) + ';top:' + pc(m[1], sh.h) + ';width:' + pc(m[2] - m[0], sh.w) + ';height:' + pc(m[3] - m[1], sh.h) + '">' +
         (m[4] ? '<em class="gd-lbl ' + pos + '" style="max-width:' + (Math.min(room - 12, sh.w * .48) / sh.w * 100).toFixed(1) + 'cqw">' + gdEsc(m[4]) + '</em>' : '') + '</span>';
     }).join('') + (sh.marks.some(m => m[4]) ? '<button type="button" class="gd-lbtg" title="Ẩn / hiện chữ chú thích để xem phần ảnh bị che (rê chuột lên 1 chữ cũng làm chữ đó mờ đi)">Ẩn chữ</button>' : '') +
+    gdGyImgBtn(sh) +
     (lb ? '' : '<button type="button" class="gd-zoom" title="Phóng to ảnh" aria-label="Phóng to ảnh">⤢</button>') + '</figure>' +
     (doc && !lb ? '</div><div class="gd-dochint">↕ Cuộn trong khung để xem hết tài liệu, hoặc bấm ⤢ để phóng to</div>' : '');
 }
@@ -202,6 +219,8 @@ document.getElementById('gdBody').addEventListener('click', e => {
   if (m) { e.stopPropagation(); gd.mode = m.dataset.mode; gdShow(gd.i); document.querySelector('#gdBody [data-mode="' + gd.mode + '"]').focus(); return; }
   const t = e.target.closest('[data-sub]');
   if (t) { e.stopPropagation(); gdShow(gd.i, +t.dataset.sub); document.querySelector('#gdBody [data-sub="' + gd.sub + '"]').focus(); return; }
+  const gy = e.target.closest('.gd-gyimg');
+  if (gy) { e.stopPropagation(); gdGyImgOpen(gy); return; }
   const tg = e.target.closest('.gd-lbtg');
   if (tg) { e.stopPropagation(); const fg = tg.closest('.gd-shot'); fg.classList.toggle('nolbl'); tg.textContent = fg.classList.contains('nolbl') ? 'Hiện chữ' : 'Ẩn chữ'; return; }
   const f = e.target.closest('.gd-shot'); if (!f) return;
@@ -229,6 +248,7 @@ function gdLbShow(pos) {
 }
 document.getElementById('gdLb').addEventListener('click', e => {
   e.stopPropagation();
+  const gy = e.target.closest('.gd-gyimg'); if (gy) { gdGyImgOpen(gy); return; }
   const tg = e.target.closest('.gd-lbtg');
   if (tg) { e.stopPropagation(); const fg = tg.closest('.gd-shot'); fg.classList.toggle('nolbl'); tg.textContent = fg.classList.contains('nolbl') ? 'Hiện chữ' : 'Ẩn chữ'; return; }
   const go = e.target.closest('[data-go]'); if (go) { gdLbShow(+go.dataset.go); return; }
