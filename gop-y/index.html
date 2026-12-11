@@ -62,6 +62,7 @@ td.who { white-space: nowrap; font-weight: 600; }
 td.who .mail { display: block; font-weight: 400; font-size: 12.5px; }
 td.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 280px; }
 td.time { white-space: nowrap; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+td.time small.edited { color: var(--muted); font-weight: 400; font-style: italic; }
 td.time small { display: block; margin-top: 2px; font-size: 12px; color: var(--fg); font-weight: 500; }
 td.st { width: 1%; min-width: 230px; }
 td.st select { font: 600 13px var(--font-body); border-radius: 999px; padding: 4px 10px; border: 1px solid currentColor; background: var(--surface); cursor: pointer; }
@@ -124,8 +125,8 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
   <p class="foot" id="foot"></p>
 </main>
 
-<script src="firebase-config.js?v=2026121103"></script>
-<script src="kho.js?v=2026121103"></script>
+<script src="firebase-config.js?v=2026121106"></script>
+<script src="kho.js?v=2026121106"></script>
 <script>
 (function () {
   const S = window.GopyStore, $ = id => document.getElementById(id), NAME_KEY = 'gopy-name';
@@ -206,7 +207,7 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
       el('td', { className: 'loc' }, c.threadName || (c.thread === 'chung' ? 'Góp ý chung' : c.thread)),
       el('td', { className: 'who' }, c.name, c.email ? el('a', { className: 'mail', href: 'mailto:' + c.email }, c.email) : null),
       el('td', { className: 'txt' }, c.text),
-      el('td', { className: 'time' }, fmt(c.at)),
+      el('td', { className: 'time' }, fmt(c.at), c.editedAt ? el('small', { className: 'edited' }, 'Đã sửa ' + fmt(c.editedAt)) : null),
       el('td', { className: 'st' }, ...stCell),
       el('td', { className: 'time' }, c.statusAt ? [fmt(c.statusAt), el('small', null, c.statusBy)] : '—'));
   }

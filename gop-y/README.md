@@ -6,6 +6,7 @@ Ai mở `mindmap-don-hang-lite.html` hoặc `mindmap-don-hang-v2.html` cũng gó
 - Mỗi ô trên sơ đồ có huy hiệu **💬 số** ở góc dưới phải (ô chưa có góp ý: huy hiệu hiện khi rê chuột); bấm để góp ý riêng ô đó.
 - Popup chi tiết có nút **💬 Góp ý** mở luồng góp ý của ô vừa bấm.
 - Trên mindmap (QC 11/12/2026): **ẩn tên và email** người góp ý (hiện "Người góp ý"); góp ý **Đã xử lý** tự ẩn; góp ý **Không xử lý** hiện kèm **lý do không sửa** trong 7 ngày kể từ lúc cập nhật, sau đó ẩn. Số 💬 trên ô chỉ đếm góp ý đang hiện.
+- **Sửa / Xóa** (QC 11/12/2026): người góp ý sửa / xóa góp ý của chính mình, trên đúng trình duyệt đã gửi (góp ý hiện tên "Bạn" + nút Sửa · Xóa). Sửa được khi còn Chưa xử lý; xóa lúc nào cũng được. Mỗi trình duyệt có 1 tài khoản ẩn danh Firebase (cần bật Anonymous sign-in, xem bước 6); đổi trình duyệt / xóa dữ liệu trình duyệt thì mất quyền sửa góp ý cũ. Trang tổng hợp ghi "Đã sửa …" dưới thời gian góp ý.
 
 ## Trang tổng hợp góp ý: `gop-y/index.html`
 
@@ -34,6 +35,7 @@ Sửa js / css thì đổi `?v=` ở cả lite, v2 và `index.html`.
 3. Tab **Rules**: dán toàn bộ `firestore.rules` → **Publish**.
 4. **Project settings (⚙) › General › Your apps › Web (`</>`)** → đăng ký app → chép `apiKey` và `projectId` vào `firebase-config.js`.
 5. Commit + push, đợi GitHub Pages cập nhật (~1–10 phút).
+6. Bật sửa / xóa góp ý: **Security › Authentication** (hoặc Build › Authentication) **› Get started › Sign-in method › Anonymous › Enable › Save**. Chưa bật thì vẫn góp ý được, chỉ không có nút Sửa / Xóa.
 
 `apiKey` web của Firebase là khóa công khai, để trong repo công khai được; quyền ghi do `firestore.rules` giới hạn.
 Xóa góp ý rác: Firebase Console › Firestore › collection `gopy` › xóa document.
