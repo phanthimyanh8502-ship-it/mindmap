@@ -15,6 +15,8 @@ Mindmap không có link tới trang này (QC 11/12/2026): người xử lý mở
 
 - Trạng thái: **Chưa xử lý** (mặc định khi gửi) · **Đã xử lý** · **Không xử lý** (bắt buộc nhập lý do, sửa được bằng *Sửa lý do*). Dưới trạng thái ghi góp ý đang hiện / đã ẩn trên mindmap (Không xử lý: hiện đến ngày nào). Người cập nhật nhập tên ở ô *Người cập nhật* rồi chọn trạng thái ở cột cuối; dưới trạng thái hiện tên người cập nhật + thời gian.
 - Lọc theo phiên bản, trạng thái (bấm thẻ đếm hoặc ô chọn), tìm theo tên / vị trí / nội dung.
+- Nút **⬇ Xuất Excel** (cạnh ↻ Tải lại): xuất đúng danh sách đang lọc ra `gop-y-<ngày>.xlsx` (STT · Phiên bản · Vị trí · Tên · Email · Nội dung · Thời gian góp ý · Đã sửa lúc · Trạng thái · Lý do không xử lý · Người xử lý · Thời gian xử lý · Hiển thị trên mindmap). Thư viện ExcelJS tải từ jsDelivr khi bấm nút.
+- Góp ý lưu vĩnh viễn trên Firestore (ẩn trên mindmap không xóa dữ liệu); trang tải tối đa 1.000 góp ý mới nhất.
 - Trang không có đăng nhập: ai mở trang cũng đổi được trạng thái (chỉ trạng thái, không sửa / xóa được nội dung).
 - ⚠ Trang tổng hợp là trang công khai: ai có link đều xem được tên và email người góp ý (mindmap chỉ ẩn khi hiển thị, dữ liệu vẫn đọc được qua Firestore).
 

@@ -115,6 +115,7 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
       <input id="who" type="text" maxlength="40" placeholder="Tên của bạn" autocomplete="name">
     </label>
     <button class="btn" id="reload" type="button">↻ Tải lại</button>
+    <button class="btn" id="xlsx" type="button" title="Xuất danh sách đang lọc ra file Excel">⬇ Xuất Excel</button>
   </div>
   <div class="wrap">
     <table>
@@ -131,7 +132,7 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
 (function () {
   const S = window.GopyStore, $ = id => document.getElementById(id), NAME_KEY = 'gopy-name';
   const PAGES = { lite: '../mindmap-don-hang-lite.html', v2: '../mindmap-don-hang-v2.html' };
-  let items = [], stFilter = '';
+  let items = [], stFilter = '', shownNow = [];
   $('mode').hidden = S.LIVE;
   $('who').value = localStorage.getItem(NAME_KEY) || '';
   $('who').addEventListener('change', () => localStorage.setItem(NAME_KEY, $('who').value.trim()));
@@ -154,7 +155,7 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
       el('button', { type: 'button', className: 'stat ' + k, onclick: () => { stFilter = k; $('fSt').value = k; render(); } }, el('span', null, label), el('b', null, String(v)))));
     [...$('stats').children].forEach((b, i) => b.setAttribute('aria-pressed', String(['', 'chua', 'da', 'khong'][i] === stFilter)));
 
-    const shown = base.filter(c => (!stFilter || c.status === stFilter) &&
+    const shown = shownNow = base.filter(c => (!stFilter || c.status === stFilter) &&
       (!q || [c.name, c.email, c.text, c.statusNote, c.threadName, S.VERSIONS[c.version]].join(' ').toLowerCase().includes(q)));
     $('rows').replaceChildren(...(shown.length ? shown.map((c, i) => row(c, i + 1)) :
       [el('tr', null, el('td', { colSpan: 8, className: 'empty' }, items.length ? 'Không có góp ý khớp bộ lọc.' : 'Chưa có góp ý nào.'))]));
@@ -216,6 +217,49 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
   $('fSt').addEventListener('change', () => { stFilter = $('fSt').value; render(); });
   $('fQ').addEventListener('input', render);
   $('reload').addEventListener('click', load);
+
+  // ---------- Xuất Excel: đúng danh sách đang lọc; ExcelJS chỉ tải khi bấm nút ----------
+  const EXCELJS = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  const loadLib = () => window.ExcelJS ? Promise.resolve() : new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = EXCELJS; sc.onload = ok; sc.onerror = () => no(new Error('không tải được thư viện Excel')); document.head.append(sc);
+  });
+  const viewText = c => c.status === 'chua' ? 'Đang hiện' : c.status === 'da' ? 'Đã ẩn'
+    : S.visible(c) ? 'Hiện đến ' + fmt(S.hideAt(c)) : 'Đã ẩn (quá ' + S.KEEP_DAYS + ' ngày)';
+  $('xlsx').addEventListener('click', async () => {
+    const rows = shownNow.slice(), btn = $('xlsx');
+    if (!rows.length) { say('Không có góp ý nào để xuất (kiểm tra bộ lọc).', 'err'); return; }
+    btn.disabled = true; btn.textContent = 'Đang xuất…';
+    try {
+      await loadLib();
+      const wb = new ExcelJS.Workbook(); wb.created = new Date();
+      const ws = wb.addWorksheet('Góp ý', { views: [{ state: 'frozen', ySplit: 1 }] });
+      const dt = t => t ? new Date(t) : null;
+      ws.columns = [
+        { header: 'STT', key: 'n', width: 6 }, { header: 'Phiên bản', key: 'ver', width: 11 }, { header: 'Vị trí', key: 'loc', width: 24 },
+        { header: 'Tên', key: 'name', width: 20 }, { header: 'Email', key: 'email', width: 26 }, { header: 'Nội dung', key: 'text', width: 60 },
+        { header: 'Thời gian góp ý', key: 'at', width: 18, style: { numFmt: 'hh:mm dd/mm/yyyy' } },
+        { header: 'Đã sửa lúc', key: 'edited', width: 18, style: { numFmt: 'hh:mm dd/mm/yyyy' } },
+        { header: 'Trạng thái', key: 'st', width: 14 }, { header: 'Lý do không xử lý', key: 'note', width: 40 },
+        { header: 'Người xử lý', key: 'by', width: 18 }, { header: 'Thời gian xử lý', key: 'sat', width: 18, style: { numFmt: 'hh:mm dd/mm/yyyy' } },
+        { header: 'Hiển thị trên mindmap', key: 'view', width: 24 }];
+      rows.forEach((c, i) => ws.addRow({ n: i + 1, ver: S.VERSIONS[c.version] || c.version, loc: c.threadName || (c.thread === 'chung' ? 'Góp ý chung' : c.thread),
+        name: c.name, email: c.email || '', text: c.text, at: dt(c.at), edited: dt(c.editedAt), st: S.STATUS[c.status],
+        note: c.status === 'khong' ? c.statusNote || '' : '', by: c.statusBy || '', sat: dt(c.statusAt), view: viewText(c) }));
+      // Excel lưu giờ không múi giờ: dời ngày về giờ Việt Nam theo máy người xuất
+      ws.eachRow((r, i) => { if (i === 1) return; ['at', 'edited', 'sat'].forEach(k => { const cell = r.getCell(k); if (cell.value instanceof Date) cell.value = new Date(cell.value.getTime() - cell.value.getTimezoneOffset() * 60000); }); });
+      const head = ws.getRow(1); head.font = { bold: true }; head.height = 20;
+      head.eachCell(cell => { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6EAEF' } }; cell.alignment = { vertical: 'middle' }; });
+      ws.eachRow((r, i) => { if (i > 1) r.eachCell({ includeEmpty: true }, cell => { cell.alignment = { vertical: 'top', wrapText: true }; }); });
+      ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: ws.columns.length } };
+      const buf = await wb.xlsx.writeBuffer();
+      const d = new Date(), pad = x => String(x).padStart(2, '0');
+      const a = el('a', { href: URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })),
+        download: `gop-y-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.xlsx` });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      say('Đã xuất ' + rows.length + ' góp ý ra Excel.');
+    } catch (e) { say('Chưa xuất được Excel (' + e.message + ').', 'err'); }
+    btn.disabled = false; btn.textContent = '⬇ Xuất Excel';
+  });
   if (S.LIVE) setInterval(() => { if (!editing && !document.querySelector('td.st select:focus')) load(); }, 60000);
   load();
 })();
