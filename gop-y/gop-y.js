@@ -108,7 +108,7 @@
     shown.forEach(c => body.push(el('article', { class: 'gy-item' + (c.pending ? ' pending' : '') },
       el('span', { class: 'gy-av', 'aria-hidden': 'true' }, '👤'),
       el('div', null,
-        el('div', { class: 'gy-meta' }, el('strong', null, c.pending ? 'Bạn' : 'Người góp ý'), el('time', { datetime: new Date(c.at).toISOString(), title: new Date(c.at).toLocaleString('vi-VN') }, c.pending ? 'đang gửi…' : ago(c.at)),
+        el('div', { class: 'gy-meta' }, el('strong', null, c.pending ? 'Bạn' : 'Người góp ý'), el('time', { datetime: new Date(c.at).toISOString(), title: new Date(c.at).toLocaleString('vi-VN') }, c.pending ? 'đang gửi…' : ago(c.at) + ' · ' + new Date(c.at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })),
           st.thread === 'all' ? el('button', { class: 'gy-tag', type: 'button', on: { click: () => pick(c.thread) } }, threadName(c.thread) || c.threadName) : null,
           c.pending ? null : el('span', { class: 'gy-st gy-st-' + c.status }, S.STATUS[c.status])),
         el('p', { class: 'gy-txt' }, c.text),

@@ -51,7 +51,7 @@ header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; fon
 :is(select, input, button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 .wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 0 0 12px 12px; }
-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+table { width: 100%; border-collapse: collapse; min-width: 1040px; }
 th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
 thead th { position: sticky; top: 0; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; border-top: 0; }
 td.n { color: var(--muted); font-variant-numeric: tabular-nums; width: 1%; }
@@ -62,6 +62,7 @@ td.who { white-space: nowrap; font-weight: 600; }
 td.who .mail { display: block; font-weight: 400; font-size: 12.5px; }
 td.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 280px; }
 td.time { white-space: nowrap; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+td.time small { display: block; margin-top: 2px; font-size: 12px; color: var(--fg); font-weight: 500; }
 td.st { width: 1%; min-width: 230px; }
 td.st select { font: 600 13px var(--font-body); border-radius: 999px; padding: 4px 10px; border: 1px solid currentColor; background: var(--surface); cursor: pointer; }
 td.st select.chua { color: var(--st-chua); } td.st select.da { color: var(--st-da); } td.st select.khong { color: var(--st-khong); }
@@ -116,8 +117,8 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
   </div>
   <div class="wrap">
     <table>
-      <thead><tr><th scope="col">#</th><th scope="col">Phiên bản</th><th scope="col">Vị trí</th><th scope="col">Tên · Email</th><th scope="col">Nội dung</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr></thead>
-      <tbody id="rows"><tr><td colspan="7" class="empty">Đang tải góp ý…</td></tr></tbody>
+      <thead><tr><th scope="col">#</th><th scope="col">Phiên bản</th><th scope="col">Vị trí</th><th scope="col">Tên · Email</th><th scope="col">Nội dung</th><th scope="col">Thời gian góp ý</th><th scope="col">Trạng thái</th><th scope="col">Thời gian xử lý</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="8" class="empty">Đang tải góp ý…</td></tr></tbody>
     </table>
   </div>
   <p class="foot" id="foot"></p>
@@ -155,7 +156,7 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
     const shown = base.filter(c => (!stFilter || c.status === stFilter) &&
       (!q || [c.name, c.email, c.text, c.statusNote, c.threadName, S.VERSIONS[c.version]].join(' ').toLowerCase().includes(q)));
     $('rows').replaceChildren(...(shown.length ? shown.map((c, i) => row(c, i + 1)) :
-      [el('tr', null, el('td', { colSpan: 7, className: 'empty' }, items.length ? 'Không có góp ý khớp bộ lọc.' : 'Chưa có góp ý nào.'))]));
+      [el('tr', null, el('td', { colSpan: 8, className: 'empty' }, items.length ? 'Không có góp ý khớp bộ lọc.' : 'Chưa có góp ý nào.'))]));
     $('foot').textContent = 'Hiện ' + shown.length + ' / ' + items.length + ' góp ý.' + (S.LIVE ? ' Tự tải lại mỗi 60 giây.' : '');
   }
 
@@ -198,7 +199,6 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
     if (editing === c.id) stCell.push(reasonBox(c, sel));
     else if (c.status === 'khong') stCell.push(el('p', { className: 'why' }, el('b', null, 'Lý do: '), c.statusNote || '—', ' ',
       el('button', { type: 'button', className: 'link', onclick: () => { editing = c.id; render(); } }, 'Sửa lý do')));
-    if (c.statusBy) stCell.push(el('small', null, c.statusBy + ' · ' + fmt(c.statusAt)));
     stCell.push(el('small', { className: 'view' }, view));
     return el('tr', { className: 'row-' + c.status },
       el('td', { className: 'n' }, String(i)),
@@ -207,7 +207,8 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
       el('td', { className: 'who' }, c.name, c.email ? el('a', { className: 'mail', href: 'mailto:' + c.email }, c.email) : null),
       el('td', { className: 'txt' }, c.text),
       el('td', { className: 'time' }, fmt(c.at)),
-      el('td', { className: 'st' }, ...stCell));
+      el('td', { className: 'st' }, ...stCell),
+      el('td', { className: 'time' }, c.statusAt ? [fmt(c.statusAt), el('small', null, c.statusBy)] : '—'));
   }
 
   $('fVer').addEventListener('change', render);
