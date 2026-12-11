@@ -62,6 +62,12 @@ span.gd-url { color: var(--muted); }
 /* Nút 💬 Góp ý trên từng ảnh (góc trên trái; ảnh phóng to cũng có) */
 .gd-gyimg { position: absolute; left: 8px; top: 8px; z-index: 3; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(15,20,28,.72); color: #fff; font: 600 13px/34px var(--font-body); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.4); white-space: nowrap; }
 .gd-gyimg:hover, .gd-gyimg:focus-visible { background: #2563eb; outline: none; }
+/* Ảnh phóng to + khung góp ý cùng lúc: ảnh thu về bên trái, khung góp ý (gop-y.css, rộng min(400px, 100vw)) nổi lên trên bên phải */
+.gd-lb.gy-with { right: min(400px, 100vw); padding: 70px 72px 12vh; }   /* chừa chỗ cho nút ✕ (trên) và ‹ › (hai bên) */
+.gd-lb.gy-with .gd-lbx { right: calc(min(400px, 100vw) + 2vw); }
+.gd-lb.gy-with .gd-lbnav.next { right: calc(min(400px, 100vw) + 1.2vw); }
+.gd-lb.gy-with .gd-lbbar { left: calc((100vw - min(400px, 100vw)) / 2); max-width: calc(100vw - min(400px, 100vw) - 4vw); }
+body.gy-open .gy-panel { z-index: 90; }
 .gd-layout.on .gd-svg [data-a]:not(.gd-on) path { opacity: .15; }
 .gd-svg [data-a].gd-on path { stroke-width: 2.6; opacity: 1; }
 .gd-svg .gd-on text { fill: var(--ec, var(--fg)); font-weight: 600; opacity: 1; }

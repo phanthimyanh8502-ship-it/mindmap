@@ -185,7 +185,22 @@ function gdGyImgBtn(sh) {
   const t = gdImgThread(sh), k = window.gopy.count(t.id);
   return '<button type="button" class="gd-gyimg" data-gy="' + gdEsc(t.id) + '" data-gyn="' + gdEsc(t.name) + '" title="Góp ý cho ảnh này" aria-label="Góp ý cho ảnh này' + (k ? ', đã có ' + k + ' góp ý' : '') + '">💬 Góp ý' + (k ? ' (' + k + ')' : '') + '</button>';
 }
-function gdGyImgOpen(b) { document.getElementById('gdLb').hidden = true; if (window.gopy) window.gopy.open(b.dataset.gy, b.dataset.gyn); }
+// Bấm 💬 Góp ý trên ảnh: mở ảnh phóng to bên trái + khung góp ý bên phải cùng lúc (QC yêu cầu 11/12/2026);
+// đang mở cả 2 mà bấm ‹ › sang ảnh khác thì khung góp ý chuyển theo ảnh; đóng khung góp ý thì ảnh phóng to lại cả màn
+function gdGyImgOpen(b) {
+  if (!window.gopy) return;
+  const lb = document.getElementById('gdLb');
+  if (lb.hidden) {
+    const img = b.closest('.gd-shot').querySelector('img').getAttribute('src'), L = gdAllShots();
+    let pos = L.findIndex(x => x.i === gd.i && x.sh.img === img); if (pos < 0) pos = L.findIndex(x => x.sh.img === img);
+    gdLbShow(Math.max(0, pos));
+  }
+  lb.classList.add('gy-with');
+  const t = gdImgThread(gdAllShots()[gd.lbPos].sh);
+  window.gopy.open(t.id, t.name);
+}
+new MutationObserver(() => { if (!document.body.classList.contains('gy-open')) document.getElementById('gdLb').classList.remove('gy-with'); })
+  .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function gdGopyBtn() {
   const b = document.getElementById('gdGopy'), t = gdThread();
   if (!window.gopy || !t) { b.hidden = true; return; }
@@ -245,6 +260,7 @@ function gdLbShow(pos) {
     (pos < L.length - 1 ? '<button type="button" class="gd-lbnav next" data-go="' + (pos + 1) + '" title="Ảnh tiếp theo (→)" aria-label="Ảnh tiếp theo">›</button>' : '') +
     gdShot(x.sh, x.k, 0, true);
   lb.hidden = false; lb.scrollTop = 0;
+  if (lb.classList.contains('gy-with') && window.gopy) { const t = gdImgThread(x.sh); window.gopy.open(t.id, t.name); }
 }
 document.getElementById('gdLb').addEventListener('click', e => {
   e.stopPropagation();
@@ -253,7 +269,7 @@ document.getElementById('gdLb').addEventListener('click', e => {
   if (tg) { e.stopPropagation(); const fg = tg.closest('.gd-shot'); fg.classList.toggle('nolbl'); tg.textContent = fg.classList.contains('nolbl') ? 'Hiện chữ' : 'Ẩn chữ'; return; }
   const go = e.target.closest('[data-go]'); if (go) { gdLbShow(+go.dataset.go); return; }
   if (e.target.closest('.gd-lbbar')) return;
-  e.currentTarget.hidden = true;
+  e.currentTarget.hidden = true; e.currentTarget.classList.remove('gy-with');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('gdLb').hidden = true; });
 function gdBadges(S, i, hit) {
