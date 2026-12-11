@@ -18,7 +18,10 @@
     if (!g) return null;
     const ft = g.querySelector('.ft'); return (ft && ft.textContent) || (g.getAttribute('aria-label') || id).split(':')[0];
   };
-  const threadName = id => id === 'chung' ? 'Góp ý chung' : (nodeName(id) || id);
+  // Luồng không phải ô trên sơ đồ (vd bước demo, mã demo:…): tên do nơi mở khung đặt (gopy.open) hoặc lấy từ góp ý đã lưu
+  const names = {};
+  const threadName = id => id === 'chung' ? 'Góp ý chung'
+    : (names[id] || nodeName(id) || ((st.items.find(c => c.thread === id) || {}).threadName) || id);
 
   async function load() {
     st.loading = true; st.err = ''; render();
@@ -119,6 +122,7 @@
           S.mine(c) && !c.pending ? el('button', { class: 'gy-reply gy-del', type: 'button', on: { click: () => del(c) } }, 'Xóa') : null)))));
     listEl.replaceChildren(...body);
     sync();
+    document.dispatchEvent(new CustomEvent('gopy:change'));   // demo.js cập nhật số góp ý của bước đang xem
   }
 
   // Ô sửa nội dung ngay trong góp ý (giữ bản nháp khi khung tự tải lại)
@@ -149,7 +153,8 @@
   }
 
   function pick(id) { st.thread = id; st.to = id === 'all' ? 'chung' : id; render(); pins(); listEl.scrollTop = 0; }
-  function open(id) {
+  function open(id, name) {
+    if (name && id) names[id] = name;
     document.body.classList.add('gy-open'); panel.setAttribute('aria-hidden', 'false');
     pick(id || 'all'); load();
     clearInterval(st.timer); if (LIVE) st.timer = setInterval(load, 30000);
@@ -194,6 +199,10 @@
     const b = el('button', { class: 'btn gy-head-btn', type: 'button', on: { click: () => open(lastId || 'chung') } }, '💬 Góp ý');
     head.insertBefore(b, document.getElementById('fcmClose'));
   }
+
+  // Cho trang khác gọi (demo.js: nút 💬 Góp ý trong khung hướng dẫn demo)
+  window.gopy = { open: (id, name) => open(id, name), count: id => counts()[id] || 0 };
+  document.dispatchEvent(new CustomEvent('gopy:change'));
 
   load();
 })();

@@ -54,6 +54,8 @@ span.gd-url { color: var(--muted); }
 .gd-nav button { flex: 1; font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .gd-nav button.pri { background: var(--b15); border-color: var(--b15); color: var(--on-br); font-weight: 600; }
 .gd-nav button:disabled { opacity: .45; cursor: default; }
+.gd-nav .gd-gopy { flex: none; }
+.gd-nav .gd-gopy[hidden] { display: none; }
 .gd-layout.on .gd-svg [data-a]:not(.gd-on) path { opacity: .15; }
 .gd-svg [data-a].gd-on path { stroke-width: 2.6; opacity: 1; }
 .gd-svg .gd-on text { fill: var(--ec, var(--fg)); font-weight: 600; opacity: 1; }

@@ -33,7 +33,7 @@ const panel = document.querySelector(C.panel);
 panel.insertAdjacentHTML('beforebegin', '  <p class="hint gd-hint" id="gdDemoHint">Ô kênh có nút <b>▶ Demo</b>: bấm nút để xem lên đơn từ đâu, qua màn hình nào, thao tác gì. Bấm phần còn lại của ô để xem chi tiết.</p>\n');
 const layout = document.createElement('div'); layout.className = 'gd-layout'; layout.id = 'gdLayout';
 panel.before(layout); layout.append(panel);
-layout.insertAdjacentHTML('beforeend', '  <aside class="gd-side" id="gdSide" hidden aria-labelledby="gdTitle">\n    <div class="gd-head">\n      <h3><span id="gdTitle"></span><button type="button" class="gd-x" id="gdClose" aria-label="Tắt hướng dẫn">✕</button></h3>\n      <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="Loại đơn" hidden></div>\n      <ol class="gd-steps" id="gdSteps" aria-label="Các bước"></ol>\n      <div class="gd-legend"><span class="gd-src real">Đã chạy thật</span><span class="gd-src doc">Theo tài liệu</span><span class="gd-src guess">Phỏng đoán</span></div>\n    </div>\n    <div class="gd-body" id="gdBody" aria-live="polite"></div>\n    <div class="gd-nav">\n      <button type="button" id="gdPrev">← Bước trước</button>\n      <button type="button" id="gdNext" class="pri">Bước tiếp →</button>\n    </div>\n  </aside>\n');
+layout.insertAdjacentHTML('beforeend', '  <aside class="gd-side" id="gdSide" hidden aria-labelledby="gdTitle">\n    <div class="gd-head">\n      <h3><span id="gdTitle"></span><button type="button" class="gd-x" id="gdClose" aria-label="Tắt hướng dẫn">✕</button></h3>\n      <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="Loại đơn" hidden></div>\n      <ol class="gd-steps" id="gdSteps" aria-label="Các bước"></ol>\n      <div class="gd-legend"><span class="gd-src real">Đã chạy thật</span><span class="gd-src doc">Theo tài liệu</span><span class="gd-src guess">Phỏng đoán</span></div>\n    </div>\n    <div class="gd-body" id="gdBody" aria-live="polite"></div>\n    <div class="gd-nav">\n      <button type="button" id="gdPrev">← Bước trước</button>\n      <button type="button" id="gdGopy" class="gd-gopy" hidden title="Góp ý cho bước đang xem">💬 Góp ý</button>\n      <button type="button" id="gdNext" class="pri">Bước tiếp →</button>\n    </div>\n  </aside>\n');
 document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidden role="dialog" aria-label="Ảnh màn hình phóng to"></div>');
 
 /* ---------- Chế độ hướng dẫn lên đơn ----------
@@ -163,7 +163,26 @@ function gdShow(i, sub = 0) {
   // và ô nguồn (data-of) đang sáng; phiếu thi công chưa hoàn tất thì khung luôn mờ
   SVG.querySelectorAll('.fend').forEach(g => g.classList.toggle('dim', !(s.done && on.has(g.dataset.of))));
   gdBadges(S, i, hit);
+  gdGopyBtn();
 }
+/* Góp ý cho từng bước demo (gop-y/gop-y.js, QC yêu cầu 11/12/2026): mỗi bước = 1 luồng góp ý riêng.
+   Mã luồng = demo:<khóa hướng dẫn>[:<phương án>]:<số bước> (≤ 60 ký tự), tên = Demo <tên hướng dẫn> · Bước N: <tên bước> */
+function gdThread() {
+  if (!gd.key) return null;
+  const G = GUIDES[gd.key], S = gdSteps(), s = S[gd.i]; if (!s) return null;
+  const mode = G.modes ? gd.mode + ':' : '';
+  return { id: ('demo:' + gd.key + ':' + mode + (gd.i + 1)).slice(0, 60),
+    name: ('Demo ' + G.title + (G.tab && !G.title.includes(G.tab) ? ' · ' + G.tab : '') + ' · Bước ' + (gd.i + 1) + ': ' + s.t).slice(0, 120) };
+}
+function gdGopyBtn() {
+  const b = document.getElementById('gdGopy'), t = gdThread();
+  if (!window.gopy || !t) { b.hidden = true; return; }
+  const k = window.gopy.count(t.id);
+  b.hidden = false; b.textContent = '💬 Góp ý' + (k ? ' (' + k + ')' : '');
+  b.setAttribute('aria-label', 'Góp ý cho bước ' + (gd.i + 1) + (k ? ', đã có ' + k + ' góp ý' : ''));
+}
+document.getElementById('gdGopy').addEventListener('click', () => { const t = gdThread(); if (t && window.gopy) window.gopy.open(t.id, t.name); });
+document.addEventListener('gopy:change', () => { if (gd.key) gdGopyBtn(); });
 function gdShot(sh, idx = 0, n0 = 0, lb = false) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   // Ảnh dọc: điện thoại (hẹp) = tall; tài liệu dài (hợp đồng, BBĐT…) = doc, trong khung hướng dẫn nằm trong ô cuộn được
