@@ -1,0 +1,79 @@
+/* Góp ý trên mindmap lite: nút nổi, huy hiệu trên ô, khung bên phải. Dùng biến màu của trang (--surface, --fg, --line, --b15…) */
+.gy-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px 10px 14px; border-radius: 999px; border: 0; background: var(--fg); color: var(--bg);
+  font: 600 14px var(--font-body); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.22); transition: transform .15s, box-shadow .15s; }
+.gy-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.28); }
+.gy-fab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.gy-fab .gy-n { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--bg); color: var(--fg); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.gy-open .gy-fab { opacity: 0; pointer-events: none; }
+
+/* Huy hiệu số góp ý ở góc dưới phải mỗi ô trên sơ đồ */
+.gy-pin { cursor: pointer; outline: none; }
+.gy-pin rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; transition: fill .15s, stroke .15s; }
+.gy-pin text { font: 600 10.5px var(--font-body); fill: var(--muted); }
+.gy-pin.has rect { fill: color-mix(in srgb, var(--b15) 12%, var(--surface)); stroke: var(--b15); }
+.gy-pin.has text { fill: var(--b15); }
+.gy-pin.empty { opacity: 0; transition: opacity .15s; }
+[data-id]:hover > .gy-pin.empty, .gy-pin:focus-visible { opacity: 1; }
+.gy-pin:hover rect, .gy-pin:focus-visible rect, .gy-pin.cur rect { fill: var(--b15); stroke: var(--b15); }
+.gy-pin:hover text, .gy-pin:focus-visible text, .gy-pin.cur text { fill: var(--on-br); }
+
+/* Nút góp ý trong đầu popup chi tiết */
+.gy-head-btn { white-space: nowrap; }
+
+/* Khung bên phải */
+.gy-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(400px, 100vw); display: flex; flex-direction: column;
+  background: var(--surface); color: var(--fg); border-left: 1px solid var(--line); box-shadow: -16px 0 40px rgba(0,0,0,.18);
+  transform: translateX(105%); transition: transform .22s ease; font-family: var(--font-body); }
+.gy-open .gy-panel { transform: none; }
+.gy-hd { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px 10px; }
+.gy-hd h2 { margin: 0; font-size: 17px; }
+.gy-hd p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.gy-hd > div { flex: 1; min-width: 0; }
+.gy-x { border: 1px solid var(--line); background: var(--surface); color: var(--fg); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 15px; flex: none; }
+.gy-x:hover { background: color-mix(in srgb, var(--fg) 7%, var(--surface)); }
+
+.gy-mode { margin: 0 18px 8px; padding: 7px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4;
+  background: color-mix(in srgb, var(--b7) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--b7) 40%, var(--line)); }
+
+.gy-filter { display: flex; gap: 6px; padding: 2px 18px 10px; overflow-x: auto; scrollbar-width: thin; border-bottom: 1px solid var(--line); flex: none; }
+.gy-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); font: 500 12.5px var(--font-body); cursor: pointer; white-space: nowrap; }
+.gy-chip b { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gy-chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.gy-chip[aria-pressed="true"] b { color: var(--bg); opacity: .75; }
+
+.gy-list { flex: 1; overflow-y: auto; padding: 6px 0 10px; }
+.gy-item { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 10px 18px; }
+.gy-item + .gy-item { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.gy-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: var(--c); }
+.gy-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 12px; color: var(--muted); }
+.gy-meta strong { font-size: 13.5px; color: var(--fg); }
+.gy-tag { border: 0; background: color-mix(in srgb, var(--b15) 10%, transparent); color: var(--b15); font: 500 11.5px var(--font-body); padding: 1px 8px; border-radius: 999px; cursor: pointer; }
+.gy-tag:hover { text-decoration: underline; }
+.gy-txt { margin: 3px 0 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gy-reply { margin-top: 4px; border: 0; background: none; padding: 0; color: var(--muted); font: 500 12px var(--font-body); cursor: pointer; }
+.gy-reply:hover { color: var(--fg); text-decoration: underline; }
+.gy-item.pending { opacity: .55; }
+
+.gy-empty { margin: 40px 24px; text-align: center; color: var(--muted); font-size: 13.5px; }
+.gy-empty .gy-ico { font-size: 34px; display: block; margin-bottom: 8px; }
+.gy-err { margin: 10px 18px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; color: var(--b6);
+  background: color-mix(in srgb, var(--b6) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--b6) 40%, var(--line)); }
+
+.gy-form { border-top: 1px solid var(--line); padding: 12px 18px 16px; display: grid; gap: 8px; background: color-mix(in srgb, var(--fg) 2%, var(--surface)); }
+.gy-to { font-size: 12px; color: var(--muted); }
+.gy-to b { color: var(--fg); }
+.gy-form input, .gy-form textarea { width: 100%; box-sizing: border-box; font: 14px var(--font-body); color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.gy-form textarea { resize: vertical; min-height: 72px; max-height: 40vh; line-height: 1.45; }
+.gy-form input:focus, .gy-form textarea:focus { outline: 2px solid var(--focus); outline-offset: -1px; border-color: transparent; }
+.gy-row { display: flex; align-items: center; gap: 10px; }
+.gy-count { font-size: 11.5px; color: var(--muted); margin-right: auto; font-variant-numeric: tabular-nums; }
+.gy-send { padding: 8px 18px; border-radius: 8px; border: 0; background: var(--b15); color: var(--on-br); font: 600 13.5px var(--font-body); cursor: pointer; }
+.gy-send:disabled { opacity: .45; cursor: not-allowed; }
+.gy-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+
+@media (max-width: 560px) { .gy-fab .gy-l { display: none; } .gy-fab { padding: 12px 14px; } }
+@media (prefers-reduced-motion: reduce) { .gy-panel, .gy-fab { transition: none; } }
+@media print { .gy-fab, .gy-panel, .gy-pin { display: none !important; } }

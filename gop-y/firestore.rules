@@ -1,0 +1,19 @@
+rules_version = '2';
+// Luật Firestore cho tính năng Góp ý của mindmap lite: ai cũng đọc và thêm được, không ai sửa / xóa qua trang
+// (chủ project xóa góp ý rác trong Firebase Console). Dán toàn bộ file này vào Firestore › Rules › Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /gopy-lite/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['thread', 'threadName', 'name', 'text', 'createdAt'])
+        && request.resource.data.thread is string && request.resource.data.thread.size() <= 60
+        && request.resource.data.threadName is string && request.resource.data.threadName.size() <= 120
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt > request.time - duration.value(10, 'm')
+        && request.resource.data.createdAt < request.time + duration.value(10, 'm');
+      allow update, delete: if false;
+    }
+  }
+}
