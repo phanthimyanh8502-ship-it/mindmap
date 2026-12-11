@@ -174,7 +174,8 @@
       const k = n[id] || 0, label = k ? '💬 ' + k : '💬', w = k ? 32 + String(k).length * 6 : 26, h = 17;
       let x = +r.getAttribute('x') + +r.getAttribute('width') - w - 6, y = +r.getAttribute('y') + +r.getAttribute('height') - h - 5;
       // Ô kênh có nút ▶ Demo (góc trên phải, demo.js): huy hiệu nằm cùng hàng, ngay bên trái nút Demo để không đè nhau
-      const db = g.querySelector(':scope > .gd-btn rect');
+      // (lite ẩn nút Demo của vài kênh bằng CSS: nút ẩn thì huy hiệu giữ chỗ cũ ở góc dưới phải)
+      const dbtn = g.querySelector(':scope > .gd-btn'), db = dbtn && getComputedStyle(dbtn).display !== 'none' && dbtn.querySelector('rect');
       if (db) { x = +db.getAttribute('x') - w - 4; y = +db.getAttribute('y'); }
       if (!p) {
         p = sv('g', { class: 'gy-pin', tabindex: 0, role: 'button' });
