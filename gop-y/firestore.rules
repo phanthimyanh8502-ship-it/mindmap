@@ -1,11 +1,15 @@
 rules_version = '2';
-// Luật Firestore cho tính năng Góp ý của mindmap lite: ai cũng đọc và thêm được, không ai sửa / xóa qua trang
-// (chủ project xóa góp ý rác trong Firebase Console). Dán toàn bộ file này vào Firestore › Rules › Publish.
+// Luật Firestore cho tính năng Góp ý của mindmap lite + v2 (collection gopy). Dán toàn bộ file này vào Firestore › Rules › Publish.
+// - Ai cũng đọc và thêm góp ý (trạng thái ban đầu luôn là 'chua' = Chưa xử lý).
+// - Trang tổng hợp gop-y/index.html chỉ được đổi 3 trường trạng thái (status, statusBy, statusAt); không sửa nội dung, không xóa.
+//   Chủ project xóa góp ý rác trong Firebase Console.
 service cloud.firestore {
   match /databases/{db}/documents {
-    match /gopy-lite/{id} {
+    match /gopy/{id} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['thread', 'threadName', 'name', 'text', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['version', 'thread', 'threadName', 'name', 'text', 'status', 'createdAt'])
+        && request.resource.data.version in ['lite', 'v2']
+        && request.resource.data.status == 'chua'
         && request.resource.data.thread is string && request.resource.data.thread.size() <= 60
         && request.resource.data.threadName is string && request.resource.data.threadName.size() <= 120
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
@@ -13,7 +17,13 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && request.resource.data.createdAt > request.time - duration.value(10, 'm')
         && request.resource.data.createdAt < request.time + duration.value(10, 'm');
-      allow update, delete: if false;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusBy', 'statusAt'])
+        && request.resource.data.status in ['chua', 'da', 'khong']
+        && request.resource.data.statusBy is string && request.resource.data.statusBy.size() > 0 && request.resource.data.statusBy.size() <= 40
+        && request.resource.data.statusAt is timestamp
+        && request.resource.data.statusAt > request.time - duration.value(10, 'm')
+        && request.resource.data.statusAt < request.time + duration.value(10, 'm');
+      allow delete: if false;
     }
   }
 }

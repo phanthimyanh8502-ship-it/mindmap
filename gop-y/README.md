@@ -1,16 +1,29 @@
-# Góp ý trên mindmap lite
+# Góp ý trên mindmap (lite + v2)
 
-Ai mở `mindmap-don-hang-lite.html` cũng góp ý được, không cần đăng nhập (chỉ nhập tên):
+Ai mở `mindmap-don-hang-lite.html` hoặc `mindmap-don-hang-v2.html` cũng góp ý được, không cần đăng nhập (chỉ nhập tên):
 
-- Nút **💬 Góp ý** nổi ở góc dưới phải: mở khung góp ý (lọc theo **Tất cả** · **Góp ý chung** · từng ô).
+- Nút **💬 Góp ý** nổi ở góc dưới phải: mở khung góp ý (lọc theo **Tất cả** · **Góp ý chung** · từng ô). Khung chỉ hiện góp ý của bản đang mở, mỗi góp ý có nhãn trạng thái.
 - Mỗi ô trên sơ đồ có huy hiệu **💬 số** ở góc dưới phải (ô chưa có góp ý: huy hiệu hiện khi rê chuột); bấm để góp ý riêng ô đó.
 - Popup chi tiết có nút **💬 Góp ý** mở luồng góp ý của ô vừa bấm.
 
+## Trang tổng hợp góp ý: `gop-y/index.html`
+
+Mở từ link **Trang tổng hợp góp ý · trạng thái xử lý ↗** trong khung góp ý (GitHub Pages: `…/gop-y/`). Bảng gồm:
+**Phiên bản** (Bản lite / Bản v2) · **Vị trí** (Góp ý chung hoặc tên ô) · **Tên** · **Nội dung** · **Thời gian** · **Trạng thái**.
+
+- Trạng thái: **Chưa xử lý** (mặc định khi gửi) · **Đã xử lý** · **Không xử lý**. Người cập nhật nhập tên ở ô *Người cập nhật* rồi chọn trạng thái ở cột cuối; dưới trạng thái hiện tên người cập nhật + thời gian.
+- Lọc theo phiên bản, trạng thái (bấm thẻ đếm hoặc ô chọn), tìm theo tên / vị trí / nội dung.
+- Trang không có đăng nhập: ai mở trang cũng đổi được trạng thái (chỉ trạng thái, không sửa / xóa được nội dung).
+
 | File | Vai trò |
 |---|---|
-| `gop-y.js` / `gop-y.css` | Giao diện + lưu / đọc góp ý (Firestore REST, không cần SDK) |
+| `kho.js` | Lưu / đọc / đổi trạng thái góp ý (Firestore REST, không cần SDK), dùng chung cho 2 mindmap và trang tổng hợp |
+| `gop-y.js` / `gop-y.css` | Giao diện góp ý trên mindmap; phiên bản = `data-version` của thẻ script (`lite` / `v2`) |
+| `index.html` | Trang tổng hợp góp ý + đổi trạng thái |
 | `firebase-config.js` | `apiKey` + `projectId`; để trống = chế độ xem thử (chỉ lưu trên trình duyệt) |
-| `firestore.rules` | Luật Firestore: ai cũng đọc / thêm; không sửa, xóa qua trang |
+| `firestore.rules` | Luật Firestore: ai cũng đọc / thêm; chỉ đổi được 3 trường trạng thái; không xóa qua trang |
+
+Sửa js / css thì đổi `?v=` ở cả lite, v2 và `index.html`.
 
 ## Bật chia sẻ góp ý (làm 1 lần, ~5 phút)
 
@@ -21,5 +34,5 @@ Ai mở `mindmap-don-hang-lite.html` cũng góp ý được, không cần đăng
 5. Commit + push, đợi GitHub Pages cập nhật (~1–10 phút).
 
 `apiKey` web của Firebase là khóa công khai, để trong repo công khai được; quyền ghi do `firestore.rules` giới hạn.
-Xóa góp ý rác: Firebase Console › Firestore › collection `gopy-lite` › xóa document.
+Xóa góp ý rác: Firebase Console › Firestore › collection `gopy` › xóa document.
 Chống spam có sẵn: ô bẫy bot, mỗi trình duyệt gửi cách nhau ≥ 15 giây, tên ≤ 40 ký tự, nội dung ≤ 1000 ký tự.

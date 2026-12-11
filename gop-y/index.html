@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổng hợp góp ý · Nghiệp vụ tổng quan đơn hàng FTEL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Trang tổng hợp góp ý của mindmap lite + v2: xem tất cả góp ý, lọc, đổi trạng thái xử lý. Dữ liệu qua kho.js */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --fg: #1b2330; --muted: #5a6577; --line: #c2c9d3; --soft: #e6eaef; --focus: #1f5fbf;
+  --accent: #1f5fbf; --on-accent: #ffffff; --err: #b42318;
+  --st-chua: #8a5a00; --st-da: #0b7a55; --st-khong: #5a6577;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10141a; --surface: #19202a; --fg: #e5e9ef; --muted: #9ba6b5; --line: #3b4553; --soft: #232b37; --focus: #7aa7ff;
+    --accent: #7aa7ff; --on-accent: #0f131a; --err: #f47b70;
+    --st-chua: #e0b75a; --st-da: #4fd1a1; --st-khong: #9ba6b5;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--font-body); }
+main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
+a { color: var(--accent); }
+header h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+header p { margin: 4px 0 0; color: var(--muted); }
+header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-weight: 600; font-size: 13.5px; }
+.mode { margin: 16px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13px; background: color-mix(in srgb, var(--st-chua) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--st-chua) 40%, var(--line)); }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 16px; }
+.stat { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; color: inherit; }
+.stat:hover { border-color: var(--accent); }
+.stat[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.stat span { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.stat b { display: block; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat.chua b { color: var(--st-chua); } .stat.da b { color: var(--st-da); } .stat.khong b { color: var(--st-khong); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px 12px 0 0; border-bottom: 0; }
+.bar label { display: grid; gap: 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.bar select, .bar input { font: 14px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; min-width: 130px; }
+.bar input[type="search"] { min-width: 240px; }
+.bar .grow { flex: 1; }
+.bar .who input { min-width: 200px; }
+.btn { font: 600 13.5px var(--font-body); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.btn:hover { background: var(--soft); }
+:is(select, input, button, a):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+.wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+table { width: 100%; border-collapse: collapse; min-width: 900px; }
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+thead th { position: sticky; top: 0; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; border-top: 0; }
+td.n { color: var(--muted); font-variant-numeric: tabular-nums; width: 1%; }
+td.ver { white-space: nowrap; width: 1%; }
+.ver-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; background: var(--soft); color: var(--fg); text-decoration: none; }
+td.loc { min-width: 140px; font-weight: 500; }
+td.who { white-space: nowrap; font-weight: 600; }
+td.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 280px; }
+td.time { white-space: nowrap; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+td.st { white-space: nowrap; width: 1%; }
+td.st select { font: 600 13px var(--font-body); border-radius: 999px; padding: 4px 10px; border: 1px solid currentColor; background: var(--surface); cursor: pointer; }
+td.st select.chua { color: var(--st-chua); } td.st select.da { color: var(--st-da); } td.st select.khong { color: var(--st-khong); }
+td.st select:disabled { opacity: .55; cursor: progress; }
+td.st small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
+.empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+.msg { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+.msg.err { color: var(--err); background: color-mix(in srgb, var(--err) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--err) 40%, var(--line)); }
+.msg.ok { color: var(--st-da); background: color-mix(in srgb, var(--st-da) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--st-da) 40%, var(--line)); }
+.foot { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } main { padding: 20px 14px 40px; } }
+</style>
+
+<main>
+  <header>
+    <h1>Tổng hợp góp ý</h1>
+    <p>Góp ý trên mindmap Nghiệp vụ tổng quan đơn hàng FTEL (bản lite và v2). Chọn trạng thái ở cột cuối để cập nhật xử lý.</p>
+    <nav aria-label="Mở mindmap">
+      <a href="../mindmap-don-hang-lite.html">↗ Mở bản lite</a>
+      <a href="../mindmap-don-hang-v2.html">↗ Mở bản v2</a>
+    </nav>
+    <p class="mode" id="mode" hidden>⚠ Chế độ xem thử: Firebase chưa cấu hình, trang chỉ thấy góp ý lưu trên trình duyệt này (xem gop-y/README.md).</p>
+  </header>
+
+  <section class="stats" id="stats" aria-label="Lọc nhanh theo trạng thái"></section>
+
+  <div id="msg" role="status" aria-live="polite"></div>
+
+  <div class="bar" role="search">
+    <label>Phiên bản
+      <select id="fVer"><option value="">Tất cả</option><option value="lite">Bản lite</option><option value="v2">Bản v2</option></select>
+    </label>
+    <label>Trạng thái
+      <select id="fSt"><option value="">Tất cả</option><option value="chua">Chưa xử lý</option><option value="da">Đã xử lý</option><option value="khong">Không xử lý</option></select>
+    </label>
+    <label>Tìm
+      <input id="fQ" type="search" placeholder="Tên, vị trí, nội dung…">
+    </label>
+    <span class="grow"></span>
+    <label class="who">Người cập nhật (bắt buộc khi đổi trạng thái)
+      <input id="who" type="text" maxlength="40" placeholder="Tên của bạn" autocomplete="name">
+    </label>
+    <button class="btn" id="reload" type="button">↻ Tải lại</button>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th scope="col">#</th><th scope="col">Phiên bản</th><th scope="col">Vị trí</th><th scope="col">Tên</th><th scope="col">Nội dung</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="7" class="empty">Đang tải góp ý…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script src="firebase-config.js?v=2026121102"></script>
+<script src="kho.js?v=2026121102"></script>
+<script>
+(function () {
+  const S = window.GopyStore, $ = id => document.getElementById(id), NAME_KEY = 'gopy-name';
+  const PAGES = { lite: '../mindmap-don-hang-lite.html', v2: '../mindmap-don-hang-v2.html' };
+  let items = [], stFilter = '';
+  $('mode').hidden = S.LIVE;
+  $('who').value = localStorage.getItem(NAME_KEY) || '';
+  $('who').addEventListener('change', () => localStorage.setItem(NAME_KEY, $('who').value.trim()));
+
+  const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const k in attrs || {}) if (attrs[k] != null) e[k] = attrs[k]; kids.flat().forEach(c => c != null && e.append(c)); return e; };
+  const fmt = t => t ? new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+  const say = (text, kind) => { $('msg').replaceChildren(text ? el('p', { className: 'msg ' + (kind || 'ok') }, text) : ''); };
+
+  async function load() {
+    try { items = await S.list(); say(''); }
+    catch (e) { say('Chưa tải được góp ý (' + e.message + '). Thử lại sau ít phút.', 'err'); }
+    render();
+  }
+
+  function render() {
+    const ver = $('fVer').value, q = $('fQ').value.trim().toLowerCase();
+    const base = items.filter(c => !ver || c.version === ver);
+    const n = base.reduce((m, c) => (m[c.status]++, m), { chua: 0, da: 0, khong: 0 });
+    $('stats').replaceChildren(...[['', 'Tổng góp ý', base.length], ['chua', 'Chưa xử lý', n.chua], ['da', 'Đã xử lý', n.da], ['khong', 'Không xử lý', n.khong]].map(([k, label, v]) =>
+      el('button', { type: 'button', className: 'stat ' + k, onclick: () => { stFilter = k; $('fSt').value = k; render(); } }, el('span', null, label), el('b', null, String(v)))));
+    [...$('stats').children].forEach((b, i) => b.setAttribute('aria-pressed', String(['', 'chua', 'da', 'khong'][i] === stFilter)));
+
+    const shown = base.filter(c => (!stFilter || c.status === stFilter) &&
+      (!q || [c.name, c.text, c.threadName, S.VERSIONS[c.version]].join(' ').toLowerCase().includes(q)));
+    $('rows').replaceChildren(...(shown.length ? shown.map((c, i) => row(c, i + 1)) :
+      [el('tr', null, el('td', { colSpan: 7, className: 'empty' }, items.length ? 'Không có góp ý khớp bộ lọc.' : 'Chưa có góp ý nào.'))]));
+    $('foot').textContent = 'Hiện ' + shown.length + ' / ' + items.length + ' góp ý.' + (S.LIVE ? ' Tự tải lại mỗi 60 giây.' : '');
+  }
+
+  function row(c, i) {
+    const sel = el('select', { className: c.status, ariaLabel: 'Trạng thái góp ý của ' + c.name },
+      ...Object.entries(S.STATUS).map(([v, t]) => el('option', { value: v, selected: v === c.status }, t)));
+    sel.addEventListener('change', async () => {
+      const who = $('who').value.trim().slice(0, 40), to = sel.value;
+      if (!who) { sel.value = c.status; say('Nhập tên ở ô "Người cập nhật" trước khi đổi trạng thái.', 'err'); $('who').focus(); return; }
+      localStorage.setItem(NAME_KEY, who);
+      sel.disabled = true;
+      try { c.statusAt = await S.setStatus(c.id, to, who); c.status = to; c.statusBy = who; say('Đã chuyển góp ý của ' + c.name + ' sang "' + S.STATUS[to] + '".'); }
+      catch (e) { sel.value = c.status; say('Chưa cập nhật được (' + e.message + ').', 'err'); }
+      render();
+    });
+    const page = PAGES[c.version];
+    return el('tr', { className: 'row-' + c.status },
+      el('td', { className: 'n' }, String(i)),
+      el('td', { className: 'ver' }, page ? el('a', { className: 'ver-tag', href: page, target: '_blank', rel: 'noopener' }, S.VERSIONS[c.version] || c.version) : c.version),
+      el('td', { className: 'loc' }, c.threadName || (c.thread === 'chung' ? 'Góp ý chung' : c.thread)),
+      el('td', { className: 'who' }, c.name),
+      el('td', { className: 'txt' }, c.text),
+      el('td', { className: 'time' }, fmt(c.at)),
+      el('td', { className: 'st' }, sel, c.statusBy ? el('small', null, c.statusBy + ' · ' + fmt(c.statusAt)) : null));
+  }
+
+  $('fVer').addEventListener('change', render);
+  $('fSt').addEventListener('change', () => { stFilter = $('fSt').value; render(); });
+  $('fQ').addEventListener('input', render);
+  $('reload').addEventListener('click', load);
+  if (S.LIVE) setInterval(() => { if (!document.querySelector('td.st select:focus')) load(); }, 60000);
+  load();
+})();
+</script>
+</html>
