@@ -167,18 +167,29 @@ function gdShow(i, sub = 0) {
 }
 /* Góp ý cho từng bước demo (gop-y/gop-y.js, QC yêu cầu 11/12/2026): mỗi bước = 1 luồng góp ý riêng.
    Mã luồng = demo:<khóa hướng dẫn>[:<phương án>]:<số bước> (≤ 60 ký tự), tên = Demo <tên hướng dẫn> · Bước N: <tên bước> */
+// Tên vị trí góp ý tối đa 120 ký tự (luật Firestore): rút gọn kèm "…" lần lượt tên hướng dẫn → tên bước → chú thích ảnh
+// (phần sau quan trọng hơn, rút sau cùng), mỗi phần giữ tối thiểu [2] ký tự; luôn còn đủ các phần, không cắt mất đuôi "Ảnh: …"
+function gdFit(parts, max = 120) {
+  const v = parts.map(p => p[1] || ''), len = () => parts.reduce((n, p, k) => n + p[0].length + v[k].length, 0);
+  parts.forEach((p, k) => {
+    const over = len() - max; if (over <= 0) return;
+    const keep = Math.max(p[2] || 16, v[k].length - over - 1);
+    if (keep < v[k].length) v[k] = v[k].slice(0, keep).trimEnd() + '…';
+  });
+  return parts.map((p, k) => p[0] + v[k]).join('').slice(0, max);
+}
 function gdThread() {
   if (!gd.key) return null;
   const G = GUIDES[gd.key], S = gdSteps(), s = S[gd.i]; if (!s) return null;
   const mode = G.modes ? gd.mode + ':' : '';
   return { id: ('demo:' + gd.key + ':' + mode + (gd.i + 1)).slice(0, 60),
-    name: ('Demo ' + G.title + (G.tab && !G.title.includes(G.tab) ? ' · ' + G.tab : '') + ' · Bước ' + (gd.i + 1) + ': ' + s.t).slice(0, 120) };
+    name: gdFit([['Demo ', G.title + (G.tab && !G.title.includes(G.tab) ? ' · ' + G.tab : '')], [' · Bước ' + (gd.i + 1) + ': ', s.t]]) };
 }
 // Góp ý cho từng ảnh (QC yêu cầu 11/12/2026): mã luồng = demo:<khóa hướng dẫn>:<tên file ảnh>, tên = Demo <tên hướng dẫn> · Bước N · Ảnh: <chú thích>
 function gdImgThread(sh) {
   const G = GUIDES[gd.key], s = gdSteps()[gd.i], f = String(sh.img).split('/').pop().replace(/\.[a-z]+$/i, '');
   return { id: ('demo:' + gd.key + ':' + f).slice(0, 60),
-    name: ('Demo ' + G.title + ' · Bước ' + (gd.i + 1) + (s ? ': ' + s.t : '') + ' · Ảnh: ' + (sh.cap || f)).slice(0, 120) };
+    name: gdFit([['Demo ', G.title, 20], [' · Bước ' + (gd.i + 1) + ': ', s ? s.t : '', 24], [' · Ảnh: ', sh.cap || f, 30]]) };
 }
 function gdGyImgBtn(sh) {
   if (!window.gopy || !gd.key) return '';
