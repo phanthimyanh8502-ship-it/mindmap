@@ -1,6 +1,7 @@
 /* Kho góp ý dùng chung cho mindmap lite, v2 và trang quản lý gop-y/index.html.
    Lưu Firestore (REST, không cần SDK) theo window.GOPY_FIREBASE; chưa cấu hình ⇒ chế độ xem thử, lưu localStorage của trình duyệt.
-   Mỗi góp ý: { id, version ('lite' | 'v2'), thread (mã ô | 'chung'), threadName (vị trí), name, text, at, status, statusBy, statusAt }. */
+   Mỗi góp ý: { id, version ('lite' | 'v2'), thread (mã ô | 'chung'), threadName (vị trí), name, email (không bắt buộc, chỉ hiện ở trang tổng hợp), text, at, status, statusBy, statusAt, statusNote }.
+   statusNote = lý do không xử lý (bắt buộc khi status = 'khong'). Hiển thị trên mindmap: xem visible(). */
 (function () {
   const CFG = window.GOPY_FIREBASE || {}, LIVE = !!(CFG.projectId && CFG.apiKey);
   const COL = 'gopy', LS = 'gopy-local', OLD_LS = 'gopy-lite-local';
@@ -8,6 +9,10 @@
   const KEY = LIVE ? 'key=' + encodeURIComponent(CFG.apiKey) : '';
   const STATUS = { chua: 'Chưa xử lý', da: 'Đã xử lý', khong: 'Không xử lý' };
   const VERSIONS = { lite: 'Bản lite', v2: 'Bản v2' };
+  const KEEP_DAYS = 7, KEEP = KEEP_DAYS * 86400000;
+  // Trên mindmap (QC 11/12/2026): Chưa xử lý ⇒ hiện; Đã xử lý ⇒ ẩn; Không xử lý ⇒ hiện kèm lý do 7 ngày kể từ lúc cập nhật rồi ẩn
+  const hideAt = c => c.status === 'da' ? c.statusAt || c.at : c.status === 'khong' ? (c.statusAt || c.at) + KEEP : 0;
+  const visible = (c, now) => c.status === 'chua' || (c.status === 'khong' && (now || Date.now()) < hideAt(c));
 
   // Chế độ xem thử: đọc / ghi localStorage (chuyển luôn góp ý xem thử cũ của lite sang kho mới)
   function local() {
@@ -37,7 +42,7 @@
       items = (await r.json()).filter(x => x.document).map(x => {
         const f = x.document.fields || {}, s = k => (f[k] && f[k].stringValue) || '', t = k => Date.parse((f[k] || {}).timestampValue) || 0;
         return { id: x.document.name.split('/').pop(), version: s('version'), thread: s('thread'), threadName: s('threadName'), name: s('name'), text: s('text'),
-          at: t('createdAt'), status: s('status'), statusBy: s('statusBy'), statusAt: t('statusAt') };
+          at: t('createdAt'), status: s('status'), statusBy: s('statusBy'), statusAt: t('statusAt'), statusNote: s('statusNote'), email: s('email') };
       });
     }
     return items.map(norm).sort((a, b) => b.at - a.at);
@@ -51,28 +56,31 @@
       body: JSON.stringify({ fields: {
         version: { stringValue: c.version }, thread: { stringValue: c.thread }, threadName: { stringValue: c.threadName },
         name: { stringValue: c.name }, text: { stringValue: c.text }, status: { stringValue: 'chua' },
+        ...(c.email ? { email: { stringValue: c.email } } : {}),
         createdAt: { timestampValue: new Date(c.at).toISOString() } } })
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     c.id = (await r.json()).name.split('/').pop();
   }
 
-  // Đổi trạng thái (trang quản lý): chỉ 3 trường status / statusBy / statusAt, luật Firestore chặn sửa trường khác
-  async function setStatus(id, status, by) {
+  // Đổi trạng thái (trang quản lý): chỉ 4 trường status / statusBy / statusAt / statusNote, luật Firestore chặn sửa trường khác
+  async function setStatus(id, status, by, note) {
     if (!STATUS[status]) throw new Error('Trạng thái không hợp lệ');
+    note = status === 'khong' ? String(note || '').trim().slice(0, 500) : '';
+    if (status === 'khong' && !note) throw new Error('Cần nhập lý do không xử lý');
     const at = Date.now();
     if (!LIVE) {
       const all = local(), c = all.find(x => x.id === id); if (!c) throw new Error('Không tìm thấy góp ý');
-      Object.assign(c, { status, statusBy: by, statusAt: at }); localStorage.setItem(LS, JSON.stringify(all)); return at;
+      Object.assign(c, { status, statusBy: by, statusAt: at, statusNote: note }); localStorage.setItem(LS, JSON.stringify(all)); return at;
     }
-    const mask = ['status', 'statusBy', 'statusAt'].map(k => 'updateMask.fieldPaths=' + k).join('&');
+    const mask = ['status', 'statusBy', 'statusAt', 'statusNote'].map(k => 'updateMask.fieldPaths=' + k).join('&');
     const r = await fetch(`${BASE}/${COL}/${encodeURIComponent(id)}?${KEY}&${mask}&currentDocument.exists=true`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { status: { stringValue: status }, statusBy: { stringValue: by }, statusAt: { timestampValue: new Date(at).toISOString() } } })
+      body: JSON.stringify({ fields: { status: { stringValue: status }, statusBy: { stringValue: by }, statusAt: { timestampValue: new Date(at).toISOString() }, statusNote: { stringValue: note } } })
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return at;
   }
 
-  window.GopyStore = { LIVE, STATUS, VERSIONS, list, add, setStatus };
+  window.GopyStore = { LIVE, STATUS, VERSIONS, KEEP_DAYS, hideAt, visible, list, add, setStatus };
 })();

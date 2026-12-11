@@ -1,12 +1,13 @@
 /* Góp ý trên mindmap (lite + v2) — ai mở trang cũng góp ý được, không cần đăng nhập (chỉ nhập tên).
    Lưu qua gop-y/kho.js (Firestore; chưa cấu hình ⇒ chế độ xem thử, lưu localStorage). Phiên bản trang = data-version của thẻ script.
    Luồng góp ý: 'chung' (cả trang) + 1 luồng / ô trên sơ đồ (mã ô = data-id). Khung chỉ hiện góp ý của phiên bản đang mở;
-   xem tất cả + đổi trạng thái ở trang gop-y/index.html. Xem gop-y/README.md. */
+   xem tất cả + đổi trạng thái ở trang gop-y/index.html. Xem gop-y/README.md.
+   QC 11/12/2026: trên mindmap ẩn tên người góp ý (tên chỉ hiện ở trang tổng hợp); góp ý Đã xử lý ẩn; Không xử lý hiện kèm lý do 7 ngày rồi ẩn (S.visible). */
 (function () {
   const S = window.GopyStore, LIVE = S.LIVE;
   const VER = (document.currentScript && document.currentScript.dataset.version) || 'lite';
   const MANAGE = new URL('index.html', document.currentScript ? document.currentScript.src : location.href).href;
-  const NAME_KEY = 'gopy-name', MAX = 1000, GAP = 15000;
+  const NAME_KEY = 'gopy-name', EMAIL_KEY = 'gopy-email', MAX = 1000, GAP = 15000;
   const SVG = document.getElementById('flow');
   const NS = 'http://www.w3.org/2000/svg';
   const st = { items: [], thread: 'all', to: 'chung', loading: false, err: '', last: 0, timer: 0 };
@@ -23,7 +24,8 @@
   async function load() {
     st.loading = true; st.err = ''; render();
     try {
-      st.items = (await S.list()).filter(c => c.version === VER);
+      const now = Date.now();
+      st.items = (await S.list()).filter(c => c.version === VER && S.visible(c, now));
     } catch (e) { st.err = 'Chưa tải được góp ý (' + e.message + '). Thử lại sau ít phút.'; }
     st.loading = false; render(); pins();
   }
@@ -33,9 +35,6 @@
   // ---------- Tiện ích hiển thị ----------
   const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const k in attrs || {}) { if (k === 'on') for (const ev in attrs.on) e.addEventListener(ev, attrs.on[ev]); else if (attrs[k] != null) e.setAttribute(k, attrs[k]); } kids.flat().forEach(c => c != null && e.append(c)); return e; };
   const sv = (tag, attrs, txt) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; return e; };
-  const COLORS = ['#1f5fbf', '#0e7490', '#9d4ea8', '#3f8a82', '#c0703c', '#b5577f', '#4f8a5b', '#7b68b8', '#a8862f', '#b55050'];
-  const color = s => COLORS[[...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % COLORS.length];
-  const initials = s => s.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase() || '?';
   const ago = t => {
     const s = Math.max(0, (Date.now() - t) / 1000);
     if (s < 60) return 'vừa xong'; if (s < 3600) return Math.floor(s / 60) + ' phút trước';
@@ -51,14 +50,16 @@
   const filterEl = el('div', { class: 'gy-filter', role: 'toolbar', 'aria-label': 'Lọc theo ô' });
   const toEl = el('div', { class: 'gy-to' });
   const nameIn = el('input', { type: 'text', maxlength: 40, placeholder: 'Tên của bạn (bắt buộc)', autocomplete: 'name', 'aria-label': 'Tên của bạn' });
+  // Email không bắt buộc: không hiện trên mindmap, chỉ hiện ở trang tổng hợp gop-y/index.html
+  const mailIn = el('input', { type: 'email', maxlength: 100, placeholder: 'Email (không bắt buộc, không hiện trên mindmap)', autocomplete: 'email', 'aria-label': 'Email của bạn (không bắt buộc)' });
   const txtIn = el('textarea', { maxlength: MAX, placeholder: 'Viết góp ý… (Ctrl + Enter để gửi)', 'aria-label': 'Nội dung góp ý' });
   const hp = el('input', { class: 'gy-hp', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });   // bẫy bot
   const cnt = el('span', { class: 'gy-count' });
   const send = el('button', { class: 'gy-send', type: 'submit' }, 'Gửi');
-  const form = el('form', { class: 'gy-form' }, toEl, nameIn, txtIn, hp, el('div', { class: 'gy-row' }, cnt, send));
+  const form = el('form', { class: 'gy-form' }, toEl, nameIn, mailIn, txtIn, hp, el('div', { class: 'gy-row' }, cnt, send));
   const panel = el('aside', { class: 'gy-panel', role: 'dialog', 'aria-label': 'Góp ý', 'aria-hidden': 'true' },
     el('div', { class: 'gy-hd' },
-      el('div', null, el('h2', null, 'Góp ý'), el('p', null, 'Ai mở trang cũng xem và góp ý được. Bấm 💬 trên từng ô để góp ý riêng ô đó.'),
+      el('div', null, el('h2', null, 'Góp ý'), el('p', null, 'Ai mở trang cũng xem và góp ý được. Bấm 💬 trên từng ô để góp ý riêng ô đó. Tên người góp ý được ẩn; góp ý đã xử lý tự ẩn.'),
         el('a', { class: 'gy-manage', href: MANAGE, target: '_blank', rel: 'noopener' }, 'Trang tổng hợp góp ý · trạng thái xử lý ↗')),
       el('button', { class: 'gy-x', type: 'button', 'aria-label': 'Đóng góp ý', on: { click: close } }, '✕')),
     LIVE ? null : el('p', { class: 'gy-mode' }, '⚠ Chế độ xem thử: góp ý chỉ lưu trên trình duyệt này, người khác chưa thấy. Cấu hình Firebase để bật chia sẻ.'),
@@ -66,8 +67,9 @@
   document.body.append(fab, panel);
 
   nameIn.value = localStorage.getItem(NAME_KEY) || '';
-  const sync = () => { cnt.textContent = txtIn.value.length + ' / ' + MAX; send.disabled = !nameIn.value.trim() || !txtIn.value.trim(); };
-  nameIn.addEventListener('input', sync); txtIn.addEventListener('input', sync);
+  mailIn.value = localStorage.getItem(EMAIL_KEY) || '';
+  const sync = () => { cnt.textContent = txtIn.value.length + ' / ' + MAX; send.disabled = !nameIn.value.trim() || !txtIn.value.trim() || !mailIn.checkValidity(); };
+  nameIn.addEventListener('input', sync); mailIn.addEventListener('input', sync); txtIn.addEventListener('input', sync);
   txtIn.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('gy-open') && document.getElementById('fcModal').hidden) close(); });
 
@@ -77,8 +79,10 @@
     const name = nameIn.value.trim().slice(0, 40), text = txtIn.value.trim().slice(0, MAX);
     if (!name || !text) return;
     if (Date.now() - st.last < GAP) { st.err = 'Bạn gửi hơi nhanh, đợi vài giây rồi gửi tiếp nhé.'; render(); return; }
-    const c = { version: VER, thread: st.to, threadName: threadName(st.to), name, text, at: Date.now(), pending: true };
-    localStorage.setItem(NAME_KEY, name);
+    const email = mailIn.value.trim().slice(0, 100);
+    if (email && !mailIn.checkValidity()) { st.err = 'Email chưa đúng định dạng (vd ten@fpt.com) hoặc để trống.'; render(); return; }
+    const c = { version: VER, thread: st.to, threadName: threadName(st.to), name, email, text, at: Date.now(), pending: true };
+    localStorage.setItem(NAME_KEY, name); localStorage.setItem(EMAIL_KEY, email);
     st.items.unshift(c); txtIn.value = ''; sync(); st.err = ''; render(); pins();
     send.disabled = true;
     try { await save(c); delete c.pending; st.last = Date.now(); }
@@ -102,13 +106,15 @@
     else if (!shown.length) body.push(el('p', { class: 'gy-empty' }, el('span', { class: 'gy-ico', 'aria-hidden': 'true' }, '💬'),
       st.thread === 'all' ? 'Chưa có góp ý nào. Hãy là người đầu tiên!' : 'Chưa có góp ý cho “' + threadName(st.thread) + '”.'));
     shown.forEach(c => body.push(el('article', { class: 'gy-item' + (c.pending ? ' pending' : '') },
-      el('span', { class: 'gy-av', style: '--c:' + color(c.name), 'aria-hidden': 'true' }, initials(c.name)),
+      el('span', { class: 'gy-av', 'aria-hidden': 'true' }, '👤'),
       el('div', null,
-        el('div', { class: 'gy-meta' }, el('strong', null, c.name), el('time', { datetime: new Date(c.at).toISOString(), title: new Date(c.at).toLocaleString('vi-VN') }, c.pending ? 'đang gửi…' : ago(c.at)),
+        el('div', { class: 'gy-meta' }, el('strong', null, c.pending ? 'Bạn' : 'Người góp ý'), el('time', { datetime: new Date(c.at).toISOString(), title: new Date(c.at).toLocaleString('vi-VN') }, c.pending ? 'đang gửi…' : ago(c.at)),
           st.thread === 'all' ? el('button', { class: 'gy-tag', type: 'button', on: { click: () => pick(c.thread) } }, threadName(c.thread) || c.threadName) : null,
-          c.pending ? null : el('span', { class: 'gy-st gy-st-' + c.status, title: c.statusBy ? 'Cập nhật bởi ' + c.statusBy : null }, S.STATUS[c.status])),
+          c.pending ? null : el('span', { class: 'gy-st gy-st-' + c.status }, S.STATUS[c.status])),
         el('p', { class: 'gy-txt' }, c.text),
-        el('button', { class: 'gy-reply', type: 'button', on: { click: () => { st.to = c.thread; render(); txtIn.value = '@' + c.name + ' ' + txtIn.value; sync(); txtIn.focus(); } } }, 'Trả lời')))));
+        c.status === 'khong' ? el('p', { class: 'gy-why' }, el('b', null, 'Lý do không sửa: '), c.statusNote || '—',
+          el('span', null, ' · ẩn sau ' + new Date(S.hideAt(c)).toLocaleDateString('vi-VN'))) : null,
+        el('button', { class: 'gy-reply', type: 'button', on: { click: () => { st.to = c.thread; render(); sync(); txtIn.focus(); } } }, 'Trả lời')))));
     listEl.replaceChildren(...body);
     sync();
   }

@@ -1,19 +1,21 @@
 # Góp ý trên mindmap (lite + v2)
 
-Ai mở `mindmap-don-hang-lite.html` hoặc `mindmap-don-hang-v2.html` cũng góp ý được, không cần đăng nhập (chỉ nhập tên):
+Ai mở `mindmap-don-hang-lite.html` hoặc `mindmap-don-hang-v2.html` cũng góp ý được, không cần đăng nhập (nhập tên, email không bắt buộc):
 
 - Nút **💬 Góp ý** nổi ở góc dưới phải: mở khung góp ý (lọc theo **Tất cả** · **Góp ý chung** · từng ô). Khung chỉ hiện góp ý của bản đang mở, mỗi góp ý có nhãn trạng thái.
 - Mỗi ô trên sơ đồ có huy hiệu **💬 số** ở góc dưới phải (ô chưa có góp ý: huy hiệu hiện khi rê chuột); bấm để góp ý riêng ô đó.
 - Popup chi tiết có nút **💬 Góp ý** mở luồng góp ý của ô vừa bấm.
+- Trên mindmap (QC 11/12/2026): **ẩn tên và email** người góp ý (hiện "Người góp ý"); góp ý **Đã xử lý** tự ẩn; góp ý **Không xử lý** hiện kèm **lý do không sửa** trong 7 ngày kể từ lúc cập nhật, sau đó ẩn. Số 💬 trên ô chỉ đếm góp ý đang hiện.
 
 ## Trang tổng hợp góp ý: `gop-y/index.html`
 
 Mở từ link **Trang tổng hợp góp ý · trạng thái xử lý ↗** trong khung góp ý (GitHub Pages: `…/gop-y/`). Bảng gồm:
-**Phiên bản** (Bản lite / Bản v2) · **Vị trí** (Góp ý chung hoặc tên ô) · **Tên** · **Nội dung** · **Thời gian** · **Trạng thái**.
+**Phiên bản** (Bản lite / Bản v2) · **Vị trí** (Góp ý chung hoặc tên ô) · **Tên · Email** · **Nội dung** · **Thời gian** · **Trạng thái**.
 
-- Trạng thái: **Chưa xử lý** (mặc định khi gửi) · **Đã xử lý** · **Không xử lý**. Người cập nhật nhập tên ở ô *Người cập nhật* rồi chọn trạng thái ở cột cuối; dưới trạng thái hiện tên người cập nhật + thời gian.
+- Trạng thái: **Chưa xử lý** (mặc định khi gửi) · **Đã xử lý** · **Không xử lý** (bắt buộc nhập lý do, sửa được bằng *Sửa lý do*). Dưới trạng thái ghi góp ý đang hiện / đã ẩn trên mindmap (Không xử lý: hiện đến ngày nào). Người cập nhật nhập tên ở ô *Người cập nhật* rồi chọn trạng thái ở cột cuối; dưới trạng thái hiện tên người cập nhật + thời gian.
 - Lọc theo phiên bản, trạng thái (bấm thẻ đếm hoặc ô chọn), tìm theo tên / vị trí / nội dung.
 - Trang không có đăng nhập: ai mở trang cũng đổi được trạng thái (chỉ trạng thái, không sửa / xóa được nội dung).
+- ⚠ Trang tổng hợp là trang công khai: ai có link đều xem được tên và email người góp ý (mindmap chỉ ẩn khi hiển thị, dữ liệu vẫn đọc được qua Firestore).
 
 | File | Vai trò |
 |---|---|
@@ -21,7 +23,7 @@ Mở từ link **Trang tổng hợp góp ý · trạng thái xử lý ↗** tron
 | `gop-y.js` / `gop-y.css` | Giao diện góp ý trên mindmap; phiên bản = `data-version` của thẻ script (`lite` / `v2`) |
 | `index.html` | Trang tổng hợp góp ý + đổi trạng thái |
 | `firebase-config.js` | `apiKey` + `projectId`; để trống = chế độ xem thử (chỉ lưu trên trình duyệt) |
-| `firestore.rules` | Luật Firestore: ai cũng đọc / thêm; chỉ đổi được 3 trường trạng thái; không xóa qua trang |
+| `firestore.rules` | Luật Firestore: ai cũng đọc / thêm; chỉ đổi được 4 trường trạng thái (gồm lý do không xử lý); không xóa qua trang. Sửa file này thì dán lại vào Firebase › Rules › Publish |
 
 Sửa js / css thì đổi `?v=` ở cả lite, v2 và `index.html`.
 

@@ -59,13 +59,21 @@ td.ver { white-space: nowrap; width: 1%; }
 .ver-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; background: var(--soft); color: var(--fg); text-decoration: none; }
 td.loc { min-width: 140px; font-weight: 500; }
 td.who { white-space: nowrap; font-weight: 600; }
+td.who .mail { display: block; font-weight: 400; font-size: 12.5px; }
 td.txt { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 280px; }
 td.time { white-space: nowrap; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-td.st { white-space: nowrap; width: 1%; }
+td.st { width: 1%; min-width: 230px; }
 td.st select { font: 600 13px var(--font-body); border-radius: 999px; padding: 4px 10px; border: 1px solid currentColor; background: var(--surface); cursor: pointer; }
 td.st select.chua { color: var(--st-chua); } td.st select.da { color: var(--st-da); } td.st select.khong { color: var(--st-khong); }
 td.st select:disabled { opacity: .55; cursor: progress; }
 td.st small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+td.st small.view { font-style: italic; }
+td.st .why { margin: 6px 0 0; padding: 6px 9px; border-left: 3px solid var(--st-khong); background: var(--soft); border-radius: 6px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.why-edit { display: grid; gap: 6px; margin-top: 6px; }
+.why-edit textarea { width: 100%; font: 13px/1.45 var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.why-edit div { display: flex; gap: 6px; }
+.btn.pri { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.link { border: 0; background: none; padding: 0; color: var(--accent); font: 600 12px var(--font-body); cursor: pointer; text-decoration: underline; }
 tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
 .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
 .msg { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
@@ -78,7 +86,7 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
 <main>
   <header>
     <h1>Tổng hợp góp ý</h1>
-    <p>Góp ý trên mindmap Nghiệp vụ tổng quan đơn hàng FTEL (bản lite và v2). Chọn trạng thái ở cột cuối để cập nhật xử lý.</p>
+    <p>Góp ý trên mindmap Nghiệp vụ tổng quan đơn hàng FTEL (bản lite và v2). Chọn trạng thái ở cột cuối để cập nhật xử lý. Trên mindmap: tên người góp ý được ẩn; góp ý Đã xử lý tự ẩn; Không xử lý hiện kèm lý do 7 ngày rồi ẩn.</p>
     <nav aria-label="Mở mindmap">
       <a href="../mindmap-don-hang-lite.html">↗ Mở bản lite</a>
       <a href="../mindmap-don-hang-v2.html">↗ Mở bản v2</a>
@@ -98,7 +106,7 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
       <select id="fSt"><option value="">Tất cả</option><option value="chua">Chưa xử lý</option><option value="da">Đã xử lý</option><option value="khong">Không xử lý</option></select>
     </label>
     <label>Tìm
-      <input id="fQ" type="search" placeholder="Tên, vị trí, nội dung…">
+      <input id="fQ" type="search" placeholder="Tên, email, vị trí, nội dung…">
     </label>
     <span class="grow"></span>
     <label class="who">Người cập nhật (bắt buộc khi đổi trạng thái)
@@ -108,15 +116,15 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
   </div>
   <div class="wrap">
     <table>
-      <thead><tr><th scope="col">#</th><th scope="col">Phiên bản</th><th scope="col">Vị trí</th><th scope="col">Tên</th><th scope="col">Nội dung</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr></thead>
+      <thead><tr><th scope="col">#</th><th scope="col">Phiên bản</th><th scope="col">Vị trí</th><th scope="col">Tên · Email</th><th scope="col">Nội dung</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr></thead>
       <tbody id="rows"><tr><td colspan="7" class="empty">Đang tải góp ý…</td></tr></tbody>
     </table>
   </div>
   <p class="foot" id="foot"></p>
 </main>
 
-<script src="firebase-config.js?v=2026121102"></script>
-<script src="kho.js?v=2026121102"></script>
+<script src="firebase-config.js?v=2026121103"></script>
+<script src="kho.js?v=2026121103"></script>
 <script>
 (function () {
   const S = window.GopyStore, $ = id => document.getElementById(id), NAME_KEY = 'gopy-name';
@@ -145,40 +153,68 @@ tr.row-da td:not(.st), tr.row-khong td:not(.st) { color: var(--muted); }
     [...$('stats').children].forEach((b, i) => b.setAttribute('aria-pressed', String(['', 'chua', 'da', 'khong'][i] === stFilter)));
 
     const shown = base.filter(c => (!stFilter || c.status === stFilter) &&
-      (!q || [c.name, c.text, c.threadName, S.VERSIONS[c.version]].join(' ').toLowerCase().includes(q)));
+      (!q || [c.name, c.email, c.text, c.statusNote, c.threadName, S.VERSIONS[c.version]].join(' ').toLowerCase().includes(q)));
     $('rows').replaceChildren(...(shown.length ? shown.map((c, i) => row(c, i + 1)) :
       [el('tr', null, el('td', { colSpan: 7, className: 'empty' }, items.length ? 'Không có góp ý khớp bộ lọc.' : 'Chưa có góp ý nào.'))]));
     $('foot').textContent = 'Hiện ' + shown.length + ' / ' + items.length + ' góp ý.' + (S.LIVE ? ' Tự tải lại mỗi 60 giây.' : '');
   }
 
+  // Lưu trạng thái; Không xử lý cần lý do (hiện trên mindmap 7 ngày rồi ẩn)
+  async function apply(c, to, note, ctl) {
+    const who = $('who').value.trim().slice(0, 40);
+    if (!who) { say('Nhập tên ở ô "Người cập nhật" trước khi đổi trạng thái.', 'err'); $('who').focus(); return false; }
+    localStorage.setItem(NAME_KEY, who);
+    ctl.forEach(x => x.disabled = true);
+    try {
+      c.statusAt = await S.setStatus(c.id, to, who, note);
+      Object.assign(c, { status: to, statusBy: who, statusNote: to === 'khong' ? note.trim().slice(0, 500) : '' });
+      say('Đã chuyển góp ý của ' + c.name + ' sang "' + S.STATUS[to] + '".');
+    } catch (e) { say('Chưa cập nhật được (' + e.message + ').', 'err'); ctl.forEach(x => x.disabled = false); return false; }
+    editing = ''; render(); return true;
+  }
+
+  let editing = '';   // id góp ý đang nhập lý do không xử lý
+  function reasonBox(c, sel) {
+    const ta = el('textarea', { maxLength: 500, rows: 3, placeholder: 'Lý do không sửa (bắt buộc, hiện trên mindmap 7 ngày)', value: c.status === 'khong' ? c.statusNote || '' : '' });
+    const ok = el('button', { type: 'button', className: 'btn pri' }, 'Lưu');
+    const no = el('button', { type: 'button', className: 'btn' }, 'Hủy');
+    ok.onclick = () => { if (!ta.value.trim()) { ta.focus(); say('Nhập lý do không xử lý trước khi lưu.', 'err'); return; } apply(c, 'khong', ta.value, [ok, no, ta, sel]); };
+    no.onclick = () => { editing = ''; render(); };
+    setTimeout(() => ta.focus());
+    return el('div', { className: 'why-edit' }, ta, el('div', null, ok, no));
+  }
+
   function row(c, i) {
     const sel = el('select', { className: c.status, ariaLabel: 'Trạng thái góp ý của ' + c.name },
-      ...Object.entries(S.STATUS).map(([v, t]) => el('option', { value: v, selected: v === c.status }, t)));
-    sel.addEventListener('change', async () => {
-      const who = $('who').value.trim().slice(0, 40), to = sel.value;
-      if (!who) { sel.value = c.status; say('Nhập tên ở ô "Người cập nhật" trước khi đổi trạng thái.', 'err'); $('who').focus(); return; }
-      localStorage.setItem(NAME_KEY, who);
-      sel.disabled = true;
-      try { c.statusAt = await S.setStatus(c.id, to, who); c.status = to; c.statusBy = who; say('Đã chuyển góp ý của ' + c.name + ' sang "' + S.STATUS[to] + '".'); }
-      catch (e) { sel.value = c.status; say('Chưa cập nhật được (' + e.message + ').', 'err'); }
-      render();
+      ...Object.entries(S.STATUS).map(([v, t]) => el('option', { value: v, selected: v === (editing === c.id ? 'khong' : c.status) }, t)));
+    sel.addEventListener('change', () => {
+      if (sel.value === 'khong') { editing = c.id; render(); return; }
+      editing = ''; apply(c, sel.value, '', [sel]).then(ok => { if (!ok) sel.value = c.status; });
     });
-    const page = PAGES[c.version];
+    const page = PAGES[c.version], now = Date.now();
+    const view = c.status === 'chua' ? 'Đang hiện trên mindmap' : c.status === 'da' ? 'Đã ẩn trên mindmap'
+      : S.visible(c, now) ? 'Hiện trên mindmap đến ' + fmt(S.hideAt(c)) : 'Đã ẩn trên mindmap (quá ' + S.KEEP_DAYS + ' ngày)';
+    const stCell = [sel];
+    if (editing === c.id) stCell.push(reasonBox(c, sel));
+    else if (c.status === 'khong') stCell.push(el('p', { className: 'why' }, el('b', null, 'Lý do: '), c.statusNote || '—', ' ',
+      el('button', { type: 'button', className: 'link', onclick: () => { editing = c.id; render(); } }, 'Sửa lý do')));
+    if (c.statusBy) stCell.push(el('small', null, c.statusBy + ' · ' + fmt(c.statusAt)));
+    stCell.push(el('small', { className: 'view' }, view));
     return el('tr', { className: 'row-' + c.status },
       el('td', { className: 'n' }, String(i)),
       el('td', { className: 'ver' }, page ? el('a', { className: 'ver-tag', href: page, target: '_blank', rel: 'noopener' }, S.VERSIONS[c.version] || c.version) : c.version),
       el('td', { className: 'loc' }, c.threadName || (c.thread === 'chung' ? 'Góp ý chung' : c.thread)),
-      el('td', { className: 'who' }, c.name),
+      el('td', { className: 'who' }, c.name, c.email ? el('a', { className: 'mail', href: 'mailto:' + c.email }, c.email) : null),
       el('td', { className: 'txt' }, c.text),
       el('td', { className: 'time' }, fmt(c.at)),
-      el('td', { className: 'st' }, sel, c.statusBy ? el('small', null, c.statusBy + ' · ' + fmt(c.statusAt)) : null));
+      el('td', { className: 'st' }, ...stCell));
   }
 
   $('fVer').addEventListener('change', render);
   $('fSt').addEventListener('change', () => { stFilter = $('fSt').value; render(); });
   $('fQ').addEventListener('input', render);
   $('reload').addEventListener('click', load);
-  if (S.LIVE) setInterval(() => { if (!document.querySelector('td.st select:focus')) load(); }, 60000);
+  if (S.LIVE) setInterval(() => { if (!editing && !document.querySelector('td.st select:focus')) load(); }, 60000);
   load();
 })();
 </script>
