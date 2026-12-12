@@ -83,6 +83,14 @@ Conventional Commits + tag `[AI]`, scope theo vùng sửa:
 - Đánh dấu bằng `marks: [[x1, y1, x2, y2, 'chữ', 'dash'?]]` theo **pixel của ảnh gốc** (`w`, `h` = kích thước ảnh), demo.js tự quy ra %; `'dash'` = viền đứt cho chỗ không bắt buộc.
 - Kênh có nhiều phương án (vd DKOL: Online mặc định / COD): khai `modes` trong `huong-dan.js`, bước chọn đặt `pick: true`, bước riêng của 1 phương án đặt `only`, nội dung khác nhau đặt trong `by`.
 - Mỗi bước gắn nhãn nguồn `src`: `real` (đã chạy / đã chụp thật), `doc` (theo tài liệu), `guess` (phỏng đoán, hỏi QC rồi cập nhật).
+- Nhãn mở rộng (demo.js): `marks: [x1, y1, x2, y2, 'chữ', 'màu', 'vị trí', null, 'chữ khi rê chuột'?, bề rộng?]`. Vị trí số tròn: `nb` (sát mép phải ngoài khung) · `nbi` (trong khung, mép phải) · `nbt` (trong khung, góc trên phải), cỡ = chiều cao khung hoặc phần tử thứ 10. Có phần tử thứ 9 thì rê chuột vào số **hoặc vào cả khung** đều hiện chữ đó; với nhãn chữ, phần tử thứ 10 = bề rộng tối đa (pixel ảnh gốc) để chữ dài tự xuống dòng. Không đặt nhãn `in` ở góc trên phải ảnh (nút Ẩn chữ che).
+
+**Bước kiểm tra chính sách (chuẩn QC chốt 12/12/2026)**
+- Nguồn chuẩn: `nghiep-vu/02-QUAN-LY-CHINH-SACH/Mo-ta-thong-tin-chinh-sach.xlsx` (1 sheet, mô tả các trường của 1 chính sách theo góc nhìn QC, dùng chung mọi kênh). Cột dùng cho demo: **Mô tả hiển thị trên UI** (chữ hiện trên demo), **Hiển thị lên Demo** (Yes = đánh dấu), **Hiện full thông tin** (Yes = nhãn ghi số + mô tả; No = số tròn nhỏ cạnh ô, rê chuột vào số hoặc ô mới hiện mô tả), **Ảnh demo** (script tự ghi số).
+- Số ①, ②… theo **thứ tự dòng Yes trong file** (lấy file làm chuẩn, không theo vị trí trên màn BP); số trên ảnh và danh sách "QC cần kiểm tra" phải trùng file. Trường không có trong ảnh của kênh (vd Tình trạng ở ảnh SOP) giữ số, ghi "(không có trong ảnh)".
+- QC sửa file → chạy `python3 scripts/sync-chinh-sach-demo.py` → đổi `?v=` của `huong-dan.js` trong lite. Script sinh khối `CS-SYNC:<biến>:BEGIN/END` đầu `huong-dan.js` của từng kênh (không sửa tay): `shots` (khung + mô tả) và bảng số `n` + hàm `N('Khu vực', …)` → ` (⑭)`. Đang áp: DKOL · FPT.vn (`CS_FPTVN`), SOP Desktop bán mới + bán thêm (`CS_SOPD`), SOP Mobile (`CS_SOPM`).
+- Bước 1 của kênh: `shots: CS_x.shots`, `qcTitle: 'Các điểm cần lưu ý'`, `qc` = các gạch đầu dòng ngắn hướng dẫn **tạo được 1 chính sách lên kênh đó** (Cách tạo → Hiệu lực → Phân loại KH, Only/Combo, Service → Loại KH, Đối tượng KH → Kênh, Đơn vị bán hàng → PTTT → Khu vực → Block Dịch vụ → Block Thiết bị → Kiểm tra trên kênh), mỗi dòng gắn số bằng `CS_x.N(...)`. Khu vực ghi ngắn: "phải chứa địa chỉ khách sẽ nhập. Địa chỉ ngoài khu vực thì sẽ không lên đơn được".
+- Thêm kênh / đổi ảnh: khai ảnh + vị trí khung từng trường trong `TARGETS` của script (pixel ảnh gốc), dựng thử rồi chỉnh để nhãn không đè nhau. Không cắt ảnh phóng to riêng, không kẻ đường nối nhãn.
 
 ## 7. Tạo đơn test trên STG (tool ngoài repo)
 

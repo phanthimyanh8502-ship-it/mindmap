@@ -5,6 +5,48 @@
    · SOP/MOBILE.md · SOP/DESKTOP.md · 00-CHUNG.md · QC cung cấp 19–20/11/2026. Ảnh đã che số điện thoại và dữ liệu của người khác. */
 (function () {
   const DIR = 'nghiep-vu/01-DON-HANG/kenh-ban/SOP/huong-dan-demo/';   // đường dẫn ảnh tính từ file mindmap
+  /* CS-SYNC:CS_SOPM:BEGIN (sinh bởi scripts/sync-chinh-sach-demo.py từ Mo-ta-thong-tin-chinh-sach.xlsx, không sửa tay) */
+  const CS_SOPM = {
+    shots: [{ img: DIR + 'mc01a-chinh-sach-thong-tin-chung.jpg', w: 1664, h: 510, cap: 'BP › CS giá › Chính sách giá nền - dịch vụ INT.26120081 "QC test NET only - Khu vực - 09/12", phần Thông tin chung (ảnh không có dòng Tình trạng). Ô chỉ có số: rê chuột vào số hoặc vào ô để xem mô tả.', marks: [
+      [162, 38, 465, 59, '①', 'gray', 'nb', null, 'Mã chính sách do hệ thống tự sinh'],
+      [162, 62, 465, 83, '②', 'gray', 'nb', null, 'Tên chính sách'],
+      [162, 86, 465, 107, '④', '', 'nb', null, 'Ngày hiện tại phải nằm trong thời gian hiệu lực'],
+      [492, 64, 692, 207, '⑤ Loại khách được bán trên kênh', '', 'b', null, null, 400],
+      [712, 64, 912, 203, '⑥ Đối tượng bán', '', 't'],
+      [932, 64, 1132, 203, '⑦ Kênh được dùng chính sách. VD các kênh phổ biến là DKOL, Desktop, Mobile', '', 'r', null, null, 500],
+      [492, 250, 912, 390, '⑧ Đơn vị bán hàng.', '', 'in'],
+      [932, 250, 1132, 508, '⑨ Quyết định 1 phần các PTTT hiển thị lên kênh', '', 'r', null, null, 500],
+      [162, 111, 465, 136, '⑩', '', 'nb', null, 'Chính sách dành cho KH mới (bán mới), KH cũ (bán thêm)'],
+      [162, 140, 465, 160, '⑪', '', 'nb', null, 'Chính sách bán riêng 1 dịch vụ (Only) hay bán gộp nhiều dịch vụ thành combo (Combo).'],
+      [162, 165, 465, 189, '⑫', '', 'nb', null, 'Dịch vụ mà chính sách áp dụng (chọn được nhiều dịch vụ).'],
+      [162, 264, 465, 285, '⑬', '', 'nb', null, 'Cho phép (Có) hoặc không cho phép (Không) bán cho khách ở tỉnh/thành khác với nơi đơn vị bán hàng đặt.']] }, { img: DIR + 'mc01b-chinh-sach-khu-vuc-dich-vu.jpg', w: 1664, h: 720, cap: 'Cùng chính sách: Phạm vi áp dụng, Khu vực (rút gọn, giữ dòng Phường Phú Thuận), Dịch vụ, Thiết bị. Ô chỉ có số: rê chuột vào số hoặc vào ô để xem mô tả.', marks: [
+      [6, 86, 1656, 215, '⑭ Khu vực áp dụng chính sách này', '', 'in', null, null, 700],
+      [6, 262, 1640, 402, '⑮ Quyết định thông tin dịch vụ bán theo khu vực (Dịch vụ, chu kỳ 1T, 3T, 6T, 12T…, giá bán, phí hoà mạng…)', 'green', 'tr', null, null, 1500],
+      [6, 452, 1640, 718, '⑯ Quyết định thiết bị đi kèm với dịch vụ nào (Gói dịch vụ, Tên thiết bị, Đơn vị triển khai (TinPNC, Quầy…), Loại hình, Số lượng…)', 'green', 'tr', null, null, 1560]] }],
+    n: { 'Mã CS': '①', 'Tên chính sách': '②', 'Tình trạng': '③', 'Hiệu lực': '④', 'Loại KH': '⑤', 'Đối tượng KH': '⑥', 'Kênh bán hàng': '⑦', 'Đơn vị bán hàng': '⑧', 'PT Thanh toán': '⑨', 'Phân loại KH': '⑩', 'Only/Combo': '⑪', 'Service': '⑫', 'Bán chéo': '⑬', 'Khu vực': '⑭', 'Block Dịch vụ': '⑮', 'Block Thiết bị': '⑯' },
+    N(...k) { const v = k.map(x => this.n[x]).filter(Boolean); return v.length ? ' (' + v.join(' ') + ')' : ''; } };
+  /* CS-SYNC:CS_SOPM:END */
+  /* CS-SYNC:CS_SOPD:BEGIN (sinh bởi scripts/sync-chinh-sach-demo.py từ Mo-ta-thong-tin-chinh-sach.xlsx, không sửa tay) */
+  const CS_SOPD = {
+    shots: [{ img: DIR + 'dc01a-chinh-sach-thong-tin-chung.jpg', w: 1475, h: 774, cap: 'BP › CS giá › Chính sách giá nền - dịch vụ INT.26070136 "FTQ test khai báo 2 mức cước - 15/07", phần Thông tin chung (ảnh không có dòng Tình trạng). Ô chỉ có số: rê chuột vào số hoặc vào ô để xem mô tả.', marks: [
+      [173, 123, 475, 144, '①', 'gray', 'nb', null, 'Mã chính sách do hệ thống tự sinh'],
+      [173, 147, 475, 168, '②', 'gray', 'nb', null, 'Tên chính sách'],
+      [173, 171, 475, 193, '④', '', 'nb', null, 'Ngày hiện tại phải nằm trong thời gian hiệu lực'],
+      [503, 149, 703, 506, '⑤ Loại khách được bán trên kênh', '', 'b', null, null, 200],
+      [723, 149, 923, 572, '⑥ Đối tượng bán', '', 't'],
+      [943, 149, 1143, 362, '⑦ Kênh được dùng chính sách. VD các kênh phổ biến là DKOL, Desktop, Mobile', '', 'r', null, null, 290],
+      [503, 614, 923, 736, '⑧ Đơn vị bán hàng.', '', 'b'],
+      [943, 614, 1143, 756, '⑨ Quyết định 1 phần các PTTT hiển thị lên kênh', '', 'r', null, null, 290],
+      [173, 197, 475, 221, '⑩', '', 'nb', null, 'Chính sách dành cho KH mới (bán mới), KH cũ (bán thêm)'],
+      [173, 224, 475, 246, '⑪', '', 'nb', null, 'Chính sách bán riêng 1 dịch vụ (Only) hay bán gộp nhiều dịch vụ thành combo (Combo).'],
+      [173, 250, 475, 274, '⑫', '', 'nb', null, 'Dịch vụ mà chính sách áp dụng (chọn được nhiều dịch vụ).'],
+      [173, 348, 475, 370, '⑬', '', 'nb', null, 'Cho phép (Có) hoặc không cho phép (Không) bán cho khách ở tỉnh/thành khác với nơi đơn vị bán hàng đặt.']] }, { img: DIR + 'dc01b-chinh-sach-khu-vuc-dich-vu.jpg', w: 1685, h: 442, cap: 'Cùng chính sách: Phạm vi áp dụng (Khu vực), Dịch vụ, Thiết bị. Ô chỉ có số: rê chuột vào số hoặc vào ô để xem mô tả.', marks: [
+      [18, 90, 1665, 147, '⑭ Khu vực áp dụng chính sách này', '', 'in', null, null, 700],
+      [18, 197, 1665, 323, '⑮ Quyết định thông tin dịch vụ bán theo khu vực (Dịch vụ, chu kỳ 1T, 3T, 6T, 12T…, giá bán, phí hoà mạng…)', 'green', 'tr', null, null, 1300],
+      [18, 370, 1665, 440, '⑯ Quyết định thiết bị đi kèm với dịch vụ nào (Gói dịch vụ, Tên thiết bị, Đơn vị triển khai (TinPNC, Quầy…), Loại hình, Số lượng…)', 'green', 'tr', null, null, 1560]] }],
+    n: { 'Mã CS': '①', 'Tên chính sách': '②', 'Tình trạng': '③', 'Hiệu lực': '④', 'Loại KH': '⑤', 'Đối tượng KH': '⑥', 'Kênh bán hàng': '⑦', 'Đơn vị bán hàng': '⑧', 'PT Thanh toán': '⑨', 'Phân loại KH': '⑩', 'Only/Combo': '⑪', 'Service': '⑫', 'Bán chéo': '⑬', 'Khu vực': '⑭', 'Block Dịch vụ': '⑮', 'Block Thiết bị': '⑯' },
+    N(...k) { const v = k.map(x => this.n[x]).filter(Boolean); return v.length ? ' (' + v.join(' ') + ')' : ''; } };
+  /* CS-SYNC:CS_SOPD:END */
   const SOP = 'https://portal-sop-stg.fpt.vn/user/login/basic-auth';
   const W = 540, H = 1230;
   const shot = (f, cap, marks) => ({ img: DIR + f, w: W, h: H, cap, marks });
@@ -29,20 +71,7 @@
   const POL = 'Chính sách load theo <b>địa chỉ + đối tượng khách hàng + kênh bán Desktop</b>; PTTT, giá ở Thông tin dịch vụ và danh sách phiếu mua hàng load theo <b>chính sách đã chọn</b>.';
 
   // Bước 1 (giống DKOL): phải có chính sách thỏa điều kiện thì mới tạo được đơn. Ảnh BP staging 09/12/2026, CS INT.26070136 (ID 22131)
-  const POLICY_SHOTS = (kh) => [
-    ds('dc01a-chinh-sach-thong-tin-chung.jpg', 1475, 774, 'BP › CS giá › Chính sách giá nền - dịch vụ INT.26070136 "FTQ test khai báo 2 mức cước - 15/07", phần Thông tin chung: ① mã CS, hiệu lực 15/07/2026 → 31/07/2030 · ② Phân loại KH · ③ Loại KH · ④ Đối tượng KH · ⑤ Kênh bán hàng · ⑥ Đơn vị bán hàng · ⑦ PT Thanh toán.', [
-      [173, 123, 475, 193, '① Mã CS · hiệu lực', '', 't'],
-      [175, 198, 295, 218, '② ' + kh, kh === 'KH mới' ? '' : 'green', 'l'],
-      [608, 287, 680, 310, '③ Gia đình', '', 'l'],
-      [725, 267, 833, 289, '④ Đối tượng khác', '', 'b'],
-      [1008, 150, 1080, 173, '⑤ Desktop', 'green', 'r'],
-      [508, 642, 545, 662, '⑥ IBB', '', 'l'],
-      [1037, 687, 1115, 707, '⑦ VNPay-QR', '', 'r']]),
-    ds('dc01b-chinh-sach-khu-vuc-dich-vu.jpg', 1685, 442, 'Cùng chính sách: Phạm vi áp dụng (Khu vực), Dịch vụ, Thiết bị.', [
-      [18, 40, 318, 62, '⑧ Toàn quốc', '', 'r'],
-      [18, 120, 1665, 146, '07.Hồ Chí Minh · Tất cả', '', 'in'],
-      [18, 283, 1665, 323, '⑨ F-Game 3 tháng · 900.000 · phí hòa mạng 299.000', 'green', 'in'],
-      [18, 398, 1665, 438, '⑩ AP AC1200C · 0đ', 'dash', 'in']])];
+  const POLICY_SHOTS = () => CS_SOPD.shots;   // khung + mô tả sinh từ Mo-ta-thong-tin-chinh-sach.xlsx (khối CS-SYNC ở đầu file)
   // Phiếu mua hàng cũng phải có chính sách PMH thỏa điều kiện thì mới load lên danh sách phiếu. Ảnh BP 09/12/2026, CS V.26080010 (mã PMH CA5024TESTNET)
   const PMH_TAB = { tab: 'Phiếu mua hàng', badge: null,
     goal: '<b>Phiếu mua hàng cũng phải có chính sách thì mới load lên</b> danh sách phiếu trên Web SOP. Mua đúng dịch vụ trong Chi tiết điều kiện thì được giảm giá.',
@@ -75,9 +104,18 @@
     screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
     shots: POLICY_SHOTS(kh),
     act: ['Mở BP › CS giá, tìm mã chính sách (hoặc tra theo dịch vụ, kênh).', 'Đối chiếu từng điều kiện với khách hàng, địa chỉ sẽ nhập trên Web SOP.'],
-    qc: ['Chính sách <b>thỏa</b> khi: Phân loại KH có <b>' + kh + '</b> · Loại KH có <b>Gia đình</b> · Đối tượng KH có <b>Đối tượng khác</b> · Kênh bán hàng có <b>Desktop</b> · Đơn vị bán hàng có <b>IBB</b> · Khu vực có <b>Hồ Chí Minh</b>.',
-      'Bảng Dịch vụ: dòng F-Game trả trước 3 tháng có Tiền dịch vụ <b>900.000</b>, Phí hòa mạng <b>299.000</b>, khớp giá ở Thông tin dịch vụ trên Web SOP.',
-      'Không có chính sách thỏa: Web SOP không hiện gói / không có câu lệnh giá để chọn, không tạo được đơn.'],
+    qcTitle: 'Các điểm cần lưu ý',
+    qc: ['<b>Cách tạo</b>: BP › CS giá, sao chép 1 chính sách có sẵn cùng dịch vụ, sửa rồi Lưu → Gửi đề xuất → Bán hàng › tab Bán hàng › Tạo quyết định. Chỉ chính sách <b>Đã ban hành</b> mới lên kênh' + CS_SOPD.N('Tình trạng') + '.',
+      '<b>Hiệu lực</b>: phải chứa ngày khách đặt đơn' + CS_SOPD.N('Hiệu lực') + '.',
+      '<b>Phân loại KH</b>: KH mới cho Bán mới, KH cũ cho Bán thêm. <b>Only/Combo</b>, <b>Service</b>: đúng dịch vụ muốn bán' + CS_SOPD.N('Phân loại KH', 'Only/Combo', 'Service') + '.',
+      '<b>Loại KH</b>: Cá nhân › Gia đình. <b>Đối tượng KH</b>: có Đối tượng khác (thường chọn hết)' + CS_SOPD.N('Loại KH', 'Đối tượng KH') + '.',
+      '<b>Kênh bán hàng</b>: Desktop. <b>Đơn vị bán hàng</b>: IBB (theo đơn vị của nhân viên lên đơn)' + CS_SOPD.N('Kênh bán hàng', 'Đơn vị bán hàng') + '.',
+      '<b>PT Thanh toán</b>: có PTTT nhân viên sẽ chọn (vd VNPay-QR); kênh cũng phải bật PTTT đó' + CS_SOPD.N('PT Thanh toán') + '.',
+      '<b>Khu vực</b>: phải chứa địa chỉ khách sẽ nhập. Địa chỉ ngoài khu vực thì sẽ không lên đơn được' + CS_SOPD.N('Khu vực') + '.',
+      '<b>Block Dịch vụ</b>: đủ chu kỳ, giá, phí hòa mạng; kênh lấy giá từ đây' + CS_SOPD.N('Block Dịch vụ') + '.',
+      '<b>Block Thiết bị</b>: thiết bị đi kèm, Triển khai TIN/PNC' + CS_SOPD.N('Block Thiết bị') + '.',
+      '<b>Phiếu mua hàng</b>: muốn giảm giá thì tạo thêm chính sách PMH cùng điều kiện kênh, đơn vị, PTTT, khu vực (tab Phiếu mua hàng).',
+      '<b>Kiểm tra</b>: trên Web SOP nhập địa chỉ, đối tượng khách: hiện gói và câu lệnh giá là được.', '<i>Ghi chú: nếu có nhiều chính sách thỏa điều kiện thì load chính sách nào là do kênh quyết định.</i>'],
     data: [['Mã chính sách', 'INT.26070136 (ID 22131)'], ['Loại', 'Chính sách giá nền - dịch vụ · Only · Internet'], ['Hiệu lực', '15/07/2026 → 31/07/2030'], ['Giá F-Game', '1T 300.000 · 3T 900.000'], ['Phí hòa mạng', '299.000'], ['Câu lệnh cùng điều kiện', 'INT.26070137 (cũng hiện ở danh sách câu lệnh giá)']] }, extra);
 
   G['sop-desktop-ban-moi'] = { node: 'grp-sop', group: 'Desktop', tab: 'Bán mới', tool: 'Web SOP', title: 'Lên đơn Web SOP Desktop: Bán mới Internet F-Game 3T', steps: [
@@ -312,25 +350,19 @@
       goal: '<b>Phải có chính sách thì mới tạo được đơn.</b> App SOP chỉ hiện gói khi có chính sách thỏa địa chỉ, đối tượng khách hàng và <b>kênh bán Mobile</b>; giá, thiết bị, PTTT trên App SOP đều load từ chính sách này.',
       screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
       // Ảnh BP staging 09/12/2026 do QC chụp (SOP/demo-mobile-giga/h08-chinh-sach.png), CS INT.26120081 (PolicyId 28920)
-      shots: [
-        ds('mc01a-chinh-sach-thong-tin-chung.jpg', 1664, 510, 'BP › CS giá › Chính sách giá nền - dịch vụ INT.26120081 "QC test NET only - Khu vực - 09/12", phần Thông tin chung: ① mã CS, hiệu lực 09/12/2026 → 31/12/2026 · ② Phân loại KH · ③ Loại KH · ④ Đối tượng KH · ⑤ Kênh bán hàng · ⑥ Đơn vị bán hàng · ⑦ PT Thanh toán.', [
-          [162, 38, 466, 108, '① Mã CS · hiệu lực', '', 't'],
-          [162, 115, 226, 133, '② KH mới', '', 'r'],
-          [494, 95, 560, 112, '③ Gia đình', '', 'r'],
-          [714, 68, 844, 157, '④ Đối tượng KH (có Đối tượng khác)', '', 'b'],
-          [934, 68, 996, 86, '⑤ Mobile', 'green', 'r'],
-          [496, 279, 534, 296, '⑥ ISC', '', 'r'],
-          [1009, 276, 1086, 293, '⑦ VNPay-QR', '', 'r']]),
-        ds('mc01b-chinh-sach-khu-vuc-dich-vu.jpg', 1664, 720, 'Cùng chính sách: Phạm vi áp dụng, Khu vực (rút gọn, giữ dòng Phường Phú Thuận), Dịch vụ, Thiết bị.', [
-          [308, 36, 607, 57, '⑧ Phạm vi Giga 235k Nội thành', '', 'r'],
-          [6, 117, 1654, 137, 'Phường Phú Thuận · Tất cả', '', 'in'],
-          [6, 330, 1644, 350, '⑨ Giga 3 tháng · 675.000 · phí hòa mạng 299.000', 'green', 'in'],
-          [6, 480, 1644, 553, '⑩ AC1200T, AX1800C · Trang bị 0đ', 'dash', 'in']])],
+      shots: CS_SOPM.shots,
       act: ['Mở BP › CS giá, tìm mã chính sách INT.26120081 (hoặc tra theo dịch vụ, kênh).', 'Đối chiếu từng điều kiện với khách hàng, địa chỉ sẽ nhập trên App SOP.'],
-      qc: ['Chính sách <b>thỏa</b> khi: Phân loại KH có <b>KH mới</b> · Loại KH có <b>Gia đình</b> · Đối tượng KH có <b>Đối tượng khác</b> · Kênh bán hàng có <b>Mobile</b> · Đơn vị bán hàng có <b>ISC</b> · PT Thanh toán có <b>VNPay-QR</b> · Khu vực có <b>Phường Phú Thuận</b> (Hồ Chí Minh) · đang trong <b>hiệu lực</b>.',
-        'Bảng Dịch vụ: dòng Giga trả trước 3 tháng có Tiền dịch vụ <b>675.000</b>, Phí hòa mạng <b>299.000</b> (tổng đơn 974.000đ).',
-        'Bảng Thiết bị: Access Point AC1200T, Internet Hub AX1800C loại <b>Trang bị</b> 0đ: đơn SPF và phiếu thi công mang đúng 2 thiết bị này.',
-        'Không có chính sách thỏa: App SOP không hiện gói, không tạo được đơn.'],
+      qcTitle: 'Các điểm cần lưu ý',
+      qc: ['<b>Cách tạo</b>: BP › CS giá, sao chép 1 chính sách có sẵn cùng dịch vụ, sửa rồi Lưu → Gửi đề xuất → Bán hàng › tab Bán hàng › Tạo quyết định. Chỉ chính sách <b>Đã ban hành</b> mới lên kênh' + CS_SOPM.N('Tình trạng') + '.',
+        '<b>Hiệu lực</b>: phải chứa ngày khách đặt đơn' + CS_SOPM.N('Hiệu lực') + '.',
+        '<b>Phân loại KH</b>: KH mới cho Bán mới, KH cũ cho Bán thêm. <b>Only/Combo</b>, <b>Service</b>: đúng dịch vụ muốn bán' + CS_SOPM.N('Phân loại KH', 'Only/Combo', 'Service') + '.',
+        '<b>Loại KH</b>: Cá nhân › Gia đình. <b>Đối tượng KH</b>: có Đối tượng khác (thường chọn hết)' + CS_SOPM.N('Loại KH', 'Đối tượng KH') + '.',
+        '<b>Kênh bán hàng</b>: Mobile. <b>Đơn vị bán hàng</b>: ISC (theo đơn vị của nhân viên lên đơn)' + CS_SOPM.N('Kênh bán hàng', 'Đơn vị bán hàng') + '.',
+        '<b>PT Thanh toán</b>: có PTTT nhân viên sẽ chọn (vd VNPay-QR); kênh cũng phải bật PTTT đó' + CS_SOPM.N('PT Thanh toán') + '.',
+        '<b>Khu vực</b>: phải chứa địa chỉ khách sẽ nhập. Địa chỉ ngoài khu vực thì sẽ không lên đơn được' + CS_SOPM.N('Khu vực') + '.',
+        '<b>Block Dịch vụ</b>: đủ chu kỳ, giá, phí hòa mạng; kênh lấy giá từ đây' + CS_SOPM.N('Block Dịch vụ') + '.',
+        '<b>Block Thiết bị</b>: thiết bị đi kèm, Triển khai TIN/PNC' + CS_SOPM.N('Block Thiết bị') + '.',
+        '<b>Kiểm tra</b>: trên App SOP nhập địa chỉ, đối tượng khách: hiện gói là được.', '<i>Ghi chú: nếu có nhiều chính sách thỏa điều kiện thì load chính sách nào là do kênh quyết định.</i>'],
       out: ['Đơn mẫu tạo trên App SOP ngày 09/12/2026: <b>Internet Giga · Gói 3T</b>, khách Gia đình, PTTT VNPay-QR. Bước 2 → 8 tạo đơn, bước 9 – 10 Hậu kỳ.', MPOL],
       data: [['Mã chính sách', 'INT.26120081 (PolicyId 28920)'], ['Loại', 'Chính sách giá nền - dịch vụ · Only · Internet'], ['Hiệu lực', '09/12/2026 → 31/12/2026'], ['Giá Giga', '1T 235.000 · 3T 675.000 · 6T 1.350.000 · 13T 2.700.000'], ['Phí hòa mạng', '299.000'], ['Thiết bị trang bị', 'Access Point AC1200T · Internet Hub AX1800C']],
       terms: TERMS },

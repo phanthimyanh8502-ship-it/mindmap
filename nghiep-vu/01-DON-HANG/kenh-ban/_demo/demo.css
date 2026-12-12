@@ -191,3 +191,17 @@ body.gy-open .gy-panel { z-index: 90; }
 .gd-docwrap .gd-shot.doc { margin: 0; border: 0; border-radius: 0; }
 .gd-dochint { margin: 4px 0 10px; font-size: 12px; color: var(--muted, #6b7280); text-align: center; }
 .gd-lb .gd-shot.doc { width: min(1000px, 100%); }
+
+/* Nhãn rút gọn (chỉ số): rê chuột hiện mô tả (data-tip), không làm mờ nhãn */
+.gd-lbl.gd-tipl { cursor: help; }
+/* Rê chuột vào số hoặc vào cả khung đánh dấu đều hiện mô tả (khung có số rút gọn mới nhận chuột; bấm vẫn phóng to ảnh) */
+.gd-mk:has(> .gd-tipl) { pointer-events: auto; cursor: help; }
+.gd-mk .gd-lbl.gd-tipl:hover { opacity: 1; }
+.gd-mk:has(> .gd-tipl):hover { z-index: 6; background: rgba(229,72,77,.08); }
+.gd-mk:hover > .gd-tipl::after { content: attr(data-tip); position: absolute; top: calc(100% + 4px); left: 0; width: max-content; max-width: 42cqw; white-space: normal; text-align: left; font: 500 clamp(10px, 1.9cqw, 14px)/1.4 var(--font-body); color: #fff; background: #111827; padding: .45em .65em; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.gd-mk:hover > .gd-tipl:is(.in, .nbi, .nbt, .l, .tr, .br)::after { left: auto; right: 0; }
+/* Số tròn nhỏ cạnh ô (vị trí nb / nbi / nbt), cỡ đặt theo khung trong demo.js */
+.gd-mk .gd-lbl.nb, .gd-mk .gd-lbl.nbi, .gd-mk .gd-lbl.nbt { display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; line-height: 1; font-weight: 700; box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgba(0,0,0,.35); }
+.gd-lbl.nb { left: calc(100% + 3px); top: 50%; transform: translateY(-50%); }
+.gd-lbl.nbi { right: 3px; top: 50%; transform: translateY(-50%); }
+.gd-lbl.nbt { right: 5px; top: 5px; }

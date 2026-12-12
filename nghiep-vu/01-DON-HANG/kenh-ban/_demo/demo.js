@@ -44,7 +44,7 @@ document.body.insertAdjacentHTML('beforeend', '<div class="gd-lb" id="gdLb" hidd
      note: khung nổi bật trên ảnh · act: thao tác · out: hệ thống trả ra · data: [[trường, giá trị mẫu]] · warn: lưu ý · guess: chỗ còn đoán
      badge: { mã ô: [chữ, 'guess' | 'temp' (chưa dùng được, viền đứt)?] } = dữ liệu mẫu hiện dưới ô trên sơ đồ (giữ lại ở các bước sau)
      Cho người mới (không bắt buộc): goal = 1 câu "bước này để làm gì" · who: tool (tool chạy hộ được) | qc (QC tự thao tác)
-     qc: [điểm QC cần kiểm tra, luôn hiện] · terms: [[thuật ngữ, giải thích]]
+     qc: [điểm QC cần kiểm tra, luôn hiện] · qcTitle (tên mục qc, mặc định "QC cần kiểm tra") · terms: [[thuật ngữ, giải thích]]
      group: tên nhóm (vd 'Desktop' / 'Mobile'): các hướng dẫn cùng ô có group thì khung hiện 2 hàng tab, hàng 1 = nhóm, hàng 2 = tab trong nhóm
      tabs: [{ tab: tên tab, ...trường ghi đè (shots, act, out, data, warn, qc, hit, rel…) }] = chia 1 bước thành nhiều tab (vd Hậu kỳ: Đơn hàng / Hợp đồng / Khoản thu…); tab có by[phương án] ghi đè tiếp theo phương án đang chọn
    Guide: { node, title, tab?: tên tab khi 1 ô có nhiều hướng dẫn (vd Bán mới / Bán thêm), tool?: tên tool hiện ở nhãn who }
@@ -120,7 +120,7 @@ function gdShow(i, sub = 0) {
   if (b.tabs) h += '<div class="gd-tabs gd-subtabs" role="tablist" aria-label="Chọn mục">' + b.tabs.map((x, k) => '<button type="button" role="tab" data-sub="' + k + '" aria-selected="' + (k === gd.sub) + '">' + gdEsc(x.tab) + '</button>').join('') + '</div>';
   if (s.pick && mode) h += '<div class="gd-modes" role="group" aria-label="Chọn phương án">' + G.modes.map(m => '<button type="button" class="gd-ch" data-mode="' + gdEsc(m.id) + '" aria-pressed="' + (m.id === gd.mode) + '">' + gdEsc(m.t) + '</button>').join('') + '</div><div class="gd-cap">' + gdEsc(mode.desc) + '</div>';
   if (s.goal) h += '<p class="gd-goal"><b>Bước này để làm gì?</b> ' + s.goal + '</p>';
-  const qcBox = s.qc && s.qc.length ? '<div class="gd-qc"><b>QC cần kiểm tra</b>' + list(s.qc, 'ul') + '</div>' : '';
+  const qcBox = s.qc && s.qc.length ? '<div class="gd-qc"><b>' + (s.qcTitle || 'QC cần kiểm tra') + '</b>' + list(s.qc, 'ul') + '</div>' : '';
   const terms = s.terms ? sec('Thuật ngữ', '<table class="gd-data gd-terms">' + s.terms.map(([k, v]) => '<tr><td><b>' + gdEsc(k) + '</b></td><td>' + v + '</td></tr>').join('') + '</table>') : '';
   const screens = sec('Màn hình / nơi thao tác', (s.screen || []).map(p => '<div class="gd-screen"><b>' + gdEsc(p.n) + '</b>' +
     (p.url ? (p.link ? '<a class="gd-url" href="' + gdEsc(p.url) + '" target="_blank" rel="noopener">' + gdEsc(p.url) + '</a>' : '<span class="gd-url">' + gdEsc(p.url) + '</span>') : '<span class="gd-url">Chưa có link</span>') + '</div>').join(''));
@@ -225,6 +225,13 @@ document.addEventListener('gopy:change', () => {
   gdGopyBtn();
   document.querySelectorAll('.gd-gyimg').forEach(b => { const k = window.gopy.count(b.dataset.gy); b.textContent = '💬 Góp ý' + (k ? ' (' + k + ')' : ''); });
 });
+// Nhãn rút gọn: m[8] = chữ hiện khi rê chuột. m[9] = bề rộng tối đa của nhãn chữ (pixel ảnh gốc), hoặc cỡ số tròn với vị trí nb / nbi / nbt.
+// Số tròn (m[6]): nb = sát mép phải ngoài khung · nbi = trong khung, sát mép phải · nbt = trong khung, góc trên phải; cỡ mặc định = chiều cao khung.
+const gdTip = m => (m[8] ? ' gd-tipl" data-tip="' + gdEsc(m[8]) + '"' : '"');
+function gdNumStyle(m, sh) {
+  const cq = ((m[9] || (m[3] - m[1])) / sh.w * 100).toFixed(2);
+  return 'width:max(14px,' + cq + 'cqw);height:max(14px,' + cq + 'cqw);font-size:max(9px,' + (cq * .62).toFixed(2) + 'cqw)';
+}
 function gdShot(sh, idx = 0, n0 = 0, lb = false) {
   const pc = (v, t) => (v / t * 100).toFixed(2) + '%';
   // Ảnh dọc: điện thoại (hẹp) = tall; tài liệu dài (hợp đồng, BBĐT…) = doc, trong khung hướng dẫn nằm trong ô cuộn được
@@ -234,7 +241,7 @@ function gdShot(sh, idx = 0, n0 = 0, lb = false) {
       // Chữ ghi thẳng lên ảnh, cạnh khung: m[6] = vị trí chữ t (trên) | b (dưới, mặc định) | l (trái) | r (phải) | in (trong, góc trên phải)
       const pos = m[6] || 'b', room = pos === 'l' || pos[1] === 'r' ? m[2] - (pos === 'l' ? m[2] - m[0] : 0) : pos === 'r' ? sh.w - m[2] : pos === 'in' ? m[2] - m[0] : sh.w - m[0];
       return '<span class="gd-mk' + (m[5] ? ' ' + m[5] : '') + '" style="left:' + pc(m[0], sh.w) + ';top:' + pc(m[1], sh.h) + ';width:' + pc(m[2] - m[0], sh.w) + ';height:' + pc(m[3] - m[1], sh.h) + '">' +
-        (m[4] ? '<em class="gd-lbl ' + pos + '" style="max-width:' + (Math.min(room - 12, sh.w * .48) / sh.w * 100).toFixed(1) + 'cqw">' + gdEsc(m[4]) + '</em>' : '') + '</span>';
+        (m[4] ? '<em class="gd-lbl ' + pos + gdTip(m) + ' style="' + (/^nb/.test(pos) ? gdNumStyle(m, sh) : 'max-width:' + (Math.min(room - 12, m[9] || sh.w * .48) / sh.w * 100).toFixed(1) + 'cqw') + '">' + gdEsc(m[4]) + '</em>' : '') + '</span>';
     }).join('') + (sh.marks.some(m => m[4]) ? '<button type="button" class="gd-lbtg" title="Ẩn / hiện chữ chú thích để xem phần ảnh bị che (rê chuột lên 1 chữ cũng làm chữ đó mờ đi)">Ẩn chữ</button>' : '') +
     gdGyImgBtn(sh) +
     (lb ? '' : '<button type="button" class="gd-zoom" title="Phóng to ảnh" aria-label="Phóng to ảnh">⤢</button>') + '</figure>' +

@@ -12,6 +12,28 @@
   const STG = 'https://staging.fpt.vn';
   const SPF = 'http://saleplatform-stag.fpt.net/web-admin/Account/Login';
   const DIR = 'nghiep-vu/01-DON-HANG/kenh-ban/DKOL/huong-dan-demo/';   // đường dẫn ảnh tính từ file mindmap
+  /* CS-SYNC:CS_FPTVN:BEGIN (sinh bởi scripts/sync-chinh-sach-demo.py từ Mo-ta-thong-tin-chinh-sach.xlsx, không sửa tay) */
+  const CS_FPTVN = {
+    shots: [{ img: DIR + '01a-chinh-sach-thong-tin-chung.jpg', w: 1920, h: 1240, cap: 'Ảnh chụp trên BP staging ngày 09/12/2026, chính sách INT.26120059 "Only-test FCP - 03/12", phần Thông tin chung (đã mở hết các danh sách). Ô chỉ có số: rê chuột vào số hoặc vào ô để xem mô tả.', marks: [
+      [398, 217, 700, 240, '①', 'gray', 'nb', null, 'Mã chính sách do hệ thống tự sinh'],
+      [398, 242, 700, 264, '②', 'gray', 'nb', null, 'Tên chính sách'],
+      [1762, 126, 1900, 148, '③ Chính sách phải được ban hành thì kênh mới dùng được', '', 'br'],
+      [398, 266, 700, 290, '④', '', 'nb', null, 'Ngày hiện tại phải nằm trong thời gian hiệu lực'],
+      [727, 244, 925, 388, '⑤ Loại khách được bán trên kênh', '', 'b', null, null, 200],
+      [946, 244, 1146, 640, '⑥ Đối tượng bán', '', 't'],
+      [1166, 244, 1366, 456, '⑦ Kênh được dùng chính sách. VD các kênh phổ biến là DKOL, Desktop, Mobile', '', 'r', null, null, 470],
+      [727, 688, 1146, 1202, '⑧ Đơn vị bán hàng.', '', 't'],
+      [1166, 688, 1366, 1221, '⑨ Quyết định 1 phần các PTTT hiển thị lên kênh', '', 'r', null, null, 470],
+      [398, 291, 700, 317, '⑩', '', 'nb', null, 'Chính sách dành cho KH mới (bán mới), KH cũ (bán thêm)'],
+      [398, 320, 700, 342, '⑪', '', 'nb', null, 'Chính sách bán riêng 1 dịch vụ (Only) hay bán gộp nhiều dịch vụ thành combo (Combo).'],
+      [398, 346, 700, 370, '⑫', '', 'nb', null, 'Dịch vụ mà chính sách áp dụng (chọn được nhiều dịch vụ).'],
+      [398, 445, 700, 467, '⑬', '', 'nb', null, 'Cho phép (Có) hoặc không cho phép (Không) bán cho khách ở tỉnh/thành khác với nơi đơn vị bán hàng đặt.']] }, { img: DIR + '01b-chinh-sach-khu-vuc-dich-vu.jpg', w: 1920, h: 1410, cap: 'Cùng chính sách, phần Phạm vi áp dụng (Khu vực), Dịch vụ, Thiết bị. Ô chỉ có số: rê chuột vào số hoặc vào ô để xem mô tả.', marks: [
+      [244, 92, 1890, 885, '⑭ Khu vực áp dụng chính sách này', '', 'in', null, null, 700],
+      [244, 975, 1876, 1072, '⑮ Quyết định thông tin dịch vụ bán theo khu vực (Dịch vụ, chu kỳ 1T, 3T, 6T, 12T…, giá bán, phí hoà mạng…)', 'green', 'tr', null, null, 1000],
+      [244, 1122, 1876, 1388, '⑯ Quyết định thiết bị đi kèm với dịch vụ nào (Gói dịch vụ, Tên thiết bị, Đơn vị triển khai (TinPNC, Quầy…), Loại hình, Số lượng…)', 'green', 'in', null, null, 1000]] }],
+    n: { 'Mã CS': '①', 'Tên chính sách': '②', 'Tình trạng': '③', 'Hiệu lực': '④', 'Loại KH': '⑤', 'Đối tượng KH': '⑥', 'Kênh bán hàng': '⑦', 'Đơn vị bán hàng': '⑧', 'PT Thanh toán': '⑨', 'Phân loại KH': '⑩', 'Only/Combo': '⑪', 'Service': '⑫', 'Bán chéo': '⑬', 'Khu vực': '⑭', 'Block Dịch vụ': '⑮', 'Block Thiết bị': '⑯' },
+    N(...k) { const v = k.map(x => this.n[x]).filter(Boolean); return v.length ? ' (' + v.join(' ') + ')' : ''; } };
+  /* CS-SYNC:CS_FPTVN:END */
   const CAP = 'Ảnh chụp trên staging ngày 09/12/2026, đơn COD 0000OY48NSTC.';
   const CS = 'chính sách INT.26120059';
   // Màn Thanh toán: phần dùng chung giữa 2 phương án Online / COD
@@ -21,19 +43,22 @@
   const PAY_GO = 'Kiểm tra khung Thông tin lắp đặt và Thông tin đơn hàng bên phải, bấm <b>Thanh toán</b>.';
   const PAY_RECALC = 'Mỗi lần đổi lựa chọn, giá và danh sách PTTT được tính lại theo chính sách.';
   const PAY_QC = [
+    '<b>Trả sau (1 tháng)</b>: khách dùng trước, trả tiền sau; khi lên đơn chỉ trả phí lắp đặt Internet, cước trả hằng tháng.',
+    '<b>Trả trước (3T, 6T, 12T…)</b>: khách trả tiền trước theo chu kỳ.',
     'Thông tin sản phẩm load <b>đủ các dòng dịch vụ</b> trong chính sách: trả sau Giga 1 tháng 235.000đ; trả trước 3 tháng 675.000đ, 6 tháng 1.350.000đ, 13 tháng 2.700.000đ.',
     'Phí lắp đặt 299.000đ = cột <b>Phí hòa mạng</b> của chính sách; 2 dòng "Thiết bị đi kèm Net" 0đ = bảng <b>Thiết bị</b> (loại Trang bị) của chính sách.',
-    'PTTT hiện theo ô <b>PT Thanh toán</b> của chính sách: "Thanh toán tại nhà" trên web ứng với "Thanh toán khi triển khai" trong chính sách.',
+    '<b>PTTT hiện lên</b> = các PTTT vừa có trong cấu hình kênh, vừa có trong chính sách trả về.',
+    '"Thanh toán tại nhà" trên web = "Thanh toán khi triển khai" trong chính sách.',
     'Khung <b>Thông tin lắp đặt</b> bên phải là họ tên, SĐT, địa chỉ vừa nhập ở màn Thông tin đăng ký.'];
   const payShot = pttt => ({ img: DIR + '04-thanh-toan.jpg', w: 1920, h: 1796, cap: CAP + ' Màn hình đang chọn Gói Giga trả trước 3 tháng, Thanh toán tại nhà.', marks: [
     [281, 298, 1030, 463, '① Trả sau: Giga 1 tháng 235.000đ', 'blue dash', 'in'],
     [281, 480, 1030, 797, '② Trả trước 3 / 6 / 13 tháng: đủ các dòng dịch vụ của chính sách', 'green', 'in'],
-    [281, 898, 1030, 1076, 'Bổ sung: không bắt buộc', 'gray dash', 'in'],
+    [281, 898, 1030, 1076, 'Bổ sung: không bắt buộc (load data từ 1 chính sách khác trên QLCS, config hiển thị từ ECP/FCP)', 'gray dash', 'b', null, null, 740],
     ...pttt,
-    [1134, 298, 1640, 445, 'Lấy từ màn Thông tin đăng ký', '', 'r'],
-    [1134, 540, 1640, 735, 'Gói + thiết bị đi kèm 0đ + phí lắp đặt 299.000đ theo chính sách', '', 'r'],
-    [1134, 840, 1640, 900, '675.000 + 299.000 = 974.000đ', '', 'r'],
-    [1134, 918, 1640, 966, 'Bấm Thanh toán', '', 'b']] });
+    [1134, 298, 1640, 445, 'Lấy từ màn Thông tin đăng ký', '', 'r', null, null, 250],
+    [1134, 540, 1640, 735, 'Gói + thiết bị đi kèm 0đ + phí lắp đặt 299.000đ theo chính sách', '', 'r', null, null, 250],
+    [1134, 840, 1640, 900, '675.000 + 299.000 = 974.000đ', '', 'r', null, null, 250],
+    [1134, 918, 1640, 966, 'Bấm Thanh toán', '', 'r', null, null, 250]] });
   const doneShot = (img, cap, status, sx) => ({ img: DIR + img, w: 1920, h: 993, cap, marks: [
     [1134, 230, 1640, 282, 'Mã đơn: copy để tìm đơn trên SPF Web admin', '', 'b'],
     sx.concat([status, '', 'r']),
@@ -53,29 +78,28 @@
         hit: ['policy'], rel: ['ch-dkol'],
         goal: 'Web chỉ bán được gói khi có chính sách thỏa khách hàng, kênh và địa chỉ; giá, dịch vụ, thiết bị, PTTT trên web đều load từ chính sách này.',
         screen: [{ n: 'BP › CS giá › Chính sách giá nền - dịch vụ (tìm theo Số QĐ / Mã CS)', url: 'http://bp-stag.fpt.net/Home' }],
-        shots: [{ img: DIR + '01a-chinh-sach-thong-tin-chung.jpg', w: 1920, h: 1240, cap: 'Ảnh chụp trên BP staging ngày 09/12/2026, chính sách INT.26120059 "Only-test FCP - 03/12", phần Thông tin chung (đã mở hết các danh sách).', marks: [
-          [395, 214, 702, 242, '① Mã CS', '', 't'],
-          [727, 244, 925, 388, '② Cá nhân', '', 't'],
-          [946, 244, 1146, 640, '③ Có Đối tượng khác', '', 't'],
-          [1166, 244, 1366, 456, '④ Kênh bán hàng có DKOL', '', 'r'],
-          [727, 688, 1146, 1202, '⑤ Đơn vị bán hàng có ĐKOL (ĐKOL)', '', 'l'],
-          [1166, 688, 1366, 1221, '⑥ PT Thanh toán có Thanh toán khi triển khai', '', 'r']] },
-          { img: DIR + '01b-chinh-sach-khu-vuc-dich-vu.jpg', w: 1920, h: 1410, cap: 'Cùng chính sách, phần Phạm vi áp dụng (Khu vực), Dịch vụ, Thiết bị.', marks: [
-          [244, 566, 1888, 592, '⑦ Khu vực: Hồ Chí Minh · HCM_16 · Phường Phú Thuận', '', 'in'],
-          [244, 970, 1888, 995, '⑧ Dịch vụ: Giga 1 tháng, Tiền dịch vụ 235.000, Phí hòa mạng 299.000', 'green', 'in'],
-          [244, 1120, 1888, 1385, '⑨ Thiết bị đi kèm (Trang bị 0đ)', 'dash', 'in']] }],
+        shots: CS_FPTVN.shots,
         act: ['Mở BP › CS giá, tìm mã chính sách (hoặc tra theo dịch vụ, kênh).', 'Đối chiếu từng điều kiện với khách hàng và địa chỉ sẽ nhập trên web.'],
-        qc: ['Chính sách <b>thỏa</b> khi: Loại khách hàng Cá nhân (Gia đình) · Đối tượng KH có <b>Đối tượng khác</b> · Kênh bán hàng có <b>DKOL</b> · Đơn vị bán hàng có <b>ĐKOL</b> · Khu vực có <b>Hồ Chí Minh, Phường Phú Thuận</b>.',
-          'Bảng Dịch vụ: dòng Giga 1 tháng có Tiền dịch vụ <b>235.000</b>, khớp giá cước ở màn Chi tiết gói và Thông tin đăng ký.',
-          'Các dòng còn lại (3 / 6 / 13 tháng), phí hòa mạng, thiết bị và PT Thanh toán sẽ hiện ở màn Thanh toán.'],
-        data: [['Mã chính sách', 'INT.26120059'], ['Loại', 'Chính sách giá nền - dịch vụ · Only · Internet'], ['Hiệu lực', '03/12/2026 → 01/01/2027'], ['Giá Giga', '1T 235.000 · 3T 675.000 · 6T 1.350.000 · 13T 2.700.000'], ['Phí hòa mạng', '299.000']] },
+        qcTitle: 'Các điểm cần lưu ý',
+        qc: ['<b>Cách tạo</b>: BP › CS giá, sao chép 1 chính sách có sẵn cùng dịch vụ, sửa rồi Lưu → Gửi đề xuất → Bán hàng › tab Bán hàng › Tạo quyết định. Chỉ chính sách <b>Đã ban hành</b> mới lên kênh' + CS_FPTVN.N('Tình trạng') + '.',
+          '<b>Hiệu lực</b>: phải chứa ngày khách đặt đơn' + CS_FPTVN.N('Hiệu lực') + '.',
+          '<b>Phân loại KH</b>: KH mới (bán mới). <b>Only/Combo</b>, <b>Service</b>: đúng dịch vụ muốn bán' + CS_FPTVN.N('Phân loại KH', 'Only/Combo', 'Service') + '.',
+          '<b>Loại KH</b>: Cá nhân › Gia đình. <b>Đối tượng KH</b>: có Đối tượng khác (thường chọn hết)' + CS_FPTVN.N('Loại KH', 'Đối tượng KH') + '.',
+          '<b>Kênh bán hàng</b>: DKOL. <b>Đơn vị bán hàng</b>: ĐKOL' + CS_FPTVN.N('Kênh bán hàng', 'Đơn vị bán hàng') + '.',
+          '<b>PT Thanh toán</b>: có PTTT muốn bán (Thanh toán khi triển khai = "Thanh toán tại nhà" trên web, ZaloPay-QR); kênh cũng phải bật PTTT đó' + CS_FPTVN.N('PT Thanh toán') + '.',
+          '<b>Khu vực</b>: phải chứa địa chỉ khách sẽ nhập. Địa chỉ ngoài khu vực thì sẽ không lên đơn được' + CS_FPTVN.N('Khu vực') + '.',
+          '<b>Block Dịch vụ</b>: đủ chu kỳ, giá, phí hòa mạng; kênh lấy giá từ đây' + CS_FPTVN.N('Block Dịch vụ') + '.',
+          '<b>Block Thiết bị</b>: thiết bị đi kèm, Triển khai TIN/PNC' + CS_FPTVN.N('Block Thiết bị') + '.',
+          '<b>Kiểm tra</b>: vào FPT.vn nhập địa chỉ trong khu vực, gói hiện đúng giá là chính sách đã lên.', '<i>Ghi chú: nếu có nhiều chính sách thỏa điều kiện thì load chính sách nào là do kênh quyết định.</i>'],
+        data: [['Mã chính sách', 'INT.26120059'], ['Loại', 'Chính sách giá nền - dịch vụ · Only · Internet'], ['Tình trạng', 'Đã ban hành'], ['Hiệu lực', '03/12/2026 → 01/01/2027'], ['Phân loại KH', 'KH mới'], ['Bán chéo tỉnh/thành', 'Có'], ['Giá Giga', '1T 235.000 · 3T 675.000 · 6T 1.350.000 · 13T 2.700.000'], ['Phí hòa mạng', '299.000']] },
       { phase: 'Lên đơn trên web FPT.vn', t: 'Mở trang chi tiết gói', src: 'real',
         hit: ['ch-dkol'],
         screen: [{ n: 'Chi tiết gói (Gói Giga)', url: STG + '/internet/goi-giga', link: 1 }],
         shots: [{ img: DIR + '02-chi-tiet-goi.jpg', w: 1920, h: 993, cap: 'Ảnh chụp trên staging ngày 09/12/2026, trang Gói Giga ecp.', marks: [
-          [233, 477, 941, 621, 'Giá cước 235.000đ/tháng', 'green', 'r'],
           [1515, 913, 1657, 960, 'Đăng ký ngay → màn Thông tin đăng ký', '', 't']] }],
         act: ['Mở link trang gói trên staging. Không cần đăng nhập.', 'Xem khối giá cước của gói, rồi bấm <b>Đăng ký ngay</b>.'],
+        qcTitle: 'Các điểm cần lưu ý',
+        qc: ['Người dùng cũng có thể click btn <b>Đăng ký ngay</b> / <b>Mua ngay</b> từ trang chủ, landingpage hoặc các site khác trên fpt.vn.'],
         out: ['Web chuyển sang <code>/checkout/register/goi-giga?salechannelcode=fptvn…</code>, tạo phiên checkout và mở màn <b>Thông tin đăng ký</b>.', 'Đơn lên từ FPT.vn thuộc kênh <b>DKOL</b> (SaleChannelID 4), nguồn web <code>fptvn</code>.'],
         data: [['Link gói', 'goi-giga'], ['Mã kênh trên link', 'salechannelcode=fptvn'], ['Phiên checkout', 'hết hạn sau 20 phút']] },
       { phase: 'Lên đơn trên web FPT.vn', t: 'Thông tin đăng ký', src: 'real',
@@ -85,12 +109,14 @@
           [289, 338, 1007, 384, '① Họ tên, SĐT', '', 't'],
           [289, 564, 1007, 610, '② Tỉnh, Phường/Xã: phải thuộc Khu vực của chính sách', '', 't'],
           [289, 666, 640, 712, '③ Tên đường', '', 'r'],
-          [289, 816, 1007, 862, '④ Số nhà', '', 't'],
-          [1127, 230, 1633, 450, 'Thông tin vừa nhập', '', 'in'],
-          [1127, 476, 1633, 660, 'Gói Giga - 1 tháng 235.000đ theo chính sách', 'green', 'in'],
-          [1127, 737, 1633, 785, 'Bấm Tiếp tục → màn Thanh toán', '', 'b']] }],
+          [283, 732, 757, 763, '④ Nhà riêng / Chung cư', '', 'r'],
+          [289, 816, 1007, 862, '⑤ Số nhà', '', 't'],
+          [1127, 230, 1633, 450, 'Thông tin vừa nhập', '', 'r', null, null, 250],
+          [1127, 476, 1633, 660, 'Gói Giga - 1 tháng 235.000đ theo chính sách', 'green', 'r', null, null, 250],
+          [1127, 737, 1633, 785, 'Bấm Tiếp tục → màn Thanh toán', '', 'r', null, null, 250]] }],
         act: ['Nhập <b>Họ tên</b>, <b>Số điện thoại</b>.', 'Chọn <b>Tỉnh/Thành → Phường/Xã → Tên đường</b>.', 'Chọn <b>Nhà riêng</b> (nhập Số nhà) hoặc <b>Chung cư</b> (Tên chung cư, Tòa nhà, Tầng, Phòng).', 'Ghi chú (không bắt buộc), rồi bấm <b>Tiếp tục</b>.'],
         qc: ['Thông tin đơn hàng bên phải: "Gói Giga - 1 tháng 235.000đ" load theo chính sách.',
+          'Chọn <b>Nhà riêng</b> hay <b>Chung cư</b> phải khớp loại nhà của chính sách (chính sách ở bước 1 là Nhà riêng); màn có ghi chú "Giá có thể thay đổi theo khu vực/chung cư".',
           'Họ tên, SĐT, địa chỉ nhập ở đây là nguồn của <b>Bên sử dụng dịch vụ</b> trong BBĐT và <b>Thông tin khách hàng</b> trên đơn (SPF).'],
         out: ['Hệ thống lưu địa chỉ, khách hàng và <b>kiểm tra chính sách bán gói tại địa chỉ</b>.', 'Có chính sách: sang màn Thanh toán, giá và PTTT theo địa chỉ vừa chọn.'],
         data: [['Họ tên', 'QC TEST'], ['Số điện thoại', 'SĐT nhận SMS của QC'], ['Địa chỉ', '22 Huỳnh Tấn Phát, Phường Phú Thuận, Hồ Chí Minh'], ['Loại nhà', 'Nhà riêng']],
@@ -98,6 +124,7 @@
       { phase: 'Lên đơn trên web FPT.vn', t: 'Thanh toán: chọn gói, bổ sung, PTTT', src: 'real', pick: true,
         hit: ['policy'], rel: ['ch-dkol'],
         screen: [{ n: 'Bước 2/3 · Thanh toán', url: STG + '/checkout/<checkout_id>/payment' }],
+        qcTitle: 'Các điểm cần lưu ý',
         qc: PAY_QC,
         by: {
           online: {
